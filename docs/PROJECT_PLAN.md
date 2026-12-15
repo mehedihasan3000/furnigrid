@@ -1,0 +1,302 @@
+# FurniGrid — Project Plan
+
+**Version:** 1.0
+**Status:** Active delivery plan
+**Prepared:** 15 December 2026
+**Source of truth:** [`FurniGrid_SRS.md`](../FurniGrid_SRS.md) (v1.1)
+**Delivery context:** Personal internship evaluation project — free-tier services only, no paid plans, no credit card
+
+---
+
+## 1. Purpose
+
+This plan turns the SRS into a 21-day, solo-developer delivery schedule with explicit priorities, a definition of done, and a demo script. It does not add requirements. If this plan and the SRS disagree, the SRS wins and this plan is corrected.
+
+The build must remain:
+
+- **Free-tier only** — Vercel Hobby, Render Free, Neon Free, ImgBB Free, Groq free tier.
+- **Pakistan-first** — PKR, `en-PK`, locally credible seed content.
+- **Evaluable** — a supervisor can open a public URL, run the flows, and review the code and docs without paying for anything.
+
+---
+
+## 2. Success Criteria
+
+The project succeeds for evaluation when all of the following are true:
+
+| # | Criterion | Evidence |
+|---|---|---|
+| 1 | A public demo URL runs on free tiers with no card on file | Vercel + Render + Neon dashboards |
+| 2 | One desk is genuinely configurable in 3D (≥2 properties visibly change) | Live configurator |
+| 3 | Prices are authoritative, server-side, and in PKR | Pricing tests + UI |
+| 4 | A customer can save a design and submit a quote | Live flow |
+| 5 | An admin can review quotes and manage the seeded catalogue | Live admin flow |
+| 6 | The AI agent uses real tools and never applies changes without approval | Agent demo + audit log |
+| 7 | The manual experience works with AI disabled or rate-limited | Toggle provider / force failure |
+| 8 | Tests, seed data, `.env.example`, and docs are committed | Repository review |
+
+Non-goals for evaluation: real payments, real customers, production SLA, multi-tenant SaaS, email delivery, share links.
+
+---
+
+## 3. Scope Freeze
+
+### 3.1 In Scope (P0)
+
+- Public homepage, catalogue, and product detail.
+- One fully configurable desk with a free-license GLB and real material/component bindings.
+- Server-side configuration validation and PKR pricing.
+- Customer registration, login, logout, and account area.
+- Save and reopen designs with immutable snapshots.
+- Quote request with a frozen snapshot and admin status management.
+- Admin product/option/pricing management (seeded catalogue, minimal editor).
+- AI Design Agent: six read-only tools, proposal → approval, bounded runs.
+- Responsive UI, reduced-motion support, 2D fallback when WebGL fails.
+- Structured logs, first-party analytics events, audit records.
+- Free-tier deployment and demo documentation.
+
+### 3.2 Deferred (P1 — do not start before all P0 pass)
+
+- Revocable share links for designs.
+- Rename, duplicate, delete designs.
+- Compare two configurations.
+- Catalogue search and filters.
+- Email/SMS notifications.
+- Visual compatibility-rule builder.
+- Streaming agent responses (JSON is acceptable).
+- Preset camera angles.
+
+### 3.3 Out of Scope (P2 / future)
+
+- Payments, checkout, orders, invoices.
+- Multi-workspace SaaS, billing, team management.
+- Custom 3D model authoring or Blender work.
+- AR/VR, virtual room placement.
+- Multi-agent orchestration, autonomous writes.
+- Paid hosting, paid storage, paid monitoring.
+
+---
+
+## 4. Priority Rules
+
+When time runs short, protect work in this order:
+
+1. Configuration validation correctness.
+2. Pricing correctness and PKR consistency.
+3. One product's real 3D customization.
+4. Quote submission and admin review.
+5. Constrained, accurate AI agent on real tools.
+6. Free-tier deployability.
+7. Visual polish and animation.
+8. Everything in P1.
+
+Never trade correctness, security, or accessibility for animation.
+
+---
+
+## 5. Milestones
+
+| Milestone | Target | Exit condition |
+|---|---|---|
+| **M0 — Foundations** | Day 3 | Repo, CI-less local checks, schema, migrations, seed, auth, admin login |
+| **M1 — Catalogue + Configurator** | Day 9 | Homepage, product page, 3D model with bindings, validation, PKR estimate |
+| **M2 — Persistence + Quotes** | Day 12 | Save/reopen design, quote request, admin quote review |
+| **M3 — AI Agent** | Day 16 | Groq adapter, six tools, proposal/approval UI, limits, MockProvider tests |
+| **M4 — Stabilize + Deploy** | Day 21 | Tests, a11y/performance pass, free-tier deployment, docs, demo ready |
+
+Indicative calendar: Day 1 = Wed 16 Dec 2026, Day 21 = Tue 5 Jan 2027. Dates may shift; milestone order may not.
+
+---
+
+## 6. 21-Day Schedule
+
+| Day | Focus | Deliverable | Done when |
+|---|---|---|---|
+| 1 | Requirements review, wireframes, design direction, source free-license model candidates | Scope freeze, page map, UI reference notes, 2–3 candidate GLBs with license notes | Candidates downloaded and opened; license recorded |
+| 2 | Architecture, DB model, repo setup, env, Groq tool-calling spike | pnpm monorepo, Prisma schema, `.env.example`, spike notes | `pnpm dev` runs web + API; spike answers "can this model call tools?" |
+| 3 | Auth, roles, seed | Better Auth in Express, admin seeded, session verified through proxy | Login/logout works; admin route rejects customer |
+| 4 | Homepage + catalogue | Responsive public discovery | Homepage renders on mobile; catalogue lists seeded products |
+| 5 | Product detail + ImgBB images | Product vertical slice | Detail page shows images, price "from", CTA |
+| 6 | GLB optimization + viewer | Static model in `public/models`, orbit/zoom/reset | Model loads, lazy-loaded, fallback works |
+| 7 | Material/component bindings | Finish + one structural option visibly change | Toggling options changes the scene |
+| 8 | Configuration state + validation | Zustand store, `/configurations/validate` | Invalid combos blocked with reasons |
+| 9 | Pricing service + PKR summary | Deterministic pricing, breakdown UI | UI total equals server total exactly |
+| 10 | Save/reopen designs | Snapshot persistence | Reopen shows identical selections and price |
+| 11 | Quote workflow | `POST /quotes`, customer list | Quote appears with reference and status |
+| 12 | Admin product/option/pricing + quote review | Admin screens | Admin can change price and move quote status |
+| 13 | Groq adapter + MockProvider | `ModelProvider` interface, env wiring | Adapter unit tests pass; mock used in tests |
+| 14 | Agent tools + authorization | Six tools, ownership checks | Agent searches real catalogue and validates |
+| 15 | Agent preview + approval UI | Proposal card → apply | Nothing applies without explicit click |
+| 16 | History, limits, failure handling | Run caps, timeouts, rate limits | Agent degrades cleanly when provider fails |
+| 17 | Animation + responsive polish | Motion pass, mobile fixes | Reduced-motion respected; no layout breakage |
+| 18 | Security, performance, a11y | Headers, rate limits, contrast, keyboard | Checklist in `TEST_PLAN`/SRS passes |
+| 19 | Test completion | Unit, integration, E2E | All P0 tests green |
+| 20 | Free-tier deployment | Vercel + Render + Neon + ImgBB + Groq | Public URL works from a clean browser |
+| 21 | Docs, demo rehearsal, buffer | README, demo script, screenshots | 7-minute demo runs twice without failure |
+
+### Daily discipline
+
+- Start each day by re-reading the day's "done when" column.
+- Commit at least once per day with a message naming the requirement ID.
+- If a day slips, cut from the bottom of the priority list — never from validation, pricing, or security.
+- Do not start P1 work until every P0 acceptance item passes.
+
+---
+
+## 7. Definition of Done (per feature)
+
+A feature is done only when:
+
+- [ ] It matches the SRS requirement ID(s).
+- [ ] Server-side validation and authorization exist for any write.
+- [ ] Loading, empty, error, and success states exist.
+- [ ] It works at 360 px width and on desktop.
+- [ ] Keyboard-only use is possible.
+- [ ] Reduced-motion mode does not break it.
+- [ ] Money is handled in integer paisa and displayed in PKR.
+- [ ] A test covers the happy path and at least one failure path.
+- [ ] No secret, key, or personal data is logged.
+- [ ] It works when the AI provider is unavailable (if it touches the agent).
+
+---
+
+## 8. Demo Script (7 minutes)
+
+Rehearse this exact sequence; it is also the supervisor walkthrough.
+
+1. **Homepage (45 s)** — hero, value cards, categories, "how it works". Mention the free-tier stack.
+2. **Catalogue → desk (30 s)** — open the configurable desk.
+3. **3D customization (90 s)** - orbit, change finish (Sheesham → walnut), change hardware and storage, show price update in PKR.
+4. **Invalid combination (30 s)** — attempt a blocked combination; show the explanation.
+5. **Save + quote (60 s)** — save the design, reopen it, submit a quote; show reference and status.
+6. **Admin (60 s)** — sign in as seeded admin, change a price, move the quote to "reviewed".
+7. **AI agent (90 s)** — ask for a walnut desk under PKR 170,000; show tool-backed proposal, approval step, and that it will not apply without a click.
+8. **Resilience (30 s)** — show the 2D fallback and/or the cold-start loading state.
+
+Keep a backup recording and screenshots in case the free tier is cold or rate-limited during review.
+
+---
+
+## 9. Risk Register (delivery view)
+
+| Risk | Trigger | Response |
+|---|---|---|
+| Free GLB has no separable parts | Binding inspection on Day 1–2 | Switch model immediately; restrict exposed options |
+| Groq model cannot tool-call reliably | Day 2 spike | Try another free model; keep MockProvider + manual flow |
+| Render cold start during demo | First request after idle | Warm API 2 minutes before demo; show loading state |
+| Neon quota / resume latency | Heavy testing | Keep seed small; measure warm requests |
+| 3D too heavy on mobile | FPS test Day 17 | Compress textures, drop effects, fallback image |
+| Scope creep from P1 | "Just one more feature" | Re-read §3.2; log it, do not build it |
+| Time lost to styling | Day 17 overrun | Freeze visuals; protect tests and deployment |
+
+Full product risk detail lives in SRS §17.
+
+---
+
+## 10. Change Control
+
+- Any new requirement must be added to the SRS with a priority and a revision-history entry.
+- P1 items may only start after all P0 acceptance criteria pass.
+- Any paid service proposal is rejected by default; the evaluation build must stay at $0.
+- Record decisions in the SRS §19 table rather than in chat history.
+
+---
+
+## 11. Progress Log
+
+### Day 1 — 16 Dec 2026 — complete
+
+- Downloaded and inspected five free-license desk candidates (Poly Haven ×3, Poly Pizza ×2).
+- Rejected all Poly Haven scans: single merged mesh / single baked material, so no real configurability.
+- Selected **Zsky Executive Desk** (CC-BY 3.0): 2.05 × 0.88 × 1.08 m, 7 drawer meshes, wood + metal materials, 70 KB optimized.
+- Verified three representable properties: wood finish (two materials), hardware finish, drawer visibility.
+- Retained **Quaternius Desk** (CC0) as backup.
+- Added `scripts/fetch-candidates.mjs`, `scripts/fetch-polypizza.mjs`, `scripts/inspect-model.mjs`.
+- Evidence: `assets/source/*/source.json`, `inspection.txt`, optimized GLBs; binding map in `docs/3D_ASSET_PLAN.md`.
+
+### Day 2 — 16 Dec 2026 — complete
+
+- Built `scripts/spike-groq.mjs` (live + `--dry-run`) with the four real tool contracts.
+- Live result: **3/3 scenarios pass** on `openai/gpt-oss-120b`; design turn 4 tool calls / ~3.3 s; injection refused.
+- Finding: Groq free tier allows **10 requests/minute** per model; one agent turn can use 7. Mitigation: per-user limits, `Retry-After` backoff, 6-tool cap.
+- Evidence: `docs/spikes/groq-spike-2026-12-16.md`.
+- Created the pnpm workspace: `apps/web`, `apps/api`, `packages/contracts`, `packages/database`.
+- Added the full Prisma 7 schema and the initial migration (`packages/database/prisma/migrations/20261216000000_init`), generated offline and applied to Neon with `pnpm db:deploy`.
+- Added the idempotent seed covering the workspace, admin/demo accounts, hero desk (24 combinations), two showcase products, one design, and two quotes. Two consecutive runs produce identical counts.
+- Added shared Zod contracts for money, catalogue, configuration/validation/pricing, designs, quotes, and the six agent tools.
+- Added `.env.example`, root scripts, and the Next.js → Express same-origin rewrite.
+- Added `pnpm db:verify` (44 read-only assertions): migration applied, option groups limited to `finish`/`hardware`/`storage`, 22 bindings matching the real GLB nodes/materials, snapshot prices recomputed from the catalogue, quote status history, and both seeded passwords verifying through `better-auth`.
+- Verified: `pnpm typecheck`, `pnpm build`, `prisma validate`, live migrate + seed + verify against Neon Singapore, and `pnpm dev` with `/api/v1/health` returning `200 { status: "ok", db: "up" }` through the web proxy.
+- Neon caveat handled: `prisma migrate dev` needs a shadow database that Neon Free will not create, so the committed migration is applied with `migrate deploy`; an empty `SHADOW_DATABASE_URL` is normalized to `undefined` because Prisma rejects empty strings.
+
+### Day 3 — 16 Dec 2026 — complete
+
+- Mounted Better Auth 1.7.30 inside Express with a RegExp route (`/^\/api\/v1\/auth(?:\/.*)?$/`) **before** `express.json()`, `baseURL` = `BETTER_AUTH_URL` (the web origin), `basePath` = `/api/v1/auth`. Every auth call therefore travels through the existing Next.js rewrite and stays first-party.
+- Replaced Better Auth's id generator with `randomUUID()` because `User.id` is a Postgres `uuid`; added a `customSession` plugin that resolves the role from `Membership`, and a `user.create.after` hook that attaches public sign-ups to the demo workspace as `CUSTOMER`.
+- Added `requireSession` / `requireAdmin` middleware (401 vs 403), `GET /api/v1/me`, and admin-only `GET /api/v1/admin/overview` with workspace-scoped counters.
+- Added `/login`, `/account`, `/admin` pages and a small same-origin `apiFetch` client; the admin page renders the real `403 FORBIDDEN` response for customers.
+- Added `pnpm auth:verify` (62 assertions): anonymous 401s, no user enumeration, cookie attributes (`HttpOnly`, `SameSite=Lax`, `Path=/`, no `Secure` on http), persisted session row with IP/user-agent, `/me`, customer 403 vs admin 200, foreign-`Origin` 403, sign-out clears cookie and deletes the row, sign-up → `CUSTOMER` membership, admin counters. Passes against the in-process app and against `--base-url http://localhost:3000` (the proxy path).
+- Manual UI pass in a real browser: sign in → `/account` shows `ADMIN` → `/admin` shows the live counters (3 products, 3 published, 1 design, 2 quotes, 1 open) → sign out → sign in as a customer → `/admin` shows the 403 panel → sign out → `/account` shows the signed-out state. No console errors.
+- Docs: `API.md` §2 and `ARCHITECTURE.md` §6 now describe what shipped (rewrite proxy, role on `Membership`, `401` vs `403`, cookie flags).
+- Finding: Better Auth's `sign-in`/`sign-up` payload includes its own session `token`; `get-session` does not echo it and the cookie stays `HttpOnly`.
+
+### Day 4 — 16 Dec 2026 — complete
+
+- Added the public catalogue endpoint `GET /api/v1/products` (`?category=&limit=&cursor=`) with `Cache-Control: public, max-age=60, stale-while-revalidate=300`. Only `PUBLISHED` rows from the demo workspace are readable, ordering is `createdAt asc, id asc`, and `nextCursor` is an opaque base64url id cursor that returns `400 VALIDATION_ERROR` when malformed or unknown.
+- The workspace lookup now lives in `apps/api/src/lib/workspace.ts` and is shared by the catalogue and the role resolver, so "demo workspace" has one definition.
+- Rebuilt the web shell on the warm editorial direction: cream canvas, Fraunces display over Inter text via `next/font`, sticky header with a keyboard-dismissable mobile drawer, and a dark footer carrying the Zsky CC-BY 3.0 attribution.
+- Homepage sections: hero with the seeded desk preview and a live "from PKR 120,000" read from the API, three value cards, category tiles built from **real** per-category counts, featured pieces, the quote-first workflow, materials the asset can actually represent, and a closing CTA.
+- `/collections` is server-rendered (`force-dynamic`, direct `API_ORIGIN` fetch) with category tabs derived from published counts only, an honest empty state for a category with no piece (`storage`), a designed catalogue-error state with a retry button, and `loading.tsx` skeleton. Product cards stay presentational because detail pages arrive on Day 5.
+- Added `pnpm catalogue:verify` (46 assertions): reachability, contract validation, seeded order, PKR integer paisa, category filters, `storage` empty, `limit=2` cursor walk with no overlap, malformed/unknown cursor and `limit=101`/`0` rejected, draft and archived rows hidden (created and deleted inside the run), no internal fields leaked, cache header, and an anonymous read that survives a bogus cookie. Passes in-process and through `--base-url http://localhost:3000`.
+- Verified in a real browser with Playwright at 360/390/768/1024/1440 px: zero horizontal overflow on `/`, `/collections`, and `/collections?category=desks`; the mobile drawer opens, closes on `Escape`, and lists every link; the Desks tab narrows the grid to one piece. Lighthouse: accessibility/best-practices/SEO all 1.0 on both pages after fixing a `<dl>` grouping and a heading-order skip.
+- Gates: `pnpm typecheck`, `pnpm build` (home and collections dynamic, build stays green without a running API), `pnpm db:verify` 44/44, `pnpm auth:verify` 62/62, `pnpm catalogue:verify` 46/46, `pnpm format:check`.
+
+### Day 5 — 16 Dec 2026 — complete
+
+- Hosted images: rendered the seeded illustrations to 1600×1200 PNGs (`pnpm images:render`, Chrome via `playwright-core`, `CHROME_PATH` override) and uploaded them to ImgBB (`pnpm images:upload`). Public URLs are recorded in `assets/product-images/imgbb.json` (delete URLs are deliberately not stored). `pnpm db:seed` now prefers the hosted URL and falls back to the local SVG when the index is absent.
+- Added `GET /api/v1/products/:slug`: published-only detail with description, schema version, ordered gallery, model licence/attribution, and option groups. Inactive options are dropped, groups with no active option are omitted, and draft/archived rows return `404 NOT_FOUND`.
+- `priceAdjustment` is now a **signed** money delta (`moneyDeltaSchema`) because a cheaper option may subtract from the base; `basePrice` stays non-negative.
+- Product page `/products/[slug]`: breadcrumb, gallery, "From PKR …" starting estimate, finish swatches, option groups with their real adjustments, model attribution, and an honest studio-pending panel. Image-only pieces get their own section; unknown slugs render the designed 404 page via `notFound()`.
+- Product cards now link to their detail page, the homepage hero uses the hosted desk image, and the collections copy says detail pages are live.
+- Verified: `pnpm catalogue:verify` now covers the detail contract too (83 assertions) and passes in-process and through `--base-url http://localhost:3000`. Playwright at 360/390/768/1024/1440 px shows zero overflow and no console/network failures on all three product pages and `/collections`; axe-core reports **0 WCAG A/AA violations** on home, collections (all + filtered), and both desk/chair detail pages at 390 and 1440 px.
+- Known, documented Next.js behaviour: with a `loading.tsx` boundary the product 404 streams with a `200` status; the not-found UI and `<meta name="robots" content="noindex">` are still rendered (same in production mode). The rest of the page set returns normal statuses.
+- Gates: `pnpm typecheck`, `pnpm build` (7 routes, `/products/[slug]` dynamic), `pnpm db:verify` 44/44, `pnpm auth:verify` 62/62, `pnpm catalogue:verify` 83/83, `pnpm format:check`.
+
+### Day 6 — 16 Dec 2026 — complete
+
+- Added the 3D viewer to the product page (`/products/[slug]` → "Look at it from every side"): a `ModelViewer` wrapper and a lazily imported `DeskCanvas` built with R3F v9, drei, and three 0.187.
+- Lazy-loaded: `next/dynamic` with `ssr: false` keeps WebGL out of the server render, and an `IntersectionObserver` (240 px margin) starts the load only when the preview is near the viewport, with a "Load the 3D view" button as the manual path.
+- Orbit/zoom/reset: `OrbitControls` with damping (damping is disabled under `prefers-reduced-motion`), a three-quarter camera, floor alignment computed from the GLB bounding box, and contact shadows. Zoom in/out, Reset view, and Show image are real buttons, so the view is usable without dragging.
+- Fallbacks: a WebGL probe (context released immediately) shows the product image with an explanation, a React error boundary catches GLB load errors and offers "Try again", and the visitor can switch to the image at any time.
+- Verified in production mode: before reaching the preview the page loads **no GLB and no viewer chunk** (the viewer is absent from the initial HTML scripts); scrolling adds two JS chunks and the 70 KB `/models/executive-desk.glb` request. WebGL-disabled and GLB-404 runs both render the image fallback with the right message; the 404 path also shows the retry.
+- Verified in a real browser through the browse extension: the desk renders, and Zoom out / Zoom in / Reset view all work.
+- Gates: `pnpm typecheck`, `pnpm build`, `pnpm format:check`.
+
+### Day 7 — 16 Dec 2026 — complete
+
+- Material/component bindings are live in the viewer: finish drives **both** wood materials (`WoodExecutiveDesk1` and `Wood1Drawer6_ExecutiveDesk1`), hardware drives the metal material, and storage toggles the `Drawer1–7` meshes (three vs seven drawers), matching the binding map in `docs/3D_ASSET_PLAN.md` §7.
+- The scene clones each unique GLB material once (meshes keep sharing), updates colours/roughness in place, and disposes the clones on unmount, so toggling never leaks GPU memory or mutates the cached GLTF.
+- `apps/web/lib/desk-materials.ts` is the single web-side source for the material names, drawer nodes, finish/hardware colours and defaults; the static option lists now reuse its swatch colours too.
+- The preview card gained a "Try the options" panel built from the real seeded option groups (native radio inputs styled as swatches/pills, fieldset + legend, visible focus ring). Adjustments show the real PKR deltas; the fallback image shows the selected labels as chips.
+- Verified in the real browser through the browse extension: walnut/oak recolour the desk, seven vs three drawers change the mesh set, hardware switches, no console errors. Full-width screenshots at each step.
+- Gates: `pnpm typecheck`, `pnpm build`, `pnpm format:check`.
+
+### Day 8 — 16 Dec 2026 — complete
+
+- Added `POST /api/v1/configurations/validate` (public, rate-limited): structural checks (unknown group, unknown/inactive option, missing required group, schema-version mismatch), then the declarative `CompatibilityRule` engine (`all[].if/then.deny`, `requires`, and optional dimension limits from `docs/DATA_MODEL.md` §6). Malformed rules are logged and skipped; unknown/draft products return `404`; malformed bodies use the `VALIDATION_ERROR` envelope.
+- Added the shared `compatibilityRuleDefinitionSchema` to `packages/contracts`, plus an in-memory fixed-window rate limiter (`RATE_LIMIT_WINDOW_MS` / `RATE_LIMIT_MAX`, `RateLimit-*` and `Retry-After` headers).
+- The studio preview now runs on a Zustand store (`apps/web/lib/studio-store.ts`): selections, latest-request guarding with `AbortController`, status (`checking`/`valid`/`invalid`/`unavailable`), violations, and the last valid setup for one-click revert. The option panel shows the server status, marks blocked options `aria-invalid`, prints inline reasons, and offers "Back to the last valid setup".
+- `pnpm configurations:verify` (48 assertions) covers the valid default, representative combinations, every structural violation, inactive options, unknown/draft products, malformed JSON, real deny/requires/dimension rules (created and deleted inside the run), inactive and malformed rules, and the limiter itself. Passes in-process and through `--base-url http://localhost:3000`.
+- Browser pass: status is "Checked by the server" on load and after changes; an intercepted `400` shows the inline reason, `aria-invalid`, and the revert button restores the last valid selection.
+- Known upstream warning: `@react-three/fiber` 9.8.2 (the latest release) still constructs `THREE.Clock`, which three 0.187 deprecates in favour of `THREE.Timer`. It is dev-only noise from the library; the alternatives are pinning three backwards or patching `node_modules`, so it is left as is.
+- Gates: `pnpm typecheck`, `pnpm build`, `pnpm catalogue:verify` 83/83, `pnpm auth:verify` 62/62, `pnpm configurations:verify` 48/48, `pnpm format:check`.
+
+### Day 9 — 17 Dec 2026 — complete
+
+- Added `POST /api/v1/pricing/estimate` (public, rate-limited, `no-store`): it validates first through the Day 8 engine, then prices deterministically as `Product.basePriceMinor + Σ selected Option.priceAdjustmentMinor` under the active `base_plus_options` `PriceRule`. When several rules are active the highest version wins and is echoed as `priceRuleVersion`. Adjustments are labelled `<group label>: <option label>` in catalogue order, zero adjustments are omitted, and every amount is signed integer paisa.
+- Invalid configurations return `400 { valid: false, violations }` (the validate shape) so the studio gets validity and price in one round trip; malformed bodies use the `VALIDATION_ERROR` envelope; unknown/draft products are `404`; a product without an active price rule is `409 CONFLICT`; a corrupt rule that would produce a negative total is refused rather than clamped.
+- The studio store now calls the estimate endpoint instead of validate-then-price, keeps `lastValid = { selections, estimate }` for one-click revert, clears the estimate rather than showing a stale number for different selections, and still guards concurrent requests with `AbortController`.
+- New `PriceSummary` in the preview card: base price, each adjustment, the total, an "Estimate" label, a polite `aria-live` total, a pending style while the server confirms, and the quote-process disclaimer. The browser never sums prices - every number displayed is the server's.
+- `pnpm pricing:verify` (44 assertions): default and canonical PKR 162,000 totals, all 24 seeded combinations against an independent database sum, determinism, client-supplied money ignored, agreement with the seeded snapshot total, invalid/malformed/unknown/draft/schema-mismatch paths, a temporary negative adjustment, a temporary v2 rule, and the missing-rule `409`.
+- Verified in the in-app browser: the summary updates on each option change and its total equals the estimate response exactly.
+- Gates: `pnpm typecheck`, `pnpm build`, `pnpm catalogue:verify` 83/83, `pnpm configurations:verify` 48/48, `pnpm pricing:verify` 44/44, `pnpm format:check`.
