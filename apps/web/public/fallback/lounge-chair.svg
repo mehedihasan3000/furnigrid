@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Lahore lounge chair</title>
+  <desc id="desc">Illustration of a low lounge chair with a wooden frame and woven seat.</desc>
+  <rect width="800" height="600" fill="#f7f3ee"/>
+  <ellipse cx="400" cy="505" rx="190" ry="24" fill="#e7ddd2"/>
+  <g stroke="#64412a" stroke-width="12" fill="none" stroke-linecap="round">
+    <path d="M280 470 L300 330"/>
+    <path d="M520 470 L500 330"/>
+    <path d="M300 380 L500 380"/>
+    <path d="M290 330 Q400 250 510 330"/>
+    <path d="M300 470 L500 470"/>
+  </g>
+  <path d="M300 380 Q400 350 500 380 L500 430 Q400 455 300 430 Z" fill="#c9a227" opacity="0.85"/>
+  <path d="M306 392 Q400 366 494 392 M306 410 Q400 384 494 410 M306 428 Q400 402 494 428" stroke="#a9871f" stroke-width="5" fill="none"/>
+  <text x="400" y="555" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#64412a">Lahore Lounge Chair</text>
+</svg>

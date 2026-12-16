@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Executive desk</title>
+  <desc id="desc">Illustration of a seven-drawer executive desk with a walnut finish and brass hardware.</desc>
+  <rect width="800" height="600" fill="#f7f3ee"/>
+  <ellipse cx="400" cy="500" rx="250" ry="28" fill="#e7ddd2"/>
+  <g>
+    <rect x="150" y="250" width="500" height="34" rx="6" fill="#4e342e"/>
+    <rect x="150" y="284" width="500" height="8" fill="#3b2723"/>
+    <rect x="168" y="292" width="22" height="196" rx="4" fill="#5b3d36"/>
+    <rect x="610" y="292" width="22" height="196" rx="4" fill="#5b3d36"/>
+    <rect x="210" y="292" width="380" height="180" rx="4" fill="#6e4a2f"/>
+    <g fill="#7d5738" stroke="#4e342e" stroke-width="3">
+      <rect x="222" y="304" width="172" height="44" rx="3"/>
+      <rect x="406" y="304" width="172" height="44" rx="3"/>
+      <rect x="222" y="360" width="172" height="44" rx="3"/>
+      <rect x="406" y="360" width="172" height="44" rx="3"/>
+      <rect x="222" y="416" width="172" height="44" rx="3"/>
+      <rect x="406" y="416" width="172" height="44" rx="3"/>
+      <rect x="222" y="304" width="172" height="156" rx="3" fill="none"/>
+      <rect x="406" y="304" width="172" height="156" rx="3" fill="none"/>
+      <rect x="222" y="304" width="172" height="112" rx="3" fill="none"/>
+      <rect x="406" y="304" width="172" height="112" rx="3" fill="none"/>
+      <rect x="222" y="304" width="172" height="68" rx="3" fill="none"/>
+      <rect x="406" y="304" width="172" height="68" rx="3" fill="none"/>
+    </g>
+    <g fill="#c9a227">
+      <rect x="300" y="322" width="18" height="6" rx="3"/>
+      <rect x="484" y="322" width="18" height="6" rx="3"/>
+      <rect x="300" y="378" width="18" height="6" rx="3"/>
+      <rect x="484" y="378" width="18" height="6" rx="3"/>
+      <rect x="300" y="434" width="18" height="6" rx="3"/>
+      <rect x="484" y="434" width="18" height="6" rx="3"/>
+    </g>
+  </g>
+  <text x="400" y="555" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#64412a">Executive Desk</text>
+</svg>

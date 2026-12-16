@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Multan side table</title>
+  <desc id="desc">Illustration of a compact side table with a round top and tapered legs.</desc>
+  <rect width="800" height="600" fill="#f7f3ee"/>
+  <ellipse cx="400" cy="505" rx="160" ry="22" fill="#e7ddd2"/>
+  <ellipse cx="400" cy="300" rx="170" ry="42" fill="#6e4a2f"/>
+  <path d="M230 300 L230 318 Q400 372 570 318 L570 300 Q400 354 230 300 Z" fill="#5b3d36"/>
+  <g stroke="#5b3d36" stroke-width="16" stroke-linecap="round">
+    <path d="M270 330 L250 490"/>
+    <path d="M530 330 L550 490"/>
+    <path d="M340 348 L330 490"/>
+    <path d="M460 348 L470 490"/>
+  </g>
+  <path d="M270 330 L530 330" stroke="#4e342e" stroke-width="10"/>
+  <text x="400" y="555" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#64412a">Multan Side Table</text>
+</svg>

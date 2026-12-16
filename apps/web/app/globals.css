@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, "Times New Roman", serif;
+
+  --color-canvas: #f6f1e8;
+  --color-surface: #fffdf9;
+  --color-line: #e7dfd2;
+  --color-ink: #1c1a17;
+  --color-muted: #6b6459;
+  --color-terracotta: #c0562f;
+  --color-terracotta-dark: #a64726;
+  --color-forest: #24443a;
+  --color-bronze: #a97b4f;
+  --color-bronze-soft: #d9a876;
+  --color-danger: #b3261e;
+  --color-success: #2e6b4f;
+  --color-focus: #1f5faf;
+
+  /* The auth screens still use brand-*; keep them on the same warm palette. */
+  --color-brand-50: #f9f1ea;
+  --color-brand-100: #f1e1d4;
+  --color-brand-600: #c0562f;
+  --color-brand-700: #a64726;
+  --color-brand-900: #35241a;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-brand-100);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
