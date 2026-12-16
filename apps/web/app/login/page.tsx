@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+
+import { LoginForm } from "@/components/login-form";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+export default function LoginPage() {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-6 py-14">
+      <LoginForm />
+    </div>
+  );
+}
