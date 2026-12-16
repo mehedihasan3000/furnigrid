@@ -1,0 +1,34 @@
+# Local-only secrets (never commit)
+.env
+.env.local
+.env.*.local
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Generated Prisma client (recreated by `pnpm db:generate`)
+packages/database/generated/
+
+# Downloaded 3D source assets. Provenance JSON (source.json) and inspection
+# notes stay tracked; the binaries and textures do not — the optimized copy
+# that actually ships lives in apps/web/public/models/.
+assets/source/**/*.glb
+assets/source/**/*.gltf
+assets/source/**/*.bin
+assets/source/**/textures/
+
+# Test and tooling output
+test-results/
+playwright-report/
+.vercel/
+pnpm-debug.log*
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

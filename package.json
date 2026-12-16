@@ -1,0 +1,37 @@
+{
+  "name": "furnigrid",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c cyan,magenta \"pnpm --filter @furnigrid/web dev\" \"pnpm --filter @furnigrid/api dev\"",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @furnigrid/database generate",
+    "db:migrate": "pnpm --filter @furnigrid/database migrate",
+    "db:deploy": "pnpm --filter @furnigrid/database migrate:deploy",
+    "db:status": "pnpm --filter @furnigrid/database migrate:status",
+    "db:seed": "pnpm --filter @furnigrid/database seed",
+    "db:verify": "pnpm --filter @furnigrid/database verify",
+    "auth:verify": "pnpm --filter @furnigrid/api verify:auth",
+    "catalogue:verify": "pnpm --filter @furnigrid/api verify:catalogue",
+    "configurations:verify": "pnpm --filter @furnigrid/api verify:configurations",
+    "pricing:verify": "pnpm --filter @furnigrid/api verify:pricing",
+    "spike:groq": "node --env-file-if-exists=.env.local scripts/spike-groq.mjs",
+    "images:render": "node scripts/render-product-images.mjs",
+    "images:upload": "node --env-file-if-exists=.env.local scripts/upload-images.mjs",
+    "postinstall": "pnpm --filter @furnigrid/database generate"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}

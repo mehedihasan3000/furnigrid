@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+build
+coverage
+pnpm-lock.yaml
+assets
+docs
+ui-ux
+packages/database/generated
+FurniGrid_SRS.md
