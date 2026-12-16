@@ -1,0 +1,15 @@
+Executive Desk
+==============
+
+Author: Zsky
+Source: https://poly.pizza/m/maMILE0taC
+License: CC-BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+
+Attribution (display or link this wherever the model is published):
+
+  "Executive Desk" by Zsky, licensed CC-BY 3.0, via Poly Pizza.
+  Modified: deduplicated and pruned with glTF-Transform.
+
+File: executive-desk.glb (derived from the original download)
+Modifications: @gltf-transform/cli dedup + prune. Geometry, node names, and
+material names are unchanged so the configurator bindings remain valid.
