@@ -1,0 +1,64 @@
+import { fileURLToPath } from "node:url";
+
+import { config as loadEnv } from "dotenv";
+
+const repoRoot = new URL("../../../", import.meta.url);
+
+// Local development reads the repo-root env files. On Render these are real
+// environment variables, and missing files are ignored.
+loadEnv({
+  path: [fileURLToPath(new URL(".env.local", repoRoot)), fileURLToPath(new URL(".env", repoRoot))],
+  quiet: true,
+});
+
+function readInt(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const value = Number.parseInt(raw, 10);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
+
+/**
+ * Better Auth compares the browser's Origin against this allowlist, so the
+ * same site must be reachable under both loopback spellings during local
+ * development. Production adds exactly the Vercel origin.
+ */
+function trustedOriginsFor(origin: string): string[] {
+  const origins = new Set([origin]);
+  try {
+    const url = new URL(origin);
+    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+      for (const hostname of ["localhost", "127.0.0.1"]) {
+        const alias = new URL(origin);
+        alias.hostname = hostname;
+        origins.add(alias.origin);
+      }
+    }
+  } catch {
+    // A malformed origin is reported by Better Auth itself.
+  }
+  return [...origins];
+}
+
+const betterAuthSecret = process.env.BETTER_AUTH_SECRET ?? "";
+if (betterAuthSecret.length < 32) {
+  throw new Error(
+    "BETTER_AUTH_SECRET must be set to at least 32 characters (openssl rand -base64 32).",
+  );
+}
+
+export const env = {
+  nodeEnv: process.env.NODE_ENV ?? "development",
+  isProduction: process.env.NODE_ENV === "production",
+  port: readInt("PORT", 4000),
+  webOrigin,
+  trustedOrigins: trustedOriginsFor(webOrigin),
+  betterAuthUrl: process.env.BETTER_AUTH_URL ?? webOrigin,
+  betterAuthSecret,
+  logLevel: process.env.LOG_LEVEL ?? "info",
+  version: process.env.APP_VERSION ?? "0.1.0",
+  rateLimitWindowMs: readInt("RATE_LIMIT_WINDOW_MS", 60_000),
+  rateLimitMax: readInt("RATE_LIMIT_MAX", 60),
+} as const;

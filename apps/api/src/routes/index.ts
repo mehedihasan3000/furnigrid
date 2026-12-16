@@ -1,0 +1,35 @@
+import { Router } from "express";
+
+import { env } from "../env.js";
+import { adminRouter } from "./admin.js";
+import { configurationsRouter } from "./configurations.js";
+import { healthRouter } from "./health.js";
+import { meRouter } from "./me.js";
+import { pricingRouter } from "./pricing.js";
+import { productsRouter } from "./products.js";
+
+export const apiRouter = Router();
+
+apiRouter.get("/", (_req, res) => {
+  res.json({
+    service: "furnigrid-api",
+    version: env.version,
+    status: "ok",
+    endpoints: {
+      health: "/api/v1/health",
+      auth: "/api/v1/auth/*",
+      products: "/api/v1/products",
+      configurations: "/api/v1/configurations/validate",
+      pricing: "/api/v1/pricing/estimate",
+      me: "/api/v1/me",
+      adminOverview: "/api/v1/admin/overview",
+    },
+  });
+});
+
+apiRouter.use(healthRouter);
+apiRouter.use(productsRouter);
+apiRouter.use(configurationsRouter);
+apiRouter.use(pricingRouter);
+apiRouter.use(meRouter);
+apiRouter.use(adminRouter);
