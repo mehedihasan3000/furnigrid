@@ -1,0 +1,54 @@
+{
+  "name": "metal_office_desk",
+  "displayName": "Metal Office Desk",
+  "authors": [
+    "Ulan Cabanilla"
+  ],
+  "categories": [
+    "collection: project_lighthouse",
+    "furniture",
+    "table",
+    "office"
+  ],
+  "tags": [
+    "old",
+    "vintage",
+    "metal",
+    "dirty",
+    "scratched",
+    "industrial",
+    "rectangular"
+  ],
+  "dimensionsMm": [
+    2000.0003576278687,
+    947.2135305404663,
+    787.5000089406967
+  ],
+  "polycount": 6898,
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
+  "apiInfo": "https://api.polyhaven.com/info/metal_office_desk",
+  "resolution": "1k",
+  "gltfFile": "metal_office_desk_1k.gltf",
+  "gltfBytes": 13510,
+  "includes": {
+    "textures/metal_office_desk_nor_gl_1k.jpg": {
+      "bytes": 170875,
+      "md5": "bcf6793df61d9b5f097f2b9518866c45"
+    },
+    "textures/metal_office_desk_diff_1k.jpg": {
+      "bytes": 470831,
+      "md5": "6a27263c95811fa902ddea6476d610e9"
+    },
+    "textures/metal_office_desk_arm_1k.jpg": {
+      "bytes": 721614,
+      "md5": "fb76b1e17f07592608d3f144fce4bfce"
+    },
+    "metal_office_desk.bin": {
+      "bytes": 229700,
+      "md5": "96f258b9a64d36ca011f44de23da7c65"
+    }
+  },
+  "downloadedAt": "2026-12-16T05:13:33.489Z"
+}

@@ -1,0 +1,56 @@
+{
+  "name": "SchoolDesk_01",
+  "displayName": "School Desk 01",
+  "authors": [
+    "Ethan Place"
+  ],
+  "categories": [
+    "furniture"
+  ],
+  "tags": [
+    "table",
+    "school",
+    "desk",
+    "wood",
+    "metal",
+    "classroom",
+    "student",
+    "single-seat",
+    "school furniture",
+    "storage-shelf",
+    "metal legs",
+    "student seating"
+  ],
+  "dimensionsMm": [
+    711.7760181427002,
+    545.9675788879395,
+    882.6298794883769
+  ],
+  "polycount": 4162,
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sourceUrl": "https://polyhaven.com/a/SchoolDesk_01",
+  "apiInfo": "https://api.polyhaven.com/info/SchoolDesk_01",
+  "resolution": "1k",
+  "gltfFile": "SchoolDesk_01_1k.gltf",
+  "gltfBytes": 2686,
+  "includes": {
+    "textures/SchoolDesk_01_diff_1k.jpg": {
+      "bytes": 71566,
+      "md5": "f6be3e2428c88c86c1a328798b592e5e"
+    },
+    "textures/SchoolDesk_01_nor_gl_1k.jpg": {
+      "bytes": 85765,
+      "md5": "b79a0c557ecea2c7d79433ac70547a43"
+    },
+    "textures/SchoolDesk_01_arm_1k.jpg": {
+      "bytes": 134042,
+      "md5": "34b3a4444d2a2b0266e3bf3a6dfc9b2c"
+    },
+    "SchoolDesk_01.bin": {
+      "bytes": 127564,
+      "md5": "af08b1337236d6b951ea9805032abd32"
+    }
+  },
+  "downloadedAt": "2026-12-16T05:13:33.159Z"
+}

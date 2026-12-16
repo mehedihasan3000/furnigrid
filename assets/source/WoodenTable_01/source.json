@@ -1,0 +1,52 @@
+{
+  "name": "WoodenTable_01",
+  "displayName": "Wooden Table 01",
+  "authors": [
+    "Ethan Place"
+  ],
+  "categories": [
+    "furniture"
+  ],
+  "tags": [
+    "vintage",
+    "wood",
+    "prop",
+    "table",
+    "school",
+    "desk",
+    "old",
+    "worn"
+  ],
+  "dimensionsMm": [
+    1799.6479272842407,
+    657.1746468544006,
+    548.8492709302584
+  ],
+  "polycount": 952,
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sourceUrl": "https://polyhaven.com/a/WoodenTable_01",
+  "apiInfo": "https://api.polyhaven.com/info/WoodenTable_01",
+  "resolution": "1k",
+  "gltfFile": "WoodenTable_01_1k.gltf",
+  "gltfBytes": 2688,
+  "includes": {
+    "WoodenTable_01.bin": {
+      "bytes": 42064,
+      "md5": "b764ee635684db5cc2c06288d51a3c14"
+    },
+    "textures/WoodenTable_01_nor_gl_1k.jpg": {
+      "bytes": 151350,
+      "md5": "ac08715658eaf47e6df70a6026231fd2"
+    },
+    "textures/WoodenTable_01_diff_1k.jpg": {
+      "bytes": 160147,
+      "md5": "be2bf3134566e1280412d191bd6657f8"
+    },
+    "textures/WoodenTable_01_arm_1k.jpg": {
+      "bytes": 198099,
+      "md5": "266842045283ef1ea475386172e8aa2f"
+    }
+  },
+  "downloadedAt": "2026-12-16T05:13:33.659Z"
+}
