@@ -32,5 +32,5 @@ export async function disconnectPrisma(): Promise<void> {
   }
 }
 
-export type { PrismaClient } from "../generated/client.js";
+export type { Prisma, PrismaClient } from "../generated/client.js";
 export { normalizePgConnectionString } from "./connection.js";

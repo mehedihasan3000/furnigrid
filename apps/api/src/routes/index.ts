@@ -28,6 +28,9 @@ apiRouter.get("/", (_req, res) => {
       quotes: "/api/v1/quotes",
       myQuotes: "/api/v1/me/quotes",
       adminOverview: "/api/v1/admin/overview",
+      adminAnalytics: "/api/v1/admin/analytics/summary",
+      adminProducts: "/api/v1/admin/products",
+      adminQuotes: "/api/v1/admin/quotes",
     },
   });
 });

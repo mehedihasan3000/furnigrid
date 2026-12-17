@@ -12,6 +12,7 @@
     "verify:pricing": "tsx scripts/verify-pricing.ts",
     "verify:designs": "tsx scripts/verify-designs.ts",
     "verify:quotes": "tsx scripts/verify-quotes.ts",
+    "verify:admin": "tsx scripts/verify-admin.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

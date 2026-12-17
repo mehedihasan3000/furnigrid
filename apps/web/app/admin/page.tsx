@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { AdminPanel } from "@/components/admin-panel";
 import { ApiStatus } from "@/components/api-status";
 
-export const metadata: Metadata = { title: "Admin" };
+export const metadata: Metadata = { title: "Admin workspace", robots: { index: false } };
 
 export default function AdminPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-14">
+    <div className="mx-auto w-full max-w-6xl px-6 py-14">
       <AdminPanel />
-      <div className="mt-8">
+      <div className="mt-10">
         <ApiStatus />
       </div>
     </div>

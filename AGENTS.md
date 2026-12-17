@@ -16,6 +16,7 @@ pnpm workspace: `apps/web` (Next.js 16 App Router, port 3000), `apps/api` (Expre
   - `pnpm pricing:verify` - same pattern for the pricing estimate (deterministic PKR breakdown, failure paths).
   - `pnpm designs:verify` - same pattern for saved designs (save/list/reopen, ownership, pagination).
   - `pnpm quotes:verify` - same pattern for quote requests (idempotency replay, snapshot ownership, references, history, pagination).
+  - `pnpm admin:verify` - same pattern for admin catalogue/pricing management and quote review/status transitions (role gate, audit log, price rule versioning, frozen snapshots, invalid transitions, pagination, cleanup of created rows).
 - Formatting: `pnpm format` / `pnpm format:check`. `.prettierignore` excludes `docs/`, `assets/`, `ui-ux/` and `FurniGrid_SRS.md`, so run Prettier explicitly on any doc you edit.
 - On Windows, leftover dev servers are killed by port (`netstat`/`taskkill`); background `pnpm dev` does not exit on its own.
 

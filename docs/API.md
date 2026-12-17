@@ -395,17 +395,23 @@ Rules:
 | Method | Endpoint | Purpose | Access |
 |---|---|---|---|
 | GET | `/api/v1/admin/products` | List managed products | Admin |
-| POST | `/api/v1/admin/products` | Create product | Admin |
-| PATCH | `/api/v1/admin/products/:id` | Update product | Admin |
-| POST | `/api/v1/admin/products/:id/publish` | Publish product | Admin |
-| GET | `/api/v1/admin/quotes` | List quotes (`?status=&limit=&cursor=`) | Admin |
-| GET | `/api/v1/admin/quotes/:id` | Inspect quote | Admin |
-| PATCH | `/api/v1/admin/quotes/:id/status` | Change status | Admin |
-| GET | `/api/v1/admin/analytics/summary` | Basic metrics | Admin |
+| POST | `/api/v1/admin/products` | Create product (starts `DRAFT` with a v1 `base_plus_options` price rule) | Admin |
+| PATCH | `/api/v1/admin/products/:id` | Update details, base price, image URL, or status (`DRAFT`/`PUBLISHED`/`ARCHIVED`) | Admin |
+| POST | `/api/v1/admin/products/:id/publish` | Idempotently publish a product | Admin |
+| POST | `/api/v1/admin/products/:id/option-groups` | Create an option group | Admin |
+| PATCH | `/api/v1/admin/option-groups/:id` | Update an option group's label/required flag | Admin |
+| POST | `/api/v1/admin/option-groups/:id/options` | Create an option with a signed paisa adjustment | Admin |
+| PATCH | `/api/v1/admin/options/:id` | Update an option's label, adjustment, or active flag | Admin |
+| GET | `/api/v1/admin/quotes` | List quotes (`?status=&limit=&cursor=`; summaries include customer name/email) | Admin |
+| GET | `/api/v1/admin/quotes/:id` | Inspect quote (contact, notes, frozen price, status history) | Admin |
+| PATCH | `/api/v1/admin/quotes/:id/status` | Change status (`{ status, note? }`) | Admin |
+| GET | `/api/v1/admin/analytics/summary` | Basic metrics (`quotesByStatus`, `openQuotes`, `quotesLast7Days`, `designs`, `products`, `publishedProducts`, `customers`) | Admin |
 
-Admin writes require `role === "ADMIN"` from the database, not from the request. Every admin write records an `AuditLog` entry in the same transaction. Image URLs are validated against the ImgBB allowlist.
+Admin writes require `role === "ADMIN"` from the database, not from the request. Every admin write records an `AuditLog` entry in the same transaction (`product.create`, `product.update`, `product.publish`, `product.unpublish`, `product.archive`, `option_group.create`, `option_group.update`, `option.create`, `option.update`, `quote.status_change`). Image URLs are validated against the ImgBB allowlist (`https://i.ibb.co/<id>/<file>`) or bundled `/fallback/<slug>.svg` paths.
 
-Status transition rules: `SUBMITTED → UNDER_REVIEW → QUOTED → ACCEPTED | DECLINED`, with `CLOSED` available from any non-terminal state. Invalid transitions return `409 CONFLICT`.
+Changing a product's base price bumps the active `base_plus_options` rule to a new version and rewrites its definition. Option adjustments are signed integer paisa; an adjustment that could drive the worst-case total (`base + sum of active negative adjustments`) below zero returns `400 VALIDATION_ERROR`. Duplicate product slugs, group keys, or option keys return `409 CONFLICT`.
+
+Status transition rules (`QUOTE_TRANSITIONS`): `SUBMITTED → UNDER_REVIEW | CLOSED`; `UNDER_REVIEW → QUOTED | DECLINED | CLOSED`; `QUOTED → ACCEPTED | DECLINED | CLOSED`; `ACCEPTED → CLOSED`; `DECLINED → CLOSED`; `CLOSED` is terminal. Invalid transitions return `409 CONFLICT` and write nothing; valid ones update the quote, append a `QuoteStatusHistory` row, and write the audit entry in one transaction. Quote price snapshots stay frozen when catalogue prices change later.
 
 ---
 
