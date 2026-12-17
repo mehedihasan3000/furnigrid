@@ -9,9 +9,60 @@ import { defaultSelections, type DeskSelections } from "./desk-materials";
 export type ValidationStatus = "idle" | "checking" | "valid" | "invalid" | "unavailable";
 
 export type SaveDesignResult =
-  { ok: true; designId: string } | { ok: false; message: string; needsSignIn?: boolean };
+  | { ok: true; designId: string; snapshotId: string }
+  | { ok: false; message: string; needsSignIn?: boolean };
 
 type LastValid = { selections: DeskSelections; estimate: Estimate };
+type SavedSnapshot = { designId: string; snapshotId: string; selectionKey: string };
+
+function selectionKeyOf(selections: DeskSelections): string {
+  return JSON.stringify(
+    Object.entries(selections)
+      .filter((entry): entry is [string, string] => Boolean(entry[1]))
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
+
+async function postDesign(payload: {
+  productId: string;
+  schemaVersion: number;
+  selections: DeskSelections;
+  name?: string;
+}): Promise<SaveDesignResult> {
+  const cleanSelections = Object.fromEntries(
+    Object.entries(payload.selections).filter((entry): entry is [string, string] =>
+      Boolean(entry[1]),
+    ),
+  );
+
+  const result = await apiFetch<{ designId: string; snapshotId: string }>("/api/v1/me/designs", {
+    method: "POST",
+    body: JSON.stringify({
+      productId: payload.productId,
+      schemaVersion: payload.schemaVersion,
+      configuration: { selections: cleanSelections },
+      ...(payload.name ? { name: payload.name } : {}),
+    }),
+  });
+
+  if (result.ok) {
+    return { ok: true, designId: result.data.designId, snapshotId: result.data.snapshotId };
+  }
+
+  if (result.status === 401) {
+    return { ok: false, needsSignIn: true, message: "Sign in to save your design." };
+  }
+
+  if (result.status === 400) {
+    const body = result.body as { violations?: Violation[] } | null;
+    const reasons = (body?.violations ?? [])
+      .map((violation) => violation.message ?? violation.code)
+      .join(" ");
+    return { ok: false, message: reasons || "That configuration cannot be saved." };
+  }
+
+  return { ok: false, message: result.message };
+}
 
 type StudioState = {
   productId: string | null;
@@ -23,6 +74,8 @@ type StudioState = {
   violations: Violation[];
   /** Server-calculated price for the current selections; never summed locally. */
   estimate: Estimate | null;
+  /** The most recent snapshot saved this session, for quote reuse. */
+  savedSnapshot: SavedSnapshot | null;
   init: (input: { productId: string; schemaVersion: number; groups: OptionGroup[] }) => void;
   select: (groupKey: string, optionKey: string) => void;
   revert: () => void;
@@ -30,6 +83,8 @@ type StudioState = {
   applyDesign: (selections: DeskSelections) => void;
   /** Persist the current valid configuration as an immutable snapshot. */
   saveDesign: (name?: string) => Promise<SaveDesignResult>;
+  /** Snapshot for a quote: reuse the just-saved one when selections still match. */
+  ensureSnapshot: (name?: string) => Promise<SaveDesignResult>;
   validate: () => Promise<void>;
 };
 
@@ -46,6 +101,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   status: "idle",
   violations: [],
   estimate: null,
+  savedSnapshot: null,
 
   init({ productId, schemaVersion, groups }) {
     inFlight?.abort();
@@ -57,6 +113,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       status: "checking",
       violations: [],
       estimate: null,
+      savedSnapshot: null,
     });
     void get().validate();
   },
@@ -82,7 +139,13 @@ export const useStudioStore = create<StudioState>((set, get) => ({
 
   applyDesign(selections) {
     inFlight?.abort();
-    set({ selections, status: "checking", violations: [], estimate: null });
+    set({
+      selections,
+      status: "checking",
+      violations: [],
+      estimate: null,
+      savedSnapshot: null,
+    });
     void get().validate();
   },
 
@@ -96,37 +159,44 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       return { ok: false, message: "Fix the highlighted options before saving." };
     }
 
-    const cleanSelections = Object.fromEntries(
-      Object.entries(selections).filter((entry): entry is [string, string] => Boolean(entry[1])),
-    );
-
-    const result = await apiFetch<{ designId: string }>("/api/v1/me/designs", {
-      method: "POST",
-      body: JSON.stringify({
-        productId,
-        schemaVersion,
-        configuration: { selections: cleanSelections },
-        ...(name ? { name } : {}),
-      }),
-    });
-
+    const result = await postDesign({ productId, schemaVersion, selections, name });
     if (result.ok) {
-      return { ok: true, designId: result.data.designId };
+      set({
+        savedSnapshot: {
+          designId: result.designId,
+          snapshotId: result.snapshotId,
+          selectionKey: selectionKeyOf(selections),
+        },
+      });
+    }
+    return result;
+  },
+
+  async ensureSnapshot(name) {
+    const { productId, schemaVersion, selections, status, savedSnapshot } = get();
+    if (!productId) {
+      return { ok: false, message: "The design is not ready yet." };
+    }
+    if (status !== "valid") {
+      return { ok: false, message: "Fix the highlighted options before requesting a quote." };
     }
 
-    if (result.status === 401) {
-      return { ok: false, needsSignIn: true, message: "Sign in to save your design." };
+    const key = selectionKeyOf(selections);
+    if (savedSnapshot && savedSnapshot.selectionKey === key) {
+      return { ok: true, designId: savedSnapshot.designId, snapshotId: savedSnapshot.snapshotId };
     }
 
-    if (result.status === 400) {
-      const body = result.body as { violations?: Violation[] } | null;
-      const reasons = (body?.violations ?? [])
-        .map((violation) => violation.message ?? violation.code)
-        .join(" ");
-      return { ok: false, message: reasons || "That configuration cannot be saved." };
+    const result = await postDesign({ productId, schemaVersion, selections, name });
+    if (result.ok) {
+      set({
+        savedSnapshot: {
+          designId: result.designId,
+          snapshotId: result.snapshotId,
+          selectionKey: key,
+        },
+      });
     }
-
-    return { ok: false, message: result.message };
+    return result;
   },
 
   /**

@@ -11,6 +11,7 @@
     "verify:configurations": "tsx scripts/verify-configurations.ts",
     "verify:pricing": "tsx scripts/verify-pricing.ts",
     "verify:designs": "tsx scripts/verify-designs.ts",
+    "verify:quotes": "tsx scripts/verify-quotes.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

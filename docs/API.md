@@ -338,6 +338,15 @@ Rules:
 - Response includes `reference` (for example `FG-2026-0001`) and `status: "SUBMITTED"`.
 - No email is sent in the MVP; confirmation is in-app.
 
+Implementation notes for quotes (Day 11):
+
+- `Idempotency-Key` is required on `POST /api/v1/quotes` (missing, blank or malformed header → `400 VALIDATION_ERROR`). Keys are scoped per customer (`<userId>:<key>` is stored), so one customer's key can never replay or collide with another customer's quote. The first success returns `201`; every replay from the same customer returns `200` with the original quote, even if the body changed.
+- `snapshotId` must belong to the caller's design in the caller's workspace. Unknown ids and other customers' snapshots are both `404 NOT_FOUND` and persist nothing; malformed ids are `400 VALIDATION_ERROR`.
+- References are allocated per UTC year from the highest existing sequence (`FG-2026-0003`); a concurrent collision on the unique index retries with the fresh maximum. Creation writes the `QuoteRequest` and its first `QuoteStatusHistory` row (`SUBMITTED`) in one transaction.
+- `GET /api/v1/me/quotes` returns only the caller's quotes, newest first, cursor-paginated (`?limit=&cursor=`), with `reference`, `status`, product and the frozen `totalMinor` - no contact details in the summary.
+- `GET /api/v1/me/quotes/:id` adds the contact copy, `notes`, the frozen estimate breakdown (`price`) and `statusHistory` (oldest first: `fromStatus`, `toStatus`, `note`, `createdAt`; internal actor ids are never exposed). Another customer's quote is `404 NOT_FOUND`.
+- All three routes require a session; `POST /quotes` is rate-limited.
+
 ---
 
 ## 7. AI Agent

@@ -8,6 +8,7 @@ import { healthRouter } from "./health.js";
 import { meRouter } from "./me.js";
 import { pricingRouter } from "./pricing.js";
 import { productsRouter } from "./products.js";
+import { quotesRouter } from "./quotes.js";
 
 export const apiRouter = Router();
 
@@ -24,6 +25,8 @@ apiRouter.get("/", (_req, res) => {
       pricing: "/api/v1/pricing/estimate",
       me: "/api/v1/me",
       designs: "/api/v1/me/designs",
+      quotes: "/api/v1/quotes",
+      myQuotes: "/api/v1/me/quotes",
       adminOverview: "/api/v1/admin/overview",
     },
   });
@@ -35,4 +38,5 @@ apiRouter.use(configurationsRouter);
 apiRouter.use(pricingRouter);
 apiRouter.use(meRouter);
 apiRouter.use(designsRouter);
+apiRouter.use(quotesRouter);
 apiRouter.use(adminRouter);

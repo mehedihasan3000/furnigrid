@@ -134,6 +134,12 @@ export function AccountPanel() {
             Your saved designs
           </Link>
           <Link
+            href="/account/quotes"
+            className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+          >
+            Your quote requests
+          </Link>
+          <Link
             href="/admin"
             className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-brand-300 hover:text-brand-700"
           >

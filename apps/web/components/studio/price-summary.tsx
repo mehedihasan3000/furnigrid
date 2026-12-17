@@ -7,6 +7,8 @@ import { useState } from "react";
 import { formatAdjustment } from "@/lib/price";
 import { useStudioStore } from "@/lib/studio-store";
 
+import { QuoteRequest } from "./quote-request";
+
 type SaveState =
   | { phase: "idle" }
   | { phase: "saved"; designId: string }
@@ -144,6 +146,8 @@ export function PriceSummary() {
           ) : null}
         </p>
       ) : null}
+
+      <QuoteRequest />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isoDateTimeSchema, uuidSchema } from "./common";
+import { snapshotPriceSchema } from "./design";
 
 export const quoteStatusSchema = z.enum([
   "SUBMITTED",
@@ -33,6 +34,24 @@ export const createQuoteRequestSchema = z.object({
 
 export type CreateQuoteRequest = z.infer<typeof createQuoteRequestSchema>;
 
+/** Required on `POST /quotes` (FR-QUOTE-04): retries and double-clicks replay. */
+export const idempotencyKeySchema = z
+  .string()
+  .trim()
+  .min(1, "An Idempotency-Key header is required.")
+  .max(200)
+  .regex(/^[\x21-\x7E]+$/, "The Idempotency-Key header contains unsupported characters.");
+
+/** One recorded status change in a quote request's lifecycle. */
+export const quoteStatusEventSchema = z.object({
+  fromStatus: quoteStatusSchema.nullable(),
+  toStatus: quoteStatusSchema,
+  note: z.string().nullable(),
+  createdAt: isoDateTimeSchema,
+});
+
+export type QuoteStatusEvent = z.infer<typeof quoteStatusEventSchema>;
+
 export const quoteSummarySchema = z.object({
   id: uuidSchema,
   reference: z.string().min(1),
@@ -50,6 +69,10 @@ export const quoteDetailSchema = quoteSummarySchema.extend({
   snapshotId: uuidSchema,
   notes: z.string().nullable(),
   contact: contactSchema,
+  /** The full estimate captured with the snapshot the quote points at. */
+  price: snapshotPriceSchema,
+  /** Oldest first, so the customer can follow the request from submission. */
+  statusHistory: z.array(quoteStatusEventSchema),
 });
 
 export type QuoteDetail = z.infer<typeof quoteDetailSchema>;

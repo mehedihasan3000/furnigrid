@@ -267,8 +267,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
             <p className="text-sm font-medium text-ink">Live PKR estimate.</p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
               Every option change re-checks the configuration with the server and returns an
-              authoritative PKR breakdown and total in the preview above. Saving designs and quote
-              requests come next in the plan.
+              authoritative PKR breakdown and total in the preview above. You can save the
+              configuration or send a quote request straight from the preview.
             </p>
             <p className="mt-4 text-xs text-muted">
               Base {formatPkr(product.basePrice.amountMinor)} plus option adjustments. Nothing is
