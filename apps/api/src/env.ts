@@ -61,4 +61,12 @@ export const env = {
   version: process.env.APP_VERSION ?? "0.1.0",
   rateLimitWindowMs: readInt("RATE_LIMIT_WINDOW_MS", 60_000),
   rateLimitMax: readInt("RATE_LIMIT_MAX", 60),
+  // The AI provider is server-only. A missing key disables the agent without
+  // affecting the rest of the API (the manual configurator stays usable).
+  aiProvider: (process.env.AI_PROVIDER ?? "groq").trim().toLowerCase(),
+  groqApiKey: process.env.GROQ_API_KEY?.trim() || null,
+  groqModel: process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b",
+  groqBaseUrl: process.env.GROQ_BASE_URL?.trim() || "https://api.groq.com/openai/v1",
+  agentTimeoutMs: readInt("AGENT_TIMEOUT_MS", 20_000),
+  agentMaxOutputTokens: readInt("AGENT_MAX_OUTPUT_TOKENS", 1024),
 } as const;

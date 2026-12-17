@@ -26,6 +26,7 @@
     "designs:verify": "pnpm --filter @furnigrid/api verify:designs",
     "quotes:verify": "pnpm --filter @furnigrid/api verify:quotes",
     "admin:verify": "pnpm --filter @furnigrid/api verify:admin",
+    "test:agent": "pnpm --filter @furnigrid/api test:agent",
     "spike:groq": "node --env-file-if-exists=.env.local scripts/spike-groq.mjs",
     "images:render": "node scripts/render-product-images.mjs",
     "images:upload": "node --env-file-if-exists=.env.local scripts/upload-images.mjs",

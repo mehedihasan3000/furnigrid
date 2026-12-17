@@ -60,6 +60,20 @@ const provider =
 
 If `GROQ_API_KEY` is missing and `AI_PROVIDER` is not `mock`, the agent endpoint returns a clear "AI unavailable" state rather than crashing the app.
 
+### 2.0 Implementation (Day 13)
+
+| File | Role |
+|---|---|
+| `apps/api/src/agent/provider.ts` | `ModelProvider` interface, message/tool/response types, `ProviderError` (`aborted`, `auth`, `malformed`, `network`, `rate_limit`, `server`, `timeout`) |
+| `apps/api/src/agent/groq-provider.ts` | OpenAI-compatible Groq adapter: tool schemas, 0.2 temperature, 1,024-token default, 20 s abortable timeout, `Retry-After` parsing, normalized errors with no key or raw body |
+| `apps/api/src/agent/mock-provider.ts` | Deterministic offline provider (scripted responses + "Mock response." fallback), records every request, never calls `fetch` |
+| `apps/api/src/agent/select-provider.ts` | Pure selection from `AI_PROVIDER` / `GROQ_API_KEY` / `GROQ_MODEL` / `GROQ_BASE_URL` / timeout and token limits |
+| `apps/api/src/agent/index.ts` | Memoized `resolveAgentProvider()` wired to `env.ts`, logs only the provider name/model or the disabled reason |
+
+- `AI_PROVIDER=mock` always selects MockProvider (even with a key present). `AI_PROVIDER=groq` (or unset) selects GroqProvider when `GROQ_API_KEY` is set; a missing key yields `{ enabled: false, reason: "missing_key" }` instead of crashing. Any other `AI_PROVIDER` value disables the agent.
+- `pnpm test:agent` runs the unit tests (Node's built-in test runner through `tsx --test`; 31 tests) covering the request shape, message/tool-call normalization, tool round-tripping, token/temperature clamping, 429/`Retry-After` (seconds and HTTP date), auth/5xx/timeout/abort/network/malformed errors, key redaction, selection rules, and the mock's no-network guarantee.
+- Live adapter smoke (17 Dec 2026): one real turn returned a `search_products` tool call in 742 ms with usage mapped. Observation for Day 14: the model supplied `170000` for a field named `maxPriceMinor` (PKR, not paisa), so tool schemas must state the unit explicitly and/or accept whole rupees.
+
 ### 2.1 Groq configuration
 
 | Setting | Value |
@@ -258,6 +272,8 @@ Fixtures must cover:
 
 The mock must never make a network call, even if `GROQ_API_KEY` is present.
 
+Implemented in `apps/api/src/agent/mock-provider.ts` (`MockProvider`): the constructor accepts `{ script, name, model, defaultResponse }`, script entries may be responses or functions of the request, `requests` records every call for assertions, and the default fallback message is `"Mock response."`. The script is copied per instance so fixtures are never consumed. Covered by `apps/api/src/agent/mock-provider.test.ts` (`pnpm test:agent`).
+
 ---
 
 ## 9. Evaluation Set
@@ -304,7 +320,7 @@ The manual configurator must be fully functional with the agent panel closed.
 
 ## 12. Agent Checklist
 
-- [ ] `ModelProvider` interface with Groq and Mock implementations.
+- [x] `ModelProvider` interface with Groq and Mock implementations.
 - [x] Model spike completed and documented (`openai/gpt-oss-120b`, 16 Dec 2026).
 - [ ] Six tools implemented, validated, and authorized.
 - [ ] Tool-call cap, retries, timeout, and cancellation enforced.
