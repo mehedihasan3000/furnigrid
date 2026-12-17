@@ -27,13 +27,14 @@ export async function estimateConfigurationPrice(input: {
   productId: string;
   schemaVersion: number;
   configuration: Configuration;
+  workspaceId?: string;
 }): Promise<PricingOutcome> {
   const validation = await validateConfiguration(input);
   if (!validation.valid || !validation.normalized) {
     return { valid: false, violations: validation.violations };
   }
 
-  const workspaceId = await getDefaultWorkspaceId();
+  const workspaceId = input.workspaceId ?? (await getDefaultWorkspaceId());
   if (!workspaceId) {
     throw new HttpError(404, "NOT_FOUND", "The catalogue is not provisioned yet.");
   }

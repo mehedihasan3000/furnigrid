@@ -23,42 +23,68 @@ declare global {
 }
 
 /**
- * The single session gate. It verifies the signed cookie with Better Auth,
- * then resolves the workspace role that authorization actually uses.
+ * Verifies the signed cookie with Better Auth and resolves the workspace role
+ * that authorization actually uses. Returns null when there is no session.
+ */
+async function resolveSession(req: Request): Promise<AuthContext | null> {
+  if (!isDatabaseConfigured()) {
+    throw new HttpError(
+      503,
+      "SERVICE_UNAVAILABLE",
+      "Authentication is unavailable until the database is configured.",
+    );
+  }
+
+  const session = await getAuth().api.getSession({
+    headers: fromNodeHeaders(req.headers),
+  });
+
+  if (!session) return null;
+
+  const membership = await findMembership(session.user.id);
+  const role: AppRole = membership?.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
+
+  return {
+    user: {
+      id: session.user.id,
+      name: session.user.name,
+      email: session.user.email,
+      role,
+    },
+    session: { id: session.session.id, expiresAt: session.session.expiresAt },
+    role,
+    workspace: membership?.workspace ?? null,
+  };
+}
+
+/**
+ * The single session gate for private routes. It verifies the signed cookie
+ * with Better Auth, then resolves the workspace role that authorization
+ * actually uses.
  */
 export const requireSession: RequestHandler = async (req, _res, next) => {
   try {
-    if (!isDatabaseConfigured()) {
-      throw new HttpError(
-        503,
-        "SERVICE_UNAVAILABLE",
-        "Authentication is unavailable until the database is configured.",
-      );
-    }
-
-    const session = await getAuth().api.getSession({
-      headers: fromNodeHeaders(req.headers),
-    });
-
-    if (!session) {
+    const ctx = await resolveSession(req);
+    if (!ctx) {
       throw new HttpError(401, "UNAUTHENTICATED", "Sign in to continue.");
     }
+    req.auth = ctx;
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
 
-    const membership = await findMembership(session.user.id);
-    const role: AppRole = membership?.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
-
-    req.auth = {
-      user: {
-        id: session.user.id,
-        name: session.user.name,
-        email: session.user.email,
-        role,
-      },
-      session: { id: session.session.id, expiresAt: session.session.expiresAt },
-      role,
-      workspace: membership?.workspace ?? null,
-    };
-
+/**
+ * For routes that serve both signed-in customers and signed guest sessions
+ * (the agent). A present but invalid session still fails closed via 401 only
+ * when the caller tries to act as that user; otherwise guests proceed without
+ * `req.auth`.
+ */
+export const optionalSession: RequestHandler = async (req, _res, next) => {
+  try {
+    const ctx = await resolveSession(req);
+    if (ctx) req.auth = ctx;
     next();
   } catch (error) {
     next(error);

@@ -68,7 +68,8 @@ If `GROQ_API_KEY` is missing and `AI_PROVIDER` is not `mock`, the agent endpoint
 | `apps/api/src/agent/groq-provider.ts` | OpenAI-compatible Groq adapter: tool schemas, 0.2 temperature, 1,024-token default, 20 s abortable timeout, `Retry-After` parsing, normalized errors with no key or raw body |
 | `apps/api/src/agent/mock-provider.ts` | Deterministic offline provider (scripted responses + "Mock response." fallback), records every request, never calls `fetch` |
 | `apps/api/src/agent/select-provider.ts` | Pure selection from `AI_PROVIDER` / `GROQ_API_KEY` / `GROQ_MODEL` / `GROQ_BASE_URL` / timeout and token limits |
-| `apps/api/src/agent/index.ts` | Memoized `resolveAgentProvider()` wired to `env.ts`, logs only the provider name/model or the disabled reason |
+| `apps/api/src/agent/resolve-provider.ts` | Memoized `resolveAgentProvider()` wired to `env.ts`, logs only the provider name/model or the disabled reason |
+| `apps/api/src/agent/index.ts` | Barrel re-exports for the agent module |
 
 - `AI_PROVIDER=mock` always selects MockProvider (even with a key present). `AI_PROVIDER=groq` (or unset) selects GroqProvider when `GROQ_API_KEY` is set; a missing key yields `{ enabled: false, reason: "missing_key" }` instead of crashing. Any other `AI_PROVIDER` value disables the agent.
 - `pnpm test:agent` runs the unit tests (Node's built-in test runner through `tsx --test`; 31 tests) covering the request shape, message/tool-call normalization, tool round-tripping, token/temperature clamping, 429/`Retry-After` (seconds and HTTP date), auth/5xx/timeout/abort/network/malformed errors, key redaction, selection rules, and the mock's no-network guarantee.
@@ -172,6 +173,26 @@ Deferred (P1): `compare_configurations`, `list_saved_designs`, `get_saved_design
   }
 }
 ```
+
+### 4.3 Implementation (Day 14)
+
+| File | Role |
+|---|---|
+| `apps/api/src/agent/tool-definitions.ts` | Pure tool metadata: strict Zod inputs → JSON Schema tool definitions, paisa-aware descriptions, input hashing (`hashToolInput`), text/label sanitization, deny-all unknown tool names |
+| `apps/api/src/agent/tools.ts` | `executeAgentTool()` backed by the real catalogue, validation, and pricing services; workspace scoping from the verified context; sanitized projections; stable error codes |
+| `apps/api/src/agent/run-loop.ts` | Bounded loop: system prompt, tool round-trips, 6-call cap, 2 invalid/denied retries, 30 s turn timeout, abort/cancel, usage aggregation, preview → proposal extraction |
+| `apps/api/src/agent/agent-service.ts` | Persists the user message, `AgentRun`, and `AgentToolCall` rows; tracks active runs for cancellation; maps provider failures to `502 PROVIDER_ERROR` |
+| `apps/api/src/routes/agent.ts` | Conversation create/read, message turn, cancel; customer ownership by session + workspace, guest ownership by signed `fg_agent_guest` cookie; unknown/foreign ids return `404` |
+
+- **Six read-only tools only:** `search_products`, `get_product_configuration_schema`, `get_option_details`, `validate_configuration`, `calculate_estimate`, `prepare_configuration_preview`. The model is never offered a write tool; any other requested name is logged as `denied:TOOL_NOT_ALLOWED`.
+- **Validation and scoping:** every call is re-validated with its strict Zod schema (`additionalProperties: false`, integer paisa). `workspaceId` comes from the verified route context, never from model arguments. Published-only + workspace-filtered lookups make draft and other-workspace products return `PRODUCT_NOT_FOUND`.
+- **Authoritative money:** `validate_configuration` and `calculate_estimate` delegate to the Day 8/9 services; `calculate_estimate` and `prepare_configuration_preview` validate first and return `valid: false` with violations and no total for invalid input. Invalid option keys surface as `OPTION_NOT_AVAILABLE`. The seeded walnut/brass/seven-drawers desk prices at exactly `16,200,000` paisa (PKR 162,000).
+- **Projection:** results carry only what the model needs (product id/slug/name/category/description/base price/configurable; groups/options labels and paisa adjustments; rules; violations; estimate; UI preview). No workspace ids, cost data, admin flags, or internal option ids; untrusted catalogue text is sanitized and bounded.
+- **Preview → proposal:** a successful `prepare_configuration_preview` result is captured as `preview` and reduced to a `proposal` with `requiresUserApproval: true`. Nothing is persisted or applied to a design or quote; the client must ask for explicit approval (Day 15 UI).
+- **Logging:** each tool call writes an `AgentToolCall` row with sanitized tool name, status (`ok`/`error`/`denied`), SHA-256 hash of the stable-stringified input (raw arguments are never stored), bounded summary, and integer duration. `AgentRun` stores status, provider/model, token totals + tool count + latency in `usageJson`, and safe `errorCode`.
+- **Guest sessions:** a guest conversation is owned by an HMAC-SHA256 signed token stored in an `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/agent` cookie (up to 8 conversation tokens, `Secure` in production). Another guest, customer, or admin gets `404`.
+- **Failure handling:** provider errors map to `502 PROVIDER_ERROR` with fixed safe messages (rate-limit/timeout variants included), the run is stored as `FAILED`, and no assistant message is stored. A missing/disabled provider returns `503 SERVICE_UNAVAILABLE` without creating a run. Cancellation marks the run `CANCELLED`, aborts the in-flight provider call, and returns `200` with a cancelled status; cancelling a finished run is `409`.
+- **Verification:** `pnpm agent:verify` (306 assertions, in-process with scripted `MockProvider`, through the proxy with `--base-url`) covers all six tools against real seeded data, exact price agreement, projection/leak checks, rule handling, scoping and deny paths, retry/cap/timeout/cancel, provider failures, logging hashes, and guest/customer/admin ownership. Offline unit tests in `tool-definitions.test.ts` and `run-loop.test.ts` bring `pnpm test:agent` to 50 tests.
 
 ---
 
@@ -322,11 +343,11 @@ The manual configurator must be fully functional with the agent panel closed.
 
 - [x] `ModelProvider` interface with Groq and Mock implementations.
 - [x] Model spike completed and documented (`openai/gpt-oss-120b`, 16 Dec 2026).
-- [ ] Six tools implemented, validated, and authorized.
-- [ ] Tool-call cap, retries, timeout, and cancellation enforced.
+- [x] Six tools implemented, validated, and authorized.
+- [x] Tool-call cap, retries, timeout, and cancellation enforced.
 - [ ] Proposal requires explicit user approval to apply.
-- [ ] No write tool exposed to the model.
+- [x] No write tool exposed to the model.
 - [ ] Injection fixtures pass.
-- [ ] Price agreement is exact against the pricing service.
+- [x] Price agreement is exact against the pricing service.
 - [ ] Manual configurator works with the agent disabled.
-- [ ] Run/tool logs are sanitized.
+- [x] Run/tool logs are sanitized.

@@ -69,4 +69,5 @@ export const env = {
   groqBaseUrl: process.env.GROQ_BASE_URL?.trim() || "https://api.groq.com/openai/v1",
   agentTimeoutMs: readInt("AGENT_TIMEOUT_MS", 20_000),
   agentMaxOutputTokens: readInt("AGENT_MAX_OUTPUT_TOKENS", 1024),
+  agentTurnTimeoutMs: readInt("AGENT_TURN_TIMEOUT_MS", 30_000),
 } as const;

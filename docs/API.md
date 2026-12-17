@@ -353,10 +353,12 @@ Implementation notes for quotes (Day 11):
 
 | Method | Endpoint | Purpose | Access |
 |---|---|---|---|
-| POST | `/api/v1/agent/conversations` | Create conversation | Guest/customer, rate-limited |
-| GET | `/api/v1/agent/conversations/:id` | Read own conversation | Owner |
-| POST | `/api/v1/agent/conversations/:id/messages` | Send message, run agent | Owner |
-| POST | `/api/v1/agent/runs/:id/cancel` | Cancel a run | Owner |
+| POST | `/api/v1/agent/conversations` | Create conversation (`{ productId? }`, published product only) | Guest/customer, rate-limited |
+| GET | `/api/v1/agent/conversations/:id` | Read own conversation with messages | Owner |
+| POST | `/api/v1/agent/conversations/:id/messages` | Send message, run agent (`{ message }`, 1-2000 chars) | Owner, rate-limited |
+| POST | `/api/v1/agent/runs/:id/cancel` | Cancel a running run | Owner |
+
+Creating a conversation returns `201 { id, productId, createdAt }`; unknown fields or a malformed `productId` are `400 VALIDATION_ERROR`, and an unpublished or missing product is `404 NOT_FOUND`. Reading a conversation returns `{ id, productId, createdAt, messages: [{ id, role, content, proposal, createdAt }] }`; `proposal` is `null` unless the message stored a validated preview. Cancelling returns `{ id, status: "CANCELLED" }`, or `409 CONFLICT` when the run is no longer running.
 
 ```http
 POST /api/v1/agent/conversations/:id/messages
@@ -367,25 +369,44 @@ POST /api/v1/agent/conversations/:id/messages
 ```json
 {
   "runId": "…",
+  "status": "COMPLETED",
   "message": "I found a walnut desk configuration that fits your budget.",
   "proposal": {
-    "productId": "8f1c…",
+    "productId": "44444444-4444-4444-8444-444444444444",
     "schemaVersion": 1,
     "configuration": { "selections": { "finish": "walnut", "hardware": "brass", "storage": "seven_drawers" } },
-    "price": { "currency": "PKR", "estimatedTotalMinor": 16200000 }
+    "estimatedTotalMinor": 16200000,
+    "currency": "PKR",
+    "requiresUserApproval": true
+  },
+  "preview": {
+    "productId": "44444444-4444-4444-8444-444444444444",
+    "productName": "Executive Desk",
+    "productSlug": "executive-desk",
+    "schemaVersion": 1,
+    "configuration": { "selections": { "finish": "walnut", "hardware": "brass", "storage": "seven_drawers" } },
+    "selections": [
+      { "group": "finish", "groupLabel": "Wood finish", "option": "walnut", "optionLabel": "Walnut", "priceAdjustmentMinor": 1800000 }
+    ],
+    "estimate": { "currency": "PKR", "basePriceMinor": 12000000, "adjustments": [], "totalMinor": 16200000, "pricedAt": "…", "priceRuleVersion": 1 },
+    "requiresUserApproval": true
   },
   "toolCalls": [
     { "tool": "search_products", "status": "ok", "durationMs": 42 }
-  ]
+  ],
+  "estimate": { "currency": "PKR", "totalMinor": 16200000, "…": "…" }
 }
 ```
 
+`status` is `COMPLETED` or `LIMIT_REACHED` for a `200`. `LIMIT_REACHED` covers the 6-tool-call cap, the 2-retry invalid/denied budget, and the 30 s turn timeout, and still returns a safe assistant message. A cancelled run returns `200` with `status: "CANCELLED"` and no proposal. `estimate` is present only when `preview` is present. Tool call `status` is `ok`, `error`, or `denied`; raw arguments are never returned or stored (`AgentToolCall.inputHash` only).
+
 Rules:
 
-- The proposal is **not** applied server-side. The client may preview it only after explicit user action.
-- Guest conversations use a signed guest session; they cannot read another user's conversation.
-- Limits: 6 tool calls per turn, 2 retries, timeout, per-user/per-IP rate limits.
-- Provider failure returns `502 PROVIDER_ERROR` with a safe message; the manual configurator is unaffected.
+- The proposal is **not** applied server-side and carries `requiresUserApproval: true`; the client may apply it only after explicit user action (Day 15 UI).
+- Guest conversations use a signed guest cookie (`fg_agent_guest`, HMAC-SHA256, `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/agent`, `Secure` in production) holding up to 8 conversation tokens. Guests without the matching token, other customers, and admins all receive `404 NOT_FOUND` for someone else's conversation or run.
+- Limits: 6 tool calls per turn, 2 retries after invalid/denied tool requests, 30 s turn timeout (`AGENT_TURN_TIMEOUT_MS`), last 12 messages of history, per-IP rate limits on create/message (stricter per-user limits land on Day 16).
+- Only the six read-only tools are offered; a write or unknown tool name is denied with `TOOL_NOT_ALLOWED` and logged. Tool errors use stable codes (`INVALID_ARGUMENTS`, `PRODUCT_NOT_FOUND`, `PRICING_UNAVAILABLE`, `OPTION_NOT_AVAILABLE`, `TOOL_FAILED`).
+- Provider failure returns `502 PROVIDER_ERROR` with a safe message (failed run persisted, no assistant message); a missing/disabled provider returns `503 SERVICE_UNAVAILABLE` without creating a run. The manual configurator is unaffected.
 - SSE streaming is optional; a JSON response is acceptable for the MVP.
 
 ---

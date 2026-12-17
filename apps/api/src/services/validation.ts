@@ -34,8 +34,9 @@ export async function validateConfiguration(input: {
   productId: string;
   schemaVersion: number;
   configuration: Configuration;
+  workspaceId?: string;
 }): Promise<ValidationOutcome> {
-  const workspaceId = await getDefaultWorkspaceId();
+  const workspaceId = input.workspaceId ?? (await getDefaultWorkspaceId());
   if (!workspaceId) {
     throw new HttpError(404, "NOT_FOUND", "The catalogue is not provisioned yet.");
   }

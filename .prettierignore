@@ -9,3 +9,4 @@ docs
 ui-ux
 packages/database/generated
 FurniGrid_SRS.md
+apps/web/next-env.d.ts
