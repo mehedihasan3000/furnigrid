@@ -3,29 +3,14 @@ import {
   productDetailSchema,
   productListQuerySchema,
   productListResponseSchema,
-  uuidSchema,
 } from "@furnigrid/contracts";
 import { Router } from "express";
 
 import { HttpError } from "../lib/http-error.js";
+import { decodeCursor, encodeCursor } from "../lib/pagination.js";
 import { getDefaultWorkspaceId } from "../lib/workspace.js";
 
 export const productsRouter = Router();
-
-/** Opaque so callers do not depend on ids or ordering internals. */
-function encodeCursor(id: string): string {
-  return Buffer.from(id, "utf8").toString("base64url");
-}
-
-function decodeCursor(cursor: string): string {
-  try {
-    const id = Buffer.from(cursor, "base64url").toString("utf8");
-    if (uuidSchema.safeParse(id).success) return id;
-  } catch {
-    // Fall through to the shared error below.
-  }
-  throw new HttpError(400, "VALIDATION_ERROR", "The pagination cursor is invalid.");
-}
 
 /**
  * Public discovery: published products only, newest catalogue additions last.

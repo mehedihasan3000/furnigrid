@@ -10,6 +10,7 @@
     "verify:catalogue": "tsx scripts/verify-catalogue.ts",
     "verify:configurations": "tsx scripts/verify-configurations.ts",
     "verify:pricing": "tsx scripts/verify-pricing.ts",
+    "verify:designs": "tsx scripts/verify-designs.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

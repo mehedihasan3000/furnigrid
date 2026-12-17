@@ -14,6 +14,7 @@ pnpm workspace: `apps/web` (Next.js 16 App Router, port 3000), `apps/api` (Expre
   - `pnpm catalogue:verify` - same pattern for the public catalogue + product detail.
   - `pnpm configurations:verify` - same pattern for configuration validation and the compatibility rule engine.
   - `pnpm pricing:verify` - same pattern for the pricing estimate (deterministic PKR breakdown, failure paths).
+  - `pnpm designs:verify` - same pattern for saved designs (save/list/reopen, ownership, pagination).
 - Formatting: `pnpm format` / `pnpm format:check`. `.prettierignore` excludes `docs/`, `assets/`, `ui-ux/` and `FurniGrid_SRS.md`, so run Prettier explicitly on any doc you edit.
 - On Windows, leftover dev servers are killed by port (`netstat`/`taskkill`); background `pnpm dev` does not exit on its own.
 

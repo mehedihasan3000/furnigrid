@@ -128,8 +128,14 @@ export function AccountPanel() {
             {signingOut ? "Signing out…" : "Sign out"}
           </button>
           <Link
-            href="/admin"
+            href="/account/designs"
             className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-900"
+          >
+            Your saved designs
+          </Link>
+          <Link
+            href="/admin"
+            className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-brand-300 hover:text-brand-700"
           >
             Open admin area
           </Link>

@@ -296,6 +296,14 @@ Server behavior: validate → price → insert `Design` + `DesignSnapshot` in on
 }
 ```
 
+Implementation notes for designs (Day 10):
+
+- `POST` returns `201` with both ids and the price. The configuration is validated and priced again on the server; the snapshot stores the normalized configuration, the full price breakdown, and the price-rule version (see `docs/DATA_MODEL.md` §7).
+- An invalid configuration returns `400 { valid: false, violations }` (the validate shape) and persists nothing. Malformed bodies use the `VALIDATION_ERROR` envelope; unknown or unpublished products are `404 NOT_FOUND`.
+- `GET /api/v1/me/designs` lists only the caller's designs, newest first, with `?limit=&cursor=` (opaque id cursor, `nextCursor` in the response). Each summary carries `productSlug` so the account area can link back into the studio.
+- `GET /api/v1/me/designs/:id` returns the design with its immutable snapshots (newest first). Another customer's design returns `404 NOT_FOUND`, exactly like a missing one, so ids cannot be probed.
+- All three routes require a session (`401 UNAUTHENTICATED` without one).
+
 ---
 
 ## 6. Quote Requests

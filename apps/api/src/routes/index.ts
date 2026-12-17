@@ -3,6 +3,7 @@ import { Router } from "express";
 import { env } from "../env.js";
 import { adminRouter } from "./admin.js";
 import { configurationsRouter } from "./configurations.js";
+import { designsRouter } from "./designs.js";
 import { healthRouter } from "./health.js";
 import { meRouter } from "./me.js";
 import { pricingRouter } from "./pricing.js";
@@ -22,6 +23,7 @@ apiRouter.get("/", (_req, res) => {
       configurations: "/api/v1/configurations/validate",
       pricing: "/api/v1/pricing/estimate",
       me: "/api/v1/me",
+      designs: "/api/v1/me/designs",
       adminOverview: "/api/v1/admin/overview",
     },
   });
@@ -32,4 +34,5 @@ apiRouter.use(productsRouter);
 apiRouter.use(configurationsRouter);
 apiRouter.use(pricingRouter);
 apiRouter.use(meRouter);
+apiRouter.use(designsRouter);
 apiRouter.use(adminRouter);

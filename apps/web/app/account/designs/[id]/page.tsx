@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+
+import { DesignDetailPanel } from "@/components/design-detail-panel";
+
+export const metadata: Metadata = { title: "Saved design", robots: { index: false } };
+
+type DesignPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function DesignPage({ params }: DesignPageProps) {
+  const { id } = await params;
+  return (
+    <div className="mx-auto w-full max-w-3xl px-6 py-14">
+      <DesignDetailPanel designId={id} />
+    </div>
+  );
+}

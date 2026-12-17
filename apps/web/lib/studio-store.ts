@@ -8,6 +8,9 @@ import { defaultSelections, type DeskSelections } from "./desk-materials";
 
 export type ValidationStatus = "idle" | "checking" | "valid" | "invalid" | "unavailable";
 
+export type SaveDesignResult =
+  { ok: true; designId: string } | { ok: false; message: string; needsSignIn?: boolean };
+
 type LastValid = { selections: DeskSelections; estimate: Estimate };
 
 type StudioState = {
@@ -23,6 +26,10 @@ type StudioState = {
   init: (input: { productId: string; schemaVersion: number; groups: OptionGroup[] }) => void;
   select: (groupKey: string, optionKey: string) => void;
   revert: () => void;
+  /** Reopen a saved design: apply its selections and re-check them. */
+  applyDesign: (selections: DeskSelections) => void;
+  /** Persist the current valid configuration as an immutable snapshot. */
+  saveDesign: (name?: string) => Promise<SaveDesignResult>;
   validate: () => Promise<void>;
 };
 
@@ -71,6 +78,55 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       status: "valid",
       violations: [],
     });
+  },
+
+  applyDesign(selections) {
+    inFlight?.abort();
+    set({ selections, status: "checking", violations: [], estimate: null });
+    void get().validate();
+  },
+
+  async saveDesign(name) {
+    const { productId, schemaVersion, selections, status } = get();
+    if (!productId) {
+      return { ok: false, message: "The design is not ready yet." };
+    }
+    // Only a configuration the server just accepted may be frozen.
+    if (status !== "valid") {
+      return { ok: false, message: "Fix the highlighted options before saving." };
+    }
+
+    const cleanSelections = Object.fromEntries(
+      Object.entries(selections).filter((entry): entry is [string, string] => Boolean(entry[1])),
+    );
+
+    const result = await apiFetch<{ designId: string }>("/api/v1/me/designs", {
+      method: "POST",
+      body: JSON.stringify({
+        productId,
+        schemaVersion,
+        configuration: { selections: cleanSelections },
+        ...(name ? { name } : {}),
+      }),
+    });
+
+    if (result.ok) {
+      return { ok: true, designId: result.data.designId };
+    }
+
+    if (result.status === 401) {
+      return { ok: false, needsSignIn: true, message: "Sign in to save your design." };
+    }
+
+    if (result.status === 400) {
+      const body = result.body as { violations?: Violation[] } | null;
+      const reasons = (body?.violations ?? [])
+        .map((violation) => violation.message ?? violation.code)
+        .join(" ");
+      return { ok: false, message: reasons || "That configuration cannot be saved." };
+    }
+
+    return { ok: false, message: result.message };
   },
 
   /**

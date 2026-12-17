@@ -1,19 +1,43 @@
 "use client";
 
 import { formatPkr } from "@furnigrid/contracts";
+import Link from "next/link";
+import { useState } from "react";
 
 import { formatAdjustment } from "@/lib/price";
 import { useStudioStore } from "@/lib/studio-store";
 
+type SaveState =
+  | { phase: "idle" }
+  | { phase: "saved"; designId: string }
+  | { phase: "error"; message: string; needsSignIn?: boolean };
+
 /**
  * PKR breakdown of the server estimate. Every number here comes from the
  * estimate response - the browser never sums prices itself - so the UI total is
- * exactly the server total.
+ * exactly the server total. The save form freezes the valid configuration as an
+ * immutable snapshot in the customer's account.
  */
 export function PriceSummary() {
   const estimate = useStudioStore((state) => state.estimate);
   const status = useStudioStore((state) => state.status);
+  const saveDesign = useStudioStore((state) => state.saveDesign);
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>({ phase: "idle" });
   const pending = status === "checking";
+  const canSave = status === "valid" && Boolean(estimate);
+
+  async function handleSave(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canSave || saving) return;
+    setSaving(true);
+    setSaveState({ phase: "idle" });
+    const result = await saveDesign(name.trim() || undefined);
+    setSaving(false);
+    if (result.ok) setSaveState({ phase: "saved", designId: result.designId });
+    else setSaveState({ phase: "error", message: result.message, needsSignIn: result.needsSignIn });
+  }
 
   const emptyMessage = pending
     ? "Checking the price with the server..."
@@ -79,6 +103,47 @@ export function PriceSummary() {
             ? `Calculated by the server, rule v${estimate.priceRuleVersion}. Final pricing is confirmed through the quote process.`
             : "Final pricing is confirmed through the quote process."}
       </p>
+
+      <form onSubmit={handleSave} className="mt-3 flex flex-wrap gap-2">
+        <label htmlFor="design-name" className="sr-only">
+          Design name
+        </label>
+        <input
+          id="design-name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          maxLength={120}
+          placeholder="Design name (optional)"
+          className="min-w-0 flex-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        />
+        <button
+          type="submit"
+          disabled={!canSave || saving}
+          className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {saving ? "Saving..." : "Save design"}
+        </button>
+      </form>
+
+      {saveState.phase === "saved" ? (
+        <p role="status" className="mt-2 text-[11px] text-success">
+          Saved.{" "}
+          <Link href="/account/designs" className="underline">
+            Open your designs
+          </Link>
+          .
+        </p>
+      ) : null}
+      {saveState.phase === "error" ? (
+        <p role="alert" className="mt-2 text-[11px] text-danger">
+          {saveState.message}{" "}
+          {saveState.needsSignIn ? (
+            <Link href="/login" className="underline">
+              Sign in
+            </Link>
+          ) : null}
+        </p>
+      ) : null}
     </section>
   );
 }

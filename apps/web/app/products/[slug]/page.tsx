@@ -1,4 +1,4 @@
-import { formatPkr } from "@furnigrid/contracts";
+import { formatPkr, uuidSchema } from "@furnigrid/contracts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +13,8 @@ export const dynamic = "force-dynamic";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
+  /** `?design=<id>` reopens a saved design in the studio. */
+  searchParams: Promise<{ design?: string }>;
 };
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
@@ -39,8 +41,10 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
-export default async function ProductPage({ params }: ProductPageProps) {
+export default async function ProductPage({ params, searchParams }: ProductPageProps) {
   const { slug } = await params;
+  const { design } = await searchParams;
+  const designId = design && uuidSchema.safeParse(design).success ? design : undefined;
   const result = await fetchProduct(slug);
 
   if (!result.ok && result.kind === "not_found") {
@@ -225,6 +229,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               name={product.name}
               fallbackImageUrl={product.imageUrl ?? "/fallback/executive-desk.svg"}
               optionGroups={product.optionGroups}
+              designId={designId}
             />
           </div>
         </section>

@@ -1,9 +1,10 @@
 "use client";
 
-import { type OptionGroup } from "@furnigrid/contracts";
+import { type DesignDetail, type OptionGroup } from "@furnigrid/contracts";
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { apiFetch } from "@/lib/api";
 import { swatchColor } from "@/lib/desk-materials";
 import { formatAdjustment } from "@/lib/price";
 import { useStudioStore } from "@/lib/studio-store";
@@ -30,6 +31,8 @@ type ModelViewerProps = {
   name: string;
   fallbackImageUrl: string;
   optionGroups: OptionGroup[];
+  /** When the page was opened from the account area, reopen this design. */
+  designId?: string;
 };
 
 function detectWebgl(): boolean {
@@ -112,12 +115,14 @@ export function ModelViewer({
   name,
   fallbackImageUrl,
   optionGroups,
+  designId,
 }: ModelViewerProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [attempt, setAttempt] = useState(0);
   const [showImage, setShowImage] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [designNote, setDesignNote] = useState<string | null>(null);
   const selections = useStudioStore((state) => state.selections);
   const status = useStudioStore((state) => state.status);
   const violations = useStudioStore((state) => state.violations);
@@ -125,12 +130,48 @@ export function ModelViewer({
   const init = useStudioStore((state) => state.init);
   const select = useStudioStore((state) => state.select);
   const revert = useStudioStore((state) => state.revert);
+  const applyDesign = useStudioStore((state) => state.applyDesign);
   const placeholderRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<ViewerApi | null>(null);
 
   useEffect(() => {
     init({ productId, schemaVersion, groups: optionGroups });
   }, [init, optionGroups, productId, schemaVersion]);
+
+  // Reopen a saved design once the studio is initialized with this product.
+  useEffect(() => {
+    if (!designId) return;
+    let cancelled = false;
+
+    void (async () => {
+      const result = await apiFetch<DesignDetail>(`/api/v1/me/designs/${designId}`);
+      if (cancelled) return;
+
+      if (!result.ok) {
+        setDesignNote(
+          result.status === 401
+            ? "Sign in to reopen this saved design."
+            : "That saved design could not be opened.",
+        );
+        return;
+      }
+      if (result.data.productId !== productId) {
+        setDesignNote(`"${result.data.name}" was saved for another piece.`);
+        return;
+      }
+      const latest = result.data.snapshots[0];
+      if (!latest) {
+        setDesignNote("That design has no saved snapshot yet.");
+        return;
+      }
+      applyDesign(latest.configuration.selections);
+      setDesignNote(`Reopened "${result.data.name}". Checking the saved options with the server.`);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applyDesign, designId, productId]);
 
   useEffect(() => {
     setWebgl(detectWebgl());
@@ -304,6 +345,10 @@ export function ModelViewer({
               ) : null}
             </div>
           </div>
+
+          {designNote ? (
+            <p className="mt-3 text-xs leading-relaxed text-muted">{designNote}</p>
+          ) : null}
 
           {violations
             .filter((violation) => !violation.group)

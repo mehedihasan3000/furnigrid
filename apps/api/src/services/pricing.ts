@@ -11,7 +11,8 @@ import { getDefaultWorkspaceId } from "../lib/workspace.js";
 import { validateConfiguration } from "./validation.js";
 
 export type PricingOutcome =
-  { valid: true; estimate: Estimate } | { valid: false; violations: Violation[] };
+  | { valid: true; estimate: Estimate; configuration: Configuration }
+  | { valid: false; violations: Violation[] };
 
 /**
  * Authoritative, deterministic price for a configuration (FR-PRICE-01..03).
@@ -105,6 +106,7 @@ export async function estimateConfigurationPrice(input: {
 
   return {
     valid: true,
+    configuration: validation.normalized,
     estimate: estimateSchema.parse({
       currency: product.currency,
       basePriceMinor: product.basePriceMinor,
