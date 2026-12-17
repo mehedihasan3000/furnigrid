@@ -192,7 +192,25 @@ Deferred (P1): `compare_configurations`, `list_saved_designs`, `get_saved_design
 - **Logging:** each tool call writes an `AgentToolCall` row with sanitized tool name, status (`ok`/`error`/`denied`), SHA-256 hash of the stable-stringified input (raw arguments are never stored), bounded summary, and integer duration. `AgentRun` stores status, provider/model, token totals + tool count + latency in `usageJson`, and safe `errorCode`.
 - **Guest sessions:** a guest conversation is owned by an HMAC-SHA256 signed token stored in an `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/agent` cookie (up to 8 conversation tokens, `Secure` in production). Another guest, customer, or admin gets `404`.
 - **Failure handling:** provider errors map to `502 PROVIDER_ERROR` with fixed safe messages (rate-limit/timeout variants included), the run is stored as `FAILED`, and no assistant message is stored. A missing/disabled provider returns `503 SERVICE_UNAVAILABLE` without creating a run. Cancellation marks the run `CANCELLED`, aborts the in-flight provider call, and returns `200` with a cancelled status; cancelling a finished run is `409`.
-- **Verification:** `pnpm agent:verify` (306 assertions, in-process with scripted `MockProvider`, through the proxy with `--base-url`) covers all six tools against real seeded data, exact price agreement, projection/leak checks, rule handling, scoping and deny paths, retry/cap/timeout/cancel, provider failures, logging hashes, and guest/customer/admin ownership. Offline unit tests in `tool-definitions.test.ts` and `run-loop.test.ts` bring `pnpm test:agent` to 50 tests.
+- **Verification:** `pnpm agent:verify` (308 assertions, in-process with scripted `MockProvider`, through the proxy with `--base-url`) covers all six tools against real seeded data, exact price agreement, projection/leak checks, rule handling, scoping and deny paths, retry/cap/timeout/cancel, provider failures, logging hashes, and guest/customer/admin ownership. Offline unit tests in `tool-definitions.test.ts` and `run-loop.test.ts` bring `pnpm test:agent` to 50 tests.
+
+### 4.4 Implementation (Day 15)
+
+| File | Role |
+|---|---|
+| `apps/web/lib/agent.ts` | Maps API failures to the documented failure UX (429 busy, 502 non-blocking/provider, 503 disable, 404 fresh conversation, network, validation), friendly tool/status labels, selection normalization + equality helpers |
+| `apps/web/components/studio/agent-panel.tsx` | Configurator agent panel: lazy conversation create, follow-up reuse, pending/cancel/retry, closed/unavailable states, tool trace, proposal preview card, explicit Apply |
+| `apps/web/lib/studio-store.ts` | New `applyProposal(selections)` action (also used by design reopen): aborts in-flight validation, sets the selections, then revalidates and re-prices through the existing API path |
+| `apps/web/components/studio/model-viewer.tsx` | Mounts the panel under `PriceSummary` when the product has option groups |
+| `scripts/verify-agent-ui.mjs` | Playwright browser verification with deterministic `/api/v1/agent/**` fixtures against the real catalogue, 3D studio, and pricing API |
+
+- **Preview card:** renders the server `preview` (labelled `groupLabel: optionLabel` selections, PKR adjustments, base price, server total, pricing rule version) with a `Preview only` badge and explanation that nothing is applied, saved, or quoted until the customer presses **Apply configuration**. A proposal without a preview falls back to a simpler card. Applying triggers exactly one `POST /api/v1/pricing/estimate`; no design or quote write endpoint is called by the panel.
+- **Explicit approval only:** the panel never calls the store while rendering a response. The only store mutation is the click handler (`handleApply`), which verifies the proposal's `productId` matches the current product and schema version, then calls `applyProposal(selections)`. A preview for another product shows an explanatory link to that product page instead of an Apply button; a schema-version mismatch shows a reload note. Applied state requires both the clicked message and matching selections, so manual edits afterwards re-enable Apply for that card.
+- **Conversation lifecycle:** no conversation exists on page load. The first send creates one with `{ productId }`; later turns reuse it. Changing/unmounting the product aborts any in-flight request and clears the panel. A `404` on message clears the conversation id so the next send creates a fresh one. A client-side **Cancel request** aborts the pending fetch (the `runId` is only known after the response), restores the typed brief, and leaves the studio untouched; the server cancel endpoint remains available for Day 16 history.
+- **Failure UX (docs §10):** 429 shows the busy message with Retry; 502 `PROVIDER_ERROR` shows a non-blocking banner (no proposal card) with Retry; 503 disables the input and submit button with the explanatory note; a failed retry does not duplicate the user bubble (retries pass `appendUser: false`); network/parse failures show a retryable notice. `LIMIT_REACHED` and `CANCELLED` responses render as assistant messages with friendly status badges (`Stopped at the limit`, `Cancelled`). Manual option controls remain enabled and priced while the agent is pending, failed, disabled, or hidden; hiding the panel collapses its body but keeps the conversation state.
+- **Tool trace:** each assistant message can expand a `<details>` trace with friendly tool labels, status, and integer duration; it never shows raw arguments or results.
+- **Groq free-tier budget:** Groq's free tier allows 8,000 tokens/minute on the available models, and a full tool round-trip re-sends the prompt and all tool schemas. Provider-facing JSON schemas are therefore compacted (removing UUID regexes and numeric bounds while Zod still enforces them server-side), the system prompt asks for the short `search → schema → preview → answer` path, and `search_products` splits the query into terms that match product text, active option keys, and option labels (so "walnut seven drawers" finds the desk in one call). This keeps a full live proposal turn under the limit.
+- **Verification:** `pnpm agent-ui:verify` (54 assertions) drives real Chrome/Edge via `playwright-core` against `pnpm dev` on `http://localhost:3000`, intercepting only `/api/v1/agent/**` with contract-valid fixtures: nothing changes before Apply; preview labels, PKR adjustments and total `PKR 162,000` match the server estimate; Apply updates the radios and re-prices via the server; conversation reuse; foreign-product previews are not applicable; hide/reopen keeps the conversation and manual pricing works; 429/502/`LIMIT_REACHED`/503/cancel states; mobile 390 px has no horizontal overflow; no design/quote writes and no page errors. A live browser pass against the real Groq provider also returned a proposal for "A walnut desk with seven drawers under PKR 170,000.", left the studio at `PKR 120,000` until Apply, then updated the options and server estimate to `PKR 162,000` with no console errors; test conversations were removed afterwards.
 
 ---
 
@@ -327,6 +345,8 @@ Run with `pnpm test:agent` using MockProvider; run a small live subset manually 
 
 The manual configurator must be fully functional with the agent panel closed.
 
+Day 15 implements this matrix in `apps/web/components/studio/agent-panel.tsx` and `apps/web/lib/agent.ts`; `pnpm agent-ui:verify` asserts each state in a real browser while the pricing API stays live.
+
 ---
 
 ## 11. Privacy and Logging
@@ -345,9 +365,9 @@ The manual configurator must be fully functional with the agent panel closed.
 - [x] Model spike completed and documented (`openai/gpt-oss-120b`, 16 Dec 2026).
 - [x] Six tools implemented, validated, and authorized.
 - [x] Tool-call cap, retries, timeout, and cancellation enforced.
-- [ ] Proposal requires explicit user approval to apply.
+- [x] Proposal requires explicit user approval to apply.
 - [x] No write tool exposed to the model.
 - [ ] Injection fixtures pass.
 - [x] Price agreement is exact against the pricing service.
-- [ ] Manual configurator works with the agent disabled.
+- [x] Manual configurator works with the agent disabled.
 - [x] Run/tool logs are sanitized.

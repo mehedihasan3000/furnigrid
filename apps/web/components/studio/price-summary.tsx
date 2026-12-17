@@ -52,6 +52,7 @@ export function PriceSummary() {
   return (
     <section
       aria-labelledby="price-summary-heading"
+      data-price-status={status}
       className="mt-5 rounded-2xl border border-line bg-canvas/60 p-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -87,7 +88,11 @@ export function PriceSummary() {
           ))}
           <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
             <dt className="text-sm font-semibold text-ink">Total</dt>
-            <dd aria-live="polite" className="text-lg font-semibold tabular-nums text-ink">
+            <dd
+              aria-live="polite"
+              data-price-total={estimate.totalMinor}
+              className="text-lg font-semibold tabular-nums text-ink"
+            >
               {formatPkr(estimate.totalMinor)}
             </dd>
           </div>

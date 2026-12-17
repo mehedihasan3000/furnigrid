@@ -185,13 +185,32 @@ async function runSearchProducts(input: AgentSearchProductsInput, ctx: AgentTool
     where.basePriceMinor = { lte: input.maxPriceMinor };
   }
   if (input.query) {
-    const contains = { contains: input.query, mode: "insensitive" as const };
-    where.OR = [
-      { name: contains },
-      { description: contains },
-      { category: contains },
-      { slug: contains },
-    ];
+    // Each term must match product text or an active option label/key, so a
+    // brief like "walnut seven drawers" finds the desk that offers both.
+    const terms = input.query.split(/\s+/).filter(Boolean).slice(0, 8);
+    where.AND = terms.map((term) => {
+      const contains = { contains: term, mode: "insensitive" as const };
+      return {
+        OR: [
+          { name: contains },
+          { description: contains },
+          { category: contains },
+          { slug: contains },
+          {
+            optionGroups: {
+              some: {
+                options: {
+                  some: {
+                    active: true,
+                    OR: [{ key: contains }, { label: contains }],
+                  },
+                },
+              },
+            },
+          },
+        ],
+      };
+    });
   }
 
   const rows = await getPrisma().product.findMany({

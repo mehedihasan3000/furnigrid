@@ -81,6 +81,8 @@ type StudioState = {
   revert: () => void;
   /** Reopen a saved design: apply its selections and re-check them. */
   applyDesign: (selections: DeskSelections) => void;
+  /** Apply an agent proposal after explicit approval and re-check it with the server. */
+  applyProposal: (selections: DeskSelections) => void;
   /** Persist the current valid configuration as an immutable snapshot. */
   saveDesign: (name?: string) => Promise<SaveDesignResult>;
   /** Snapshot for a quote: reuse the just-saved one when selections still match. */
@@ -138,6 +140,10 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   },
 
   applyDesign(selections) {
+    get().applyProposal(selections);
+  },
+
+  applyProposal(selections) {
     inFlight?.abort();
     set({
       selections,

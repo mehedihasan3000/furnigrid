@@ -46,27 +46,57 @@ export const TOOL_INPUT_SCHEMAS: Record<AgentToolName, z.ZodType> = {
 
 export const AGENT_TOOL_DESCRIPTIONS: Record<AgentToolName, string> = {
   search_products:
-    "Search published FurniGrid products. Filter by category, a keyword query, and/or a maximum base price. All money values are integer paisa (PKR x 100): PKR 170,000 is 17000000. Returns product ids, slugs, names, categories, short descriptions, base prices, and whether each piece is configurable.",
+    "Search published products by query (product text or option labels), category, and/or max base price (integer paisa: PKR 170,000 = 17000000). Returns ids, slugs, names, base prices, configurable flag.",
   get_product_configuration_schema:
-    "Read one published product's configuration schema: schemaVersion, option groups with active option keys, labels and paisa adjustments, dimension limits, and compatibility rules. Call this before choosing any option keys.",
+    "Read a published product's schema: schemaVersion, option groups with keys/labels/paisa adjustments, dimension limits, rules. Call before choosing option keys.",
   get_option_details:
-    "Look up details for option keys of a published product: labels, paisa price adjustments, and compatibility notes. Unknown keys are listed in unknownOptionKeys.",
+    "Get labels, paisa adjustments, and compatibility notes for option keys of a published product.",
   validate_configuration:
-    "Validate a proposed configuration against the authoritative server rules. Requires productId, schemaVersion, and configuration with selections mapping option-group keys to option keys (and optional dimensions in mm). Returns valid, violations, and the normalized configuration. Call this before calculate_estimate or prepare_configuration_preview.",
+    "Validate productId, schemaVersion, and configuration {selections, dimensions?} against server rules. Returns valid, violations, normalized.",
   calculate_estimate:
-    "Calculate the authoritative PKR estimate as integer paisa for a configuration. It validates first: an invalid configuration returns valid=false with violations and no total. Call only after validation succeeds.",
+    "Price a configuration: authoritative integer paisa total and breakdown. Validates first; invalid input returns valid=false and no total.",
   prepare_configuration_preview:
-    "Validate and price a configuration and return a UI-ready preview and proposal payload. Persists nothing; the customer must explicitly apply it. Call this after validation to propose a configuration.",
+    "Validate and price a configuration and return the UI preview + proposal payload. Persists nothing; the customer must explicitly apply it. Use to propose a configuration.",
 };
 
 /**
+ * Keys that add tokens (the UUID regex is ~190 chars each) without helping the
+ * model produce a valid call. The Zod schema still enforces every constraint
+ * server-side before a tool runs; the provider payload keeps structure, types,
+ * required fields, additionalProperties: false, and descriptions.
+ */
+const TRIMMED_SCHEMA_KEYS = new Set([
+  "$schema",
+  "pattern",
+  "format",
+  "minimum",
+  "maximum",
+  "exclusiveMinimum",
+  "exclusiveMaximum",
+  "minLength",
+  "maxLength",
+  "minItems",
+  "maxItems",
+  "propertyNames",
+]);
+
+function compactJsonSchema(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(compactJsonSchema);
+  if (value === null || typeof value !== "object") return value;
+  const result: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    if (TRIMMED_SCHEMA_KEYS.has(key)) continue;
+    result[key] = compactJsonSchema(item);
+  }
+  return result;
+}
+
+/**
  * JSON Schema for the provider's function-calling payload, generated from the
- * same Zod schema that validates the call. `$schema` is dropped for Groq.
+ * same Zod schema that validates the call.
  */
 function jsonSchemaFor(schema: z.ZodType): Record<string, unknown> {
-  const generated = z.toJSONSchema(schema) as Record<string, unknown>;
-  delete generated.$schema;
-  return generated;
+  return compactJsonSchema(z.toJSONSchema(schema)) as Record<string, unknown>;
 }
 
 export const AGENT_TOOL_DEFINITIONS: ProviderToolDefinition[] = AGENT_TOOL_NAMES.map((name) => ({

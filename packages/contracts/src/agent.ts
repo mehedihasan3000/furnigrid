@@ -37,20 +37,20 @@ export type AgentToolErrorCode = z.infer<typeof agentToolErrorCodeSchema>;
  * unknown fields are rejected, never silently stripped, before a tool runs.
  */
 export const agentToolDimensionsSchema = z.strictObject({
-  widthMm: z.number().int().positive().describe("Width in millimetres.").optional(),
-  depthMm: z.number().int().positive().describe("Depth in millimetres.").optional(),
-  heightMm: z.number().int().positive().describe("Height in millimetres.").optional(),
+  widthMm: z.number().int().positive().optional(),
+  depthMm: z.number().int().positive().optional(),
+  heightMm: z.number().int().positive().optional(),
 });
 
 export const agentToolConfigurationSchema = z.strictObject({
   selections: optionSelectionsSchema.describe(
-    "Map of option-group key to option key, e.g. { finish: 'walnut', hardware: 'brass', storage: 'seven_drawers' }.",
+    "Group key to option key map, e.g. {finish:'walnut', hardware:'brass', storage:'seven_drawers'}.",
   ),
   dimensions: agentToolDimensionsSchema.optional(),
 });
 
 export const agentProductInputSchema = z.strictObject({
-  productId: uuidSchema.describe("The product id returned by search_products."),
+  productId: uuidSchema.describe("Product id from search_products."),
 });
 
 export const agentSearchProductsInputSchema = z.strictObject({
@@ -59,23 +59,21 @@ export const agentSearchProductsInputSchema = z.strictObject({
     .trim()
     .min(1)
     .max(100)
-    .describe("Optional keyword to match against product name, description, category, or slug.")
+    .describe("Optional keywords; each term matches product text or option labels/keys.")
     .optional(),
   category: z
     .string()
     .trim()
     .min(1)
     .max(50)
-    .describe("Optional category slug, for example desks, chairs, or tables.")
+    .describe("Optional category slug, e.g. desks, chairs, tables.")
     .optional(),
   maxPriceMinor: z
     .number()
     .int()
     .nonnegative()
     .max(1_000_000_000)
-    .describe(
-      "Maximum base price as integer paisa (PKR x 100). PKR 170,000 must be sent as 17000000.",
-    )
+    .describe("Maximum base price as integer paisa (PKR x 100). PKR 170,000 = 17000000.")
     .optional(),
 });
 
@@ -84,30 +82,30 @@ export type AgentSearchProductsInput = z.infer<typeof agentSearchProductsInputSc
 export const agentGetProductSchemaInputSchema = agentProductInputSchema;
 
 export const agentGetOptionDetailsInputSchema = z.strictObject({
-  productId: uuidSchema.describe("The product id returned by search_products."),
+  productId: uuidSchema.describe("Product id from search_products."),
   optionKeys: z
     .array(z.string().trim().min(1).max(60))
     .min(1)
     .max(50)
-    .describe("Option keys returned by get_product_configuration_schema."),
+    .describe("Option keys returned by the configuration schema."),
 });
 
 export type AgentGetOptionDetailsInput = z.infer<typeof agentGetOptionDetailsInputSchema>;
 
 export const agentConfigurationToolInputSchema = z.strictObject({
-  productId: uuidSchema.describe("The product id returned by search_products."),
+  productId: uuidSchema.describe("Product id from search_products."),
   schemaVersion: z
     .number()
     .int()
     .positive()
-    .describe("The product's schemaVersion returned by get_product_configuration_schema."),
+    .describe("Product schemaVersion from get_product_configuration_schema."),
   configuration: agentToolConfigurationSchema,
 });
 
 export type AgentConfigurationToolInput = z.infer<typeof agentConfigurationToolInputSchema>;
 
 export const agentPrepareConfigurationPreviewInputSchema = z.strictObject({
-  productId: uuidSchema.describe("The product id returned by search_products."),
+  productId: uuidSchema.describe("Product id from search_products."),
   configuration: agentToolConfigurationSchema,
 });
 

@@ -402,10 +402,10 @@ POST /api/v1/agent/conversations/:id/messages
 
 Rules:
 
-- The proposal is **not** applied server-side and carries `requiresUserApproval: true`; the client may apply it only after explicit user action (Day 15 UI).
+- The proposal is **not** applied server-side and carries `requiresUserApproval: true`. The web studio panel (`apps/web/components/studio/agent-panel.tsx`) creates the conversation lazily on first send, renders the preview read-only, and only updates the studio after an explicit **Apply configuration** click; that click re-validates and re-prices through `POST /api/v1/pricing/estimate` and never calls a design or quote write endpoint. Previews for another product or schema version cannot be applied.
 - Guest conversations use a signed guest cookie (`fg_agent_guest`, HMAC-SHA256, `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/agent`, `Secure` in production) holding up to 8 conversation tokens. Guests without the matching token, other customers, and admins all receive `404 NOT_FOUND` for someone else's conversation or run.
 - Limits: 6 tool calls per turn, 2 retries after invalid/denied tool requests, 30 s turn timeout (`AGENT_TURN_TIMEOUT_MS`), last 12 messages of history, per-IP rate limits on create/message (stricter per-user limits land on Day 16).
-- Only the six read-only tools are offered; a write or unknown tool name is denied with `TOOL_NOT_ALLOWED` and logged. Tool errors use stable codes (`INVALID_ARGUMENTS`, `PRODUCT_NOT_FOUND`, `PRICING_UNAVAILABLE`, `OPTION_NOT_AVAILABLE`, `TOOL_FAILED`).
+- Only the six read-only tools are offered; a write or unknown tool name is denied with `TOOL_NOT_ALLOWED` and logged. Tool errors use stable codes (`INVALID_ARGUMENTS`, `PRODUCT_NOT_FOUND`, `PRICING_UNAVAILABLE`, `OPTION_NOT_AVAILABLE`, `TOOL_FAILED`). `search_products` splits `query` into terms, each matching product text or an active option label/key (so option names such as "walnut" find the products offering them); results stay workspace-scoped and published-only.
 - Provider failure returns `502 PROVIDER_ERROR` with a safe message (failed run persisted, no assistant message); a missing/disabled provider returns `503 SERVICE_UNAVAILABLE` without creating a run. The manual configurator is unaffected.
 - SSE streaming is optional; a JSON response is acceptable for the MVP.
 

@@ -414,6 +414,20 @@ async function main() {
     );
     if (pkrBudget) equals("PKR-sized budget does not match paisa base", pkrBudget.count, 0);
 
+    const optionKeywordSearch = requireOk(
+      "search_products matches active option labels in a multi-word query",
+      await runTool("search_products", { query: "walnut seven drawers" }),
+    );
+    if (optionKeywordSearch) {
+      const products = optionKeywordSearch.products as Row[];
+      check(
+        "option label query finds the desk",
+        products.length === 1 &&
+          products[0]?.id === desk.id &&
+          products[0]?.slug === "executive-desk",
+      );
+    }
+
     const emptySearch = requireOk(
       "search_products returns an empty list for no matches",
       await runTool("search_products", { query: "no-such-furniture-xyz" }),

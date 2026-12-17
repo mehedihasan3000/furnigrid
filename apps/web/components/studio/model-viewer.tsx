@@ -9,6 +9,7 @@ import { swatchColor } from "@/lib/desk-materials";
 import { formatAdjustment } from "@/lib/price";
 import { useStudioStore } from "@/lib/studio-store";
 
+import { AgentPanel } from "./agent-panel";
 import type { ViewerApi } from "./desk-canvas";
 import { PriceSummary } from "./price-summary";
 
@@ -442,6 +443,7 @@ export function ModelViewer({
           </p>
 
           <PriceSummary />
+          <AgentPanel productId={productId} schemaVersion={schemaVersion} />
         </div>
       ) : null}
 
