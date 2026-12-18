@@ -331,6 +331,8 @@ async function openStudio(page, baseUrl) {
   });
   await page.locator('[data-price-status="valid"]').waitFor({ timeout: 30_000 });
   await page.locator("[data-price-total]").waitFor({ timeout: 10_000 });
+  // The agent panel is a lazy client chunk; wait for it to mount.
+  await page.locator("[data-agent-panel]").waitFor({ timeout: 30_000 });
 }
 
 async function priceTotal(page) {

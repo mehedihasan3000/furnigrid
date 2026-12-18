@@ -13,6 +13,11 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
+# Security override (Day 18): GHSA-7589-6fvf-x4pw (ReDoS in effect's
+# Schema.TemplateLiteral) is fixed in 3.22.1. Prisma pins 3.20.0 transitively.
+overrides:
+  effect: 3.22.1
+
 minimumReleaseAgeExclude:
   - "@next/env@16.5.2"
   - "@next/swc-darwin-arm64@16.5.2"

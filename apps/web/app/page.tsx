@@ -68,7 +68,9 @@ const assurances = [
 ] as const;
 
 export default async function HomePage() {
-  const catalogue = await fetchCatalogue({ limit: 100 });
+  // The homepage only needs the hero desk and three featured cards. Fetching
+  // the full catalogue here would grow with the catalogue (SRS A§11.3).
+  const catalogue = await fetchCatalogue({ limit: 3 });
   const products = catalogue.ok ? catalogue.products : [];
   const desk = products.find((product) => product.slug === "executive-desk");
   const categories = categoryTiles(products);
@@ -136,6 +138,9 @@ export default async function HomePage() {
                 alt="Executive desk with a walnut finish"
                 width={1600}
                 height={1200}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="aspect-[4/3] w-full bg-canvas object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
               />
             </div>
@@ -234,6 +239,9 @@ export default async function HomePage() {
                         src={tile.imageUrl}
                         alt=""
                         loading="lazy"
+                        decoding="async"
+                        width={1600}
+                        height={1200}
                         className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
                       />
                     ) : null}

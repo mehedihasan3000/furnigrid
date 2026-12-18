@@ -27,8 +27,11 @@
     "quotes:verify": "pnpm --filter @furnigrid/api verify:quotes",
     "admin:verify": "pnpm --filter @furnigrid/api verify:admin",
     "agent:verify": "pnpm --filter @furnigrid/api verify:agent",
+    "security:verify": "pnpm --filter @furnigrid/api verify:security",
+    "security:audit": "pnpm audit --prod --audit-level high",
     "agent-ui:verify": "node scripts/verify-agent-ui.mjs",
     "ui:verify": "node --env-file-if-exists=.env.local scripts/verify-ui.mjs",
+    "a11y:verify": "node --env-file-if-exists=.env.local scripts/verify-a11y.mjs",
     "test:agent": "pnpm --filter @furnigrid/api test:agent",
     "spike:groq": "node --env-file-if-exists=.env.local scripts/spike-groq.mjs",
     "images:render": "node scripts/render-product-images.mjs",
@@ -36,6 +39,7 @@
     "postinstall": "pnpm --filter @furnigrid/database generate"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "concurrently": "^10.1.0",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.3",

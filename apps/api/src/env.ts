@@ -61,6 +61,8 @@ export const env = {
   version: process.env.APP_VERSION ?? "0.1.0",
   rateLimitWindowMs: readInt("RATE_LIMIT_WINDOW_MS", 60_000),
   rateLimitMax: readInt("RATE_LIMIT_MAX", 60),
+  authRateLimitWindowMs: readInt("AUTH_RATE_LIMIT_WINDOW_MS", 5 * 60 * 1000),
+  authRateLimitMax: readInt("AUTH_RATE_LIMIT_MAX", 20),
   // The AI provider is server-only. A missing key disables the agent without
   // affecting the rest of the API (the manual configurator stays usable).
   aiProvider: (process.env.AI_PROVIDER ?? "groq").trim().toLowerCase(),

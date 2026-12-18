@@ -4,11 +4,9 @@ import {
   type Estimate,
   type Violation,
 } from "@furnigrid/contracts";
-import { getPrisma } from "@furnigrid/database";
 
 import { HttpError } from "../lib/http-error.js";
-import { getDefaultWorkspaceId } from "../lib/workspace.js";
-import { validateConfiguration } from "./validation.js";
+import { resolveConfigurationValidation, type ValidationInput } from "./validation.js";
 
 export type PricingOutcome =
   | { valid: true; estimate: Estimate; configuration: Configuration }
@@ -22,54 +20,14 @@ export type PricingOutcome =
  * additive and integer-only: `Product.basePriceMinor` plus every selected
  * option's `priceAdjustmentMinor`, as defined by the active
  * `base_plus_options` price rule. The client never supplies money values.
+ *
+ * Validation and pricing share one product read model so each estimate is one
+ * database round trip after the workspace is resolved (SRS NFR-PERF-04).
  */
-export async function estimateConfigurationPrice(input: {
-  productId: string;
-  schemaVersion: number;
-  configuration: Configuration;
-  workspaceId?: string;
-}): Promise<PricingOutcome> {
-  const validation = await validateConfiguration(input);
+export async function estimateConfigurationPrice(input: ValidationInput): Promise<PricingOutcome> {
+  const { product, outcome: validation } = await resolveConfigurationValidation(input);
   if (!validation.valid || !validation.normalized) {
     return { valid: false, violations: validation.violations };
-  }
-
-  const workspaceId = input.workspaceId ?? (await getDefaultWorkspaceId());
-  if (!workspaceId) {
-    throw new HttpError(404, "NOT_FOUND", "The catalogue is not provisioned yet.");
-  }
-
-  const prisma = getPrisma();
-  const product = await prisma.product.findFirst({
-    where: { id: input.productId, workspaceId, status: "PUBLISHED" },
-    select: {
-      basePriceMinor: true,
-      currency: true,
-      optionGroups: {
-        orderBy: { sortOrder: "asc" },
-        select: {
-          key: true,
-          label: true,
-          options: {
-            where: { active: true },
-            orderBy: { sortOrder: "asc" },
-            select: { key: true, label: true, priceAdjustmentMinor: true },
-          },
-        },
-      },
-      priceRules: {
-        where: { active: true, ruleType: "base_plus_options" },
-        orderBy: { version: "desc" },
-        take: 1,
-        select: { version: true },
-      },
-    },
-  });
-
-  // Validation just confirmed the product exists and is published; losing it
-  // here would mean it was unpublished mid-request.
-  if (!product) {
-    throw new HttpError(404, "NOT_FOUND", "That product does not exist or is not published.");
   }
 
   const rule = product.priceRules[0];

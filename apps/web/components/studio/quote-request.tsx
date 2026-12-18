@@ -23,7 +23,7 @@ type FormError = { message: string; needsSignIn?: boolean };
 const EMPTY_DRAFT: Draft = { fullName: "", phone: "", city: "", email: "", notes: "" };
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink outline-none placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "min-h-11 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function newIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {

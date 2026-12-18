@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
   { href: "/collections", label: "Collections" },
@@ -11,6 +11,7 @@ const links = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
   // A route change (including back/forward) should never leave the drawer open.
@@ -22,7 +23,11 @@ export function SiteHeader() {
     if (!open) return;
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        // Return focus to the control that opened the drawer.
+        menuButtonRef.current?.focus();
+      }
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -66,6 +71,7 @@ export function SiteHeader() {
             Explore collection
           </Link>
           <button
+            ref={menuButtonRef}
             type="button"
             aria-expanded={open}
             aria-controls="mobile-nav"

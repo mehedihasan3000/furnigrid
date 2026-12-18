@@ -8,6 +8,7 @@ type Bucket = { count: number; resetAt: number };
 const MAX_TRACKED_CLIENTS = 5_000;
 const buckets = new Map<string, Bucket>();
 const agentBuckets = new Map<string, Bucket>();
+const authBuckets = new Map<string, Bucket>();
 
 type LimitOptions = {
   windowMs?: number;
@@ -104,13 +105,38 @@ export function agentRateLimit(options?: LimitOptions): RequestHandler {
   };
 }
 
+/**
+ * Credential-endpoint limiter (SRS 12.1): sign-in and sign-up share one
+ * per-IP fixed window so password guessing and account-farm signups cannot
+ * exhaust auth or database capacity. Runs before Better Auth touches Prisma,
+ * and uses its own bucket map so it never affects public or agent budgets.
+ */
+export function authRateLimit(options?: LimitOptions): RequestHandler {
+  const windowMs = options?.windowMs ?? env.authRateLimitWindowMs;
+  const max = options?.max ?? env.authRateLimitMax;
+
+  return (req, res, next) => {
+    const key = req.ip ?? "unknown";
+    const allowed = enforce(authBuckets, key, max, windowMs, res, () =>
+      next(new HttpError(429, "RATE_LIMITED", "Too many sign-in attempts. Try again shortly.")),
+    );
+    if (allowed) next();
+  };
+}
+
 /** Test/verification hook: clears the in-memory window state. */
 export function resetRateLimits(): void {
   buckets.clear();
   agentBuckets.clear();
+  authBuckets.clear();
 }
 
 /** Test/verification hook for the agent limiter only. */
 export function resetAgentRateLimits(): void {
   agentBuckets.clear();
+}
+
+/** Test/verification hook for the auth limiter only. */
+export function resetAuthRateLimits(): void {
+  authBuckets.clear();
 }

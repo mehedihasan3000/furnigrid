@@ -50,8 +50,13 @@ Keep one database for the demo. Use a Neon branch only if you need to reset with
 | `GROQ_API_KEY` | `gsk_…` | Never expose to web |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Verified 16 Dec 2026; free tier is 10 RPM |
 | `AI_PROVIDER` | `groq` | `mock` for offline demo |
-| `RATE_LIMIT_WINDOW_MS` | `300000` | |
+| `RATE_LIMIT_WINDOW_MS` | `300000` | Public API window (validate/estimate/quotes) |
 | `RATE_LIMIT_MAX` | `60` | Tune per route |
+| `AUTH_RATE_LIMIT_WINDOW_MS` | `300000` | Shared sign-in/sign-up window |
+| `AUTH_RATE_LIMIT_MAX` | `20` | Per-IP credential attempts |
+| `AGENT_RATE_LIMIT_WINDOW_MS` | `300000` | Agent window |
+| `AGENT_RATE_LIMIT_MAX` | `10` | Per signed-in user |
+| `AGENT_RATE_LIMIT_IP_MAX` | `20` | Per guest IP |
 
 ### 3.2 Web (Vercel)
 
@@ -228,15 +233,28 @@ Do **not** build an uptime-ping loop to keep Render awake — it is unnecessary 
 
 ## 11. Security Configuration Checklist
 
-- [ ] HTTPS everywhere; HSTS optional on the Vercel domain.
-- [ ] Session cookie: `HttpOnly`, `Secure`, `SameSite=Lax`.
-- [ ] `WEB_ORIGIN` allowlist for Better Auth's `Origin` check; there is no CORS because the browser only calls the Vercel origin.
-- [ ] CSRF check on state-changing requests.
-- [ ] Security headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`/`frame-ancestors`.
-- [ ] Rate limits on auth, validate, estimate, and agent routes.
-- [ ] No secrets in the repository or client bundle.
-- [ ] `.env.example` contains names only.
-- [ ] Admin seeded, never self-registered.
+- [x] HTTPS everywhere; HSTS optional on the Vercel domain.
+  - Vercel serves the web app over HTTPS; `apps/web/next.config.ts` emits `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` and `upgrade-insecure-requests` only in production. Render terminates TLS in front of the API.
+- [x] Session cookie: `HttpOnly`, `Secure`, `SameSite=Lax`.
+  - Better Auth sets the first-party session cookie through the same-origin Next proxy; `pnpm security:verify` asserts the attributes on the real `Set-Cookie` and checks that passwords are stored hashed (never returned) and that admin comes only from seeded `Membership.role`.
+- [x] `WEB_ORIGIN` allowlist for Better Auth's `Origin` check; there is no CORS because the browser only calls the Vercel origin.
+  - `WEB_ORIGIN`/`trustedOrigins` drive both Better Auth and `sameOriginGuard`; the API mounts no CORS middleware. Set `WEB_ORIGIN` to the exact public Vercel origin (and `BETTER_AUTH_URL` to the same origin) so proxied state-changing requests pass the origin check.
+- [x] CSRF check on state-changing requests.
+  - `apps/api/src/middleware/csrf.ts` rejects unsafe methods with a foreign or `null` Origin/Referer, a cross-site `Sec-Fetch-Site`, or a cookie-bearing mutation with no Origin (`403 FORBIDDEN`). `pnpm security:verify` covers same-origin, foreign, `null`, cookie-without-Origin, and no-cookie/curl cases.
+- [x] Security headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`/`frame-ancestors`.
+  - Web (`next.config.ts`): restrictive CSP (self scripts/styles with `'unsafe-inline'` for App Router, `https://i.ibb.co` images, self connect, no frames/objects/media, `frame-ancestors 'none'`, `form-action 'self'`), `nosniff`, `X-Frame-Options: DENY`, `strict-origin-when-cross-origin`, Permissions-Policy, COOP, HSTS in production, `x-powered-by` off. API (Helmet): JSON-only CSP `default-src/base-uri/form-action/frame-ancestors 'none'`, `no-referrer`, same-origin resource policy, frame denial. Dev CSP adds only `'unsafe-eval'` and HMR websocket.
+- [x] Rate limits on auth, validate, estimate, and agent routes.
+  - Public limiter on validate/estimate/quotes, per-IP auth credential limiter (`AUTH_RATE_LIMIT_MAX=20` / 5 min) before Better Auth, agent per-user 10 / guest-IP 20 per 5 min; all return `429 RATE_LIMITED` with `Retry-After`. In-memory and per-instance (free tier), which is sufficient for the single Render service.
+- [x] No secrets in the repository or client bundle.
+  - `pnpm security:verify` scans `.env.example` names, `git ls-files` for tracked secrets, and the built `.next/static` bundle for secret names/values; keep `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET`, `GROQ_API_KEY`, `IMGBB_API_KEY` server-only. Logger redacts authorization/cookie/password/token/secret/apiKey fields.
+- [x] `.env.example` contains names only.
+  - `pnpm security:verify` asserts every non-comment line is `KEY=` with an empty value.
+- [x] Admin seeded, never self-registered.
+  - Sign-up always creates a `CUSTOMER` membership; `/api/v1/admin/*` requires `Membership.role === ADMIN`.
+
+Additional Day 18 guards: external media URLs only accept `https://i.ibb.co/<id>/<file>` or `/fallback/<name>.svg` (admin rejection covered by `security:verify`); 3D model URLs are static read-only assets under `/models/`; `effect` is overridden to `3.22.1` (GHSA-7589-6fvf-x4pw); `pnpm security:audit` (`pnpm audit --prod --audit-level high`) is clean; session cookies and auth failures leak no stack traces or internal paths.
+
+Verification: `pnpm security:verify` (in-process; add `--base-url http://localhost:3000` to test through the web proxy), `pnpm security:audit`, `pnpm a11y:verify`, `pnpm ui:verify`, `pnpm agent-ui:verify`, and `pnpm build`.
 
 ---
 

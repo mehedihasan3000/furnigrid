@@ -14,6 +14,9 @@ export function ProductGallery({ product }: { product: ProductDetail }) {
               alt={primary.alt}
               width={1600}
               height={1200}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               className="aspect-[4/3] w-full bg-canvas object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
             />
           </div>
@@ -41,6 +44,9 @@ export function ProductGallery({ product }: { product: ProductDetail }) {
                 src={image.url}
                 alt={image.alt}
                 loading="lazy"
+                decoding="async"
+                width={1600}
+                height={1200}
                 className="aspect-[4/3] w-full object-cover"
               />
             </li>

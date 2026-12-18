@@ -22,57 +22,68 @@ type GroupView = {
   options: { key: string; label: string }[];
 };
 
-/**
- * Server-authoritative configuration validation.
- *
- * Structural checks cover unknown groups, options that do not exist or are no
- * longer active, and missing required groups. Active `CompatibilityRule` rows
- * are then evaluated against the selections; a malformed rule is logged and
- * skipped rather than blocking every customer.
- */
-export async function validateConfiguration(input: {
+export type ValidationInput = {
   productId: string;
   schemaVersion: number;
   configuration: Configuration;
   workspaceId?: string;
-}): Promise<ValidationOutcome> {
-  const workspaceId = input.workspaceId ?? (await getDefaultWorkspaceId());
-  if (!workspaceId) {
-    throw new HttpError(404, "NOT_FOUND", "The catalogue is not provisioned yet.");
-  }
+};
 
-  const prisma = getPrisma();
-  const product = await prisma.product.findFirst({
-    where: { id: input.productId, workspaceId, status: "PUBLISHED" },
+/**
+ * One read model for both validation and pricing, so `POST /pricing/estimate`
+ * resolves the product, active options, compatibility rules and active price
+ * rule in a single database round trip (SRS NFR-PERF-04).
+ */
+const configurableProductSelect = {
+  id: true,
+  name: true,
+  schemaVersion: true,
+  basePriceMinor: true,
+  currency: true,
+  optionGroups: {
+    orderBy: { sortOrder: "asc" },
     select: {
-      id: true,
-      name: true,
-      schemaVersion: true,
-      optionGroups: {
-        orderBy: { sortOrder: "asc" },
-        select: {
-          key: true,
-          label: true,
-          required: true,
-          options: {
-            where: { active: true },
-            orderBy: { sortOrder: "asc" },
-            select: { key: true, label: true },
-          },
-        },
-      },
-      rules: {
+      key: true,
+      label: true,
+      required: true,
+      options: {
         where: { active: true },
-        orderBy: { createdAt: "asc" },
-        select: { id: true, version: true, ruleDefinition: true },
+        orderBy: { sortOrder: "asc" },
+        select: { key: true, label: true, priceAdjustmentMinor: true },
       },
     },
+  },
+  rules: {
+    where: { active: true },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, version: true, ruleDefinition: true },
+  },
+  priceRules: {
+    where: { active: true, ruleType: "base_plus_options" },
+    orderBy: { version: "desc" },
+    take: 1,
+    select: { version: true },
+  },
+} as const;
+
+async function loadConfigurableProduct(workspaceId: string, productId: string) {
+  return getPrisma().product.findFirst({
+    where: { id: productId, workspaceId, status: "PUBLISHED" },
+    select: configurableProductSelect,
   });
+}
 
-  if (!product) {
-    throw new HttpError(404, "NOT_FOUND", "That product does not exist or is not published.");
-  }
+export type ConfigurableProduct = NonNullable<Awaited<ReturnType<typeof loadConfigurableProduct>>>;
 
+/**
+ * Pure validation of selections against an already-loaded product. Active
+ * `CompatibilityRule` rows are evaluated here; a malformed rule is logged and
+ * skipped rather than blocking every customer.
+ */
+export function evaluateConfiguration(
+  product: ConfigurableProduct,
+  input: ValidationInput,
+): ValidationOutcome {
   const violations: Violation[] = [];
   const groups: GroupView[] = product.optionGroups.filter((group) => group.options.length > 0);
   const selections = input.configuration.selections;
@@ -212,4 +223,33 @@ export async function validateConfiguration(input: {
   };
 
   return { valid, normalized, violations };
+}
+
+/**
+ * Resolves the product and runs validation. Shared by validation and pricing
+ * so the pricing path never repeats the workspace or product queries.
+ */
+export async function resolveConfigurationValidation(input: ValidationInput): Promise<{
+  product: ConfigurableProduct;
+  outcome: ValidationOutcome;
+}> {
+  const workspaceId = input.workspaceId ?? (await getDefaultWorkspaceId());
+  if (!workspaceId) {
+    throw new HttpError(404, "NOT_FOUND", "The catalogue is not provisioned yet.");
+  }
+
+  const product = await loadConfigurableProduct(workspaceId, input.productId);
+  if (!product) {
+    throw new HttpError(404, "NOT_FOUND", "That product does not exist or is not published.");
+  }
+
+  return { product, outcome: evaluateConfiguration(product, input) };
+}
+
+/**
+ * Server-authoritative configuration validation.
+ */
+export async function validateConfiguration(input: ValidationInput): Promise<ValidationOutcome> {
+  const { outcome } = await resolveConfigurationValidation(input);
+  return outcome;
 }

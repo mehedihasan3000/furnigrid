@@ -16,6 +16,9 @@ export function ProductCard({ product, index = 0 }: { product: ProductSummary; i
             src={product.imageUrl}
             alt={product.name}
             loading="lazy"
+            decoding="async"
+            width={1600}
+            height={1200}
             className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
           />
         ) : (

@@ -9,7 +9,6 @@ import { swatchColor } from "@/lib/desk-materials";
 import { formatAdjustment } from "@/lib/price";
 import { useStudioStore } from "@/lib/studio-store";
 
-import { AgentPanel } from "./agent-panel";
 import type { ViewerApi } from "./desk-canvas";
 import { PriceSummary } from "./price-summary";
 
@@ -21,6 +20,27 @@ import { PriceSummary } from "./price-summary";
 const DeskCanvas = dynamic(() => import("./desk-canvas"), {
   ssr: false,
   loading: () => <ViewerSkeleton label="Loading the 3D engine" />,
+});
+
+/**
+ * The AI assistant is a separate client chunk (SRS NFR-PERF-06): it is never
+ * part of the initial product page payload and is only requested after the
+ * configurator hydrates.
+ */
+const AgentPanel = dynamic(() => import("./agent-panel").then((module) => module.AgentPanel), {
+  ssr: false,
+  loading: () => (
+    <section
+      aria-label="AI design agent"
+      role="status"
+      className="mt-4 rounded-2xl border border-line bg-canvas/60 p-4"
+    >
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+        AI design agent
+      </p>
+      <p className="mt-2 text-xs text-muted">Loading the assistant...</p>
+    </section>
+  ),
 });
 
 type Phase = "idle" | "loading" | "ready" | "error";
@@ -122,6 +142,7 @@ export function ModelViewer({
 }: ModelViewerProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [attempt, setAttempt] = useState(0);
+  const [modelAvailable, setModelAvailable] = useState(false);
   const [showImage, setShowImage] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [skeletonLeaving, setSkeletonLeaving] = useState(false);
@@ -203,6 +224,28 @@ export function ModelViewer({
     return () => observer.disconnect();
   }, [phase, webgl]);
 
+  // Check the model URL before mounting the WebGL scene. A failed GLTF load
+  // would otherwise reject inside Suspense and surface as an uncaught error;
+  // this way an offline or missing asset goes straight to the 2D fallback
+  // while the skeleton is already showing (SRS 14.4).
+  useEffect(() => {
+    if (phase !== "loading" || modelAvailable) return;
+    let cancelled = false;
+
+    void fetch(modelUrl, { method: "HEAD", cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Model request failed with ${response.status}`);
+        if (!cancelled) setModelAvailable(true);
+      })
+      .catch(() => {
+        if (!cancelled) setPhase("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt, modelAvailable, modelUrl, phase]);
+
   // Crossfade the skeleton into the model: keep the overlay mounted for 420 ms
   // while its opacity transitions to 0, then remove it from the DOM.
   const onReady = useCallback(() => {
@@ -232,7 +275,7 @@ export function ModelViewer({
         ? "The 3D view could not load. The product image is shown instead."
         : null;
 
-  const showCanvas = phase !== "idle" && webgl !== false && !showImage;
+  const showCanvas = phase !== "idle" && modelAvailable && webgl !== false && !showImage;
 
   return (
     <figure
@@ -295,7 +338,14 @@ export function ModelViewer({
 
         {showImage || unavailableReason ? (
           <div className="absolute inset-0">
-            <img src={fallbackImageUrl} alt={name} className="size-full object-cover" />
+            <img
+              src={fallbackImageUrl}
+              alt={name}
+              width={1600}
+              height={1200}
+              decoding="async"
+              className="size-full object-cover"
+            />
             <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-3 bg-ink/75 px-4 py-3 text-xs text-canvas">
               <div>
                 <p>{unavailableReason ?? "Static image. The 3D view stays one click away."}</p>

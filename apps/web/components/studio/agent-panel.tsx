@@ -898,7 +898,7 @@ export function AgentPanel({
               disabled={pending || Boolean(unavailable)}
               aria-describedby="agent-panel-help"
               placeholder="e.g. Walnut desk with seven drawers under PKR 170,000"
-              className="w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-ink outline-none placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-ink outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] text-muted">

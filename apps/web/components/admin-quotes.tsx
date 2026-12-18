@@ -136,7 +136,7 @@ export function AdminQuotes({ onQuoteChanged }: { onQuoteChanged?: () => void })
             onChange={(event) =>
               setFilter(event.target.value === "ALL" ? "ALL" : (event.target.value as QuoteStatus))
             }
-            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-terracotta"
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <option value="ALL">All statuses</option>
             {ALL_STATUSES.map((status) => (
@@ -439,7 +439,7 @@ function QuoteReview({
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
                 placeholder="e.g. Checking walnut stock with the workshop."
-                className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-terracotta"
+                className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
             <div className="flex flex-wrap gap-2">

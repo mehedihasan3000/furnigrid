@@ -19,7 +19,7 @@ type State =
   | { phase: "ready"; products: AdminProduct[] };
 
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-terracotta";
+  "min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const labelClass = "block text-xs font-semibold uppercase tracking-[0.12em] text-muted";
 const primaryButton =
   "inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-60";
