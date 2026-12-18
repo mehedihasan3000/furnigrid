@@ -53,7 +53,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
   if (!result.ok) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-6 py-16">
+      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">
           Product
         </p>
@@ -85,11 +85,14 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-10 lg:py-14">
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
       <nav aria-label="Breadcrumb" className="text-xs text-muted">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
-            <Link href="/collections" className="transition-colors hover:text-ink">
+            <Link
+              href="/collections"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-ink"
+            >
               Collections
             </Link>
           </li>
@@ -97,7 +100,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           <li>
             <Link
               href={`/collections?category=${product.category}`}
-              className="transition-colors hover:text-ink"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-ink"
             >
               {categoryLabel(product.category)}
             </Link>
@@ -145,21 +148,21 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
             {configurable ? (
               <Link
                 href="#configure"
-                className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
               >
                 Start with the options
               </Link>
             ) : (
               <Link
                 href={`/collections?category=${product.category}`}
-                className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
               >
                 Browse {categoryLabel(product.category).toLowerCase()}
               </Link>
             )}
             <Link
               href="/collections"
-              className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
             >
               All pieces
             </Link>
@@ -291,7 +294,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           </p>
           <Link
             href="/collections"
-            className="mt-6 inline-flex rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
           >
             Back to the collection
           </Link>

@@ -19,12 +19,12 @@ type State =
   | { phase: "ready"; products: AdminProduct[] };
 
 const inputClass =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-terracotta";
+  "min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-terracotta";
 const labelClass = "block text-xs font-semibold uppercase tracking-[0.12em] text-muted";
 const primaryButton =
-  "rounded-full bg-terracotta px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-60";
 const secondaryButton =
-  "rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-60";
 
 function statusTone(status: AdminProduct["status"]): string {
   switch (status) {
@@ -689,7 +689,7 @@ function OptionGroupsEditor({
               className={`${inputClass} mt-1`}
             />
           </div>
-          <label className="flex items-center gap-2 pb-2 text-xs text-muted">
+          <label className="flex min-h-11 items-center gap-2 text-xs text-muted">
             <input
               type="checkbox"
               checked={groupRequired}
@@ -814,7 +814,7 @@ function GroupCard({
   }
 
   return (
-    <div className="rounded-xl border border-line bg-white/60 p-3">
+    <div className="rounded-xl border border-line bg-canvas/60 p-3">
       <form
         onSubmit={(event) => void saveGroup(event)}
         className="grid gap-2 sm:grid-cols-[1.4fr_auto_auto] sm:items-end"
@@ -831,7 +831,7 @@ function GroupCard({
             className={`${inputClass} mt-1`}
           />
         </div>
-        <label className="flex items-center gap-2 pb-2 text-xs text-muted">
+        <label className="flex min-h-11 items-center gap-2 text-xs text-muted">
           <input
             type="checkbox"
             checked={required}
@@ -999,7 +999,7 @@ function OptionRow({
             className={`${inputClass} mt-1 tabular-nums`}
           />
         </div>
-        <label className="flex items-center gap-1.5 pb-2 text-xs text-muted">
+        <label className="flex min-h-11 items-center gap-1.5 text-xs text-muted">
           <input
             type="checkbox"
             checked={active}

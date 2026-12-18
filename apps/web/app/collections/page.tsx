@@ -26,7 +26,7 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
 
   if (!catalogue.ok) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-6 py-16">
+      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">
           Collections
         </p>
@@ -56,7 +56,7 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
     : products;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-14 lg:py-16">
+    <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">
         Collections
       </p>
@@ -103,23 +103,23 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
           </p>
           <Link
             href="/collections"
-            className="mt-5 inline-flex rounded-full bg-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Show all pieces
           </Link>
         </div>
       ) : (
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {filtered.map((product, index) => (
+            <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
       )}
 
       <p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted">
         Every card opens the piece itself: images, the real option prices, and the starting
-        estimate. The 3D studio and quote requests follow the build plan - nothing is charged at any
-        point.
+        estimate. The 3D studio, saved designs, and quote requests are live - and nothing is charged
+        at any point.
       </p>
     </div>
   );
@@ -140,7 +140,7 @@ function CategoryTab({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
+      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-colors ${
         active
           ? "border-ink bg-ink text-canvas"
           : "border-line bg-surface text-muted hover:border-bronze hover:text-ink"

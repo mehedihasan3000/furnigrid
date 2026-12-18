@@ -93,7 +93,9 @@ export function PriceSummary() {
               data-price-total={estimate.totalMinor}
               className="text-lg font-semibold tabular-nums text-ink"
             >
-              {formatPkr(estimate.totalMinor)}
+              <span key={estimate.totalMinor} className="motion-price inline-block">
+                {formatPkr(estimate.totalMinor)}
+              </span>
             </dd>
           </div>
         </dl>
@@ -121,12 +123,12 @@ export function PriceSummary() {
           onChange={(event) => setName(event.target.value)}
           maxLength={120}
           placeholder="Design name (optional)"
-          className="min-w-0 flex-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-xs text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         />
         <button
           type="submit"
           disabled={!canSave || saving}
-          className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save design"}
         </button>
@@ -135,7 +137,7 @@ export function PriceSummary() {
       {saveState.phase === "saved" ? (
         <p role="status" className="mt-2 text-[11px] text-success">
           Saved.{" "}
-          <Link href="/account/designs" className="underline">
+          <Link href="/account/designs" className="inline-flex min-h-11 items-center underline">
             Open your designs
           </Link>
           .
@@ -145,7 +147,7 @@ export function PriceSummary() {
         <p role="alert" className="mt-2 text-[11px] text-danger">
           {saveState.message}{" "}
           {saveState.needsSignIn ? (
-            <Link href="/login" className="underline">
+            <Link href="/login" className="inline-flex min-h-11 items-center underline">
               Sign in
             </Link>
           ) : null}

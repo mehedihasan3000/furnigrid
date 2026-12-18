@@ -3,11 +3,12 @@ import Link from "next/link";
 
 import { categoryLabel } from "@/lib/catalogue";
 
-export function ProductCard({ product }: { product: ProductSummary }) {
+export function ProductCard({ product, index = 0 }: { product: ProductSummary; index?: number }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group block overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_12px_32px_rgba(28,26,23,0.06)] transition-colors hover:border-bronze/70"
+      style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+      className="motion-card motion-hover-lift group block overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_12px_32px_rgba(28,26,23,0.06)] hover:border-bronze/70 hover:shadow-[0_1px_2px_rgba(28,26,23,0.06),0_18px_44px_rgba(28,26,23,0.1)]"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-line/40">
         {product.imageUrl ? (
@@ -15,7 +16,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             src={product.imageUrl}
             alt={product.name}
             loading="lazy"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
           />
         ) : (
           <div className="flex size-full items-center justify-center px-6 text-center text-sm text-muted">

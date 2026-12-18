@@ -49,11 +49,13 @@ function detectWebgl(): boolean {
   }
 }
 
-function ViewerSkeleton({ label }: { label: string }) {
+function ViewerSkeleton({ label, leaving = false }: { label: string; leaving?: boolean }) {
   return (
     <div
       role="status"
-      className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-canvas"
+      className={`pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-canvas transition-opacity duration-[400ms] ease-out ${
+        leaving ? "opacity-0" : "opacity-100"
+      }`}
     >
       <div className="size-10 animate-pulse rounded-full border-4 border-line border-t-bronze" />
       <p className="text-xs uppercase tracking-[0.18em] text-muted">{label}</p>
@@ -94,7 +96,7 @@ function ControlButton({
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-bronze hover:text-ink"
+      className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-xs font-medium text-ink transition-colors hover:border-bronze hover:text-ink"
     >
       {children}
     </button>
@@ -122,7 +124,8 @@ export function ModelViewer({
   const [attempt, setAttempt] = useState(0);
   const [showImage, setShowImage] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [skeletonLeaving, setSkeletonLeaving] = useState(false);
+  const skeletonTimerRef = useRef<number | null>(null);
   const [designNote, setDesignNote] = useState<string | null>(null);
   const selections = useStudioStore((state) => state.selections);
   const status = useStudioStore((state) => state.status);
@@ -176,12 +179,12 @@ export function ModelViewer({
 
   useEffect(() => {
     setWebgl(detectWebgl());
-
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    return () => {
+      if (skeletonTimerRef.current !== null) {
+        window.clearTimeout(skeletonTimerRef.current);
+        skeletonTimerRef.current = null;
+      }
+    };
   }, []);
 
   // Load when the preview scrolls near the viewport, not on page load.
@@ -200,9 +203,20 @@ export function ModelViewer({
     return () => observer.disconnect();
   }, [phase, webgl]);
 
-  const onReady = useCallback(() => setPhase("ready"), []);
+  // Crossfade the skeleton into the model: keep the overlay mounted for 420 ms
+  // while its opacity transitions to 0, then remove it from the DOM.
+  const onReady = useCallback(() => {
+    setPhase("ready");
+    setSkeletonLeaving(true);
+    if (skeletonTimerRef.current !== null) window.clearTimeout(skeletonTimerRef.current);
+    skeletonTimerRef.current = window.setTimeout(() => {
+      setSkeletonLeaving(false);
+      skeletonTimerRef.current = null;
+    }, 420);
+  }, []);
 
   const retry = useCallback(() => {
+    setSkeletonLeaving(false);
     setAttempt((value) => value + 1);
     setPhase("loading");
   }, []);
@@ -221,8 +235,11 @@ export function ModelViewer({
   const showCanvas = phase !== "idle" && webgl !== false && !showImage;
 
   return (
-    <figure className="overflow-hidden rounded-[28px] border border-line bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+    <figure
+      data-viewer-phase={phase}
+      className="overflow-hidden rounded-[28px] border border-line bg-surface"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
           Interactive 3D preview
         </p>
@@ -233,7 +250,7 @@ export function ModelViewer({
               <ControlButton onClick={() => apiRef.current?.zoomIn()}>Zoom in</ControlButton>
               <ControlButton onClick={() => apiRef.current?.reset()}>Reset view</ControlButton>
               <ControlButton pressed={showImage} onClick={() => setShowImage((value) => !value)}>
-                {showImage ? "Show 3D" : "Show image"}
+                {showImage ? "Use 3D view" : "Use 2D view"}
               </ControlButton>
             </>
           ) : null}
@@ -246,17 +263,20 @@ export function ModelViewer({
       >
         {showCanvas ? (
           <CanvasErrorBoundary key={attempt} onError={() => setPhase("error")}>
-            <DeskCanvas
-              modelUrl={modelUrl}
-              selections={selections}
-              reducedMotion={reducedMotion}
-              apiRef={apiRef}
-              onReady={onReady}
-            />
+            <div className="motion-viewer absolute inset-0">
+              <DeskCanvas
+                modelUrl={modelUrl}
+                selections={selections}
+                apiRef={apiRef}
+                onReady={onReady}
+              />
+            </div>
           </CanvasErrorBoundary>
         ) : null}
 
-        {phase === "loading" && !showImage ? <ViewerSkeleton label="Loading the 3D model" /> : null}
+        {(phase === "loading" || (phase === "ready" && skeletonLeaving)) && !showImage ? (
+          <ViewerSkeleton label="Loading the 3D model" leaving={phase === "ready"} />
+        ) : null}
 
         {phase === "idle" && webgl !== false ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
@@ -266,7 +286,7 @@ export function ModelViewer({
             <button
               type="button"
               onClick={() => setPhase("loading")}
-              className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
             >
               Load the 3D view
             </button>
@@ -289,7 +309,7 @@ export function ModelViewer({
                 <button
                   type="button"
                   onClick={retry}
-                  className="rounded-full bg-canvas px-3 py-1.5 text-xs font-semibold text-ink"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-canvas px-4 text-xs font-semibold text-ink"
                 >
                   Try again
                 </button>
@@ -298,9 +318,9 @@ export function ModelViewer({
                 <button
                   type="button"
                   onClick={() => setShowImage(false)}
-                  className="rounded-full bg-canvas px-3 py-1.5 text-xs font-semibold text-ink"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-canvas px-4 text-xs font-semibold text-ink"
                 >
-                  Back to 3D
+                  Use 3D view
                 </button>
               ) : null}
             </div>
@@ -309,7 +329,7 @@ export function ModelViewer({
       </div>
 
       {optionGroups.length > 0 ? (
-        <div className="border-t border-line px-5 py-4">
+        <div className="border-t border-line px-4 py-4 sm:px-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
               Try the options
@@ -339,7 +359,7 @@ export function ModelViewer({
                 <button
                   type="button"
                   onClick={revert}
-                  className="rounded-full border border-line px-2.5 py-1 font-medium text-ink transition-colors hover:border-bronze"
+                  className="inline-flex min-h-11 items-center rounded-full border border-line px-3 font-medium text-ink transition-colors hover:border-bronze"
                 >
                   Back to the last valid setup
                 </button>
@@ -395,11 +415,13 @@ export function ModelViewer({
                             className="peer sr-only"
                           />
                           <span
-                            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus ${
+                            className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-xs transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus ${
                               checked
-                                ? blocked
-                                  ? "border-danger bg-danger text-canvas"
-                                  : "border-ink bg-ink text-canvas"
+                                ? `motion-swatch ${
+                                    blocked
+                                      ? "border-danger bg-danger text-canvas"
+                                      : "border-ink bg-ink text-canvas"
+                                  }`
                                 : "border-line bg-surface text-muted hover:border-bronze hover:text-ink"
                             }`}
                           >
@@ -447,9 +469,10 @@ export function ModelViewer({
         </div>
       ) : null}
 
-      <figcaption className="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted">
-        Drag to orbit, scroll to zoom. Keyboard users can use the zoom and reset buttons. The model
-        is the real seeded GLB (70 KB), loaded lazily.
+      <figcaption className="border-t border-line px-4 py-3 text-xs leading-relaxed text-muted sm:px-5">
+        Drag to orbit, scroll to zoom. Keyboard users can use the zoom and reset buttons, or switch
+        to the 2D product image. The model is the real seeded GLB (70 KB), loaded lazily and
+        rendered on demand to save battery.
       </figcaption>
     </figure>
   );

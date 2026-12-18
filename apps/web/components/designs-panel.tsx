@@ -41,7 +41,10 @@ export function DesignsPanel() {
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-xs text-muted">
-        <Link href="/account" className="transition-colors hover:text-ink">
+        <Link
+          href="/account"
+          className="inline-flex min-h-11 items-center transition-colors hover:text-ink"
+        >
           Account
         </Link>{" "}
         / Saved designs
@@ -72,7 +75,7 @@ export function DesignsPanel() {
           <p className="text-sm text-ink">Sign in to see your saved designs.</p>
           <Link
             href="/login"
-            className="mt-4 inline-flex rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Sign in
           </Link>
@@ -87,7 +90,7 @@ export function DesignsPanel() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-4 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-bronze"
           >
             Try again
           </button>
@@ -102,7 +105,7 @@ export function DesignsPanel() {
           </p>
           <Link
             href="/products/executive-desk#preview"
-            className="mt-4 inline-flex rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Open the studio
           </Link>
@@ -111,10 +114,11 @@ export function DesignsPanel() {
 
       {state.phase === "ready" && state.designs.length > 0 ? (
         <ul className="space-y-3">
-          {state.designs.map((design) => (
+          {state.designs.map((design, index) => (
             <li
               key={design.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5"
+              className="motion-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5"
+              style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
             >
               <div>
                 <p className="font-medium text-ink">{design.name}</p>
@@ -128,7 +132,7 @@ export function DesignsPanel() {
                 </span>
                 <Link
                   href={`/account/designs/${design.id}`}
-                  className="rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-bronze"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze"
                 >
                   Reopen
                 </Link>

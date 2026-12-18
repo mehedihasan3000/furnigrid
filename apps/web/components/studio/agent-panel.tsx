@@ -83,7 +83,7 @@ function ToolTrace({ toolCalls }: { toolCalls: AgentToolCallSummary[] }) {
 
   return (
     <details className="mt-2 text-[11px] text-muted">
-      <summary className="cursor-pointer select-none">
+      <summary className="flex min-h-11 cursor-pointer select-none items-center">
         Checked {toolCalls.length} {toolCalls.length === 1 ? "step" : "steps"} with the catalogue
         and pricing service
       </summary>
@@ -136,7 +136,7 @@ function ProposalCard({
     <article
       aria-labelledby={headingId}
       data-proposal-card="true"
-      className="mt-3 rounded-2xl border border-bronze/50 bg-canvas/80 p-3 text-xs"
+      className="motion-proposal mt-3 rounded-2xl border border-bronze/50 bg-canvas/80 p-3 text-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 id={headingId} className="text-xs font-semibold text-ink">
@@ -225,7 +225,7 @@ function ProposalCard({
       {isOtherProduct && preview ? (
         <Link
           href={`/products/${preview.productSlug}`}
-          className="mt-2 inline-flex rounded-full border border-ink px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:bg-ink hover:text-canvas"
+          className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full border border-ink px-3 text-[11px] font-semibold text-ink transition-colors hover:bg-ink hover:text-canvas"
         >
           Open {preview.productName}
         </Link>
@@ -244,7 +244,7 @@ function ProposalCard({
             type="button"
             onClick={() => onApply(messageId, selections)}
             disabled={applied}
-            className="rounded-full bg-terracotta px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:bg-success disabled:text-canvas"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:bg-success disabled:text-canvas"
           >
             {applied ? "Applied to the configurator" : "Apply configuration"}
           </button>
@@ -636,14 +636,14 @@ export function AgentPanel({
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls="agent-panel-body"
-          className="rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze"
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-3 text-[11px] font-medium text-ink transition-colors hover:border-bronze"
         >
           {open ? "Hide" : "Ask the agent"}
         </button>
       </div>
 
       {open ? (
-        <div id="agent-panel-body" className="mt-3">
+        <div id="agent-panel-body" className="motion-panel mt-3">
           <p id="agent-panel-help" className="text-[11px] leading-relaxed text-muted">
             Ask for a configuration in plain language. The agent reads the real catalogue, validates
             compatibility, and prices through the server. A proposal only previews options - nothing
@@ -657,7 +657,7 @@ export function AgentPanel({
                 onClick={startNewConversation}
                 disabled={pending}
                 data-new-conversation="true"
-                className="rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-3 text-[11px] font-medium text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-50"
               >
                 New conversation
               </button>
@@ -669,7 +669,7 @@ export function AgentPanel({
               data-agent-history="true"
               className="mt-3 rounded-xl border border-line bg-surface px-3 py-2 text-xs"
             >
-              <summary className="cursor-pointer select-none text-[11px] font-medium text-muted">
+              <summary className="flex min-h-11 cursor-pointer select-none items-center text-[11px] font-medium text-muted">
                 Earlier conversations{history.length > 0 ? ` (${history.length})` : ""}
               </summary>
               {historyError ? (
@@ -702,14 +702,14 @@ export function AgentPanel({
                                 type="button"
                                 onClick={() => void deleteConversation(item.id)}
                                 disabled={Boolean(historyBusyId) || pending}
-                                className="rounded-full border border-danger/50 px-2.5 py-1 text-[11px] font-semibold text-danger transition-colors hover:bg-danger hover:text-canvas disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger/50 px-3 text-[11px] font-semibold text-danger transition-colors hover:bg-danger hover:text-canvas disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 Confirm delete
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-3 text-[11px] font-medium text-ink transition-colors hover:border-bronze"
                               >
                                 Keep
                               </button>
@@ -720,7 +720,7 @@ export function AgentPanel({
                                 type="button"
                                 onClick={() => void openConversation(item.id)}
                                 disabled={Boolean(historyBusyId) || pending}
-                                className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-3 text-[11px] font-medium text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 Open
                               </button>
@@ -728,7 +728,7 @@ export function AgentPanel({
                                 type="button"
                                 onClick={() => setConfirmDeleteId(item.id)}
                                 disabled={Boolean(historyBusyId) || pending}
-                                className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:border-danger hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-3 text-[11px] font-medium text-muted transition-colors hover:border-danger hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 Delete
                               </button>
@@ -817,7 +817,7 @@ export function AgentPanel({
               <button
                 type="button"
                 onClick={cancelPending}
-                className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-3 text-[11px] font-medium text-ink transition-colors hover:border-bronze"
               >
                 Cancel request
               </button>
@@ -852,7 +852,7 @@ export function AgentPanel({
                 <button
                   type="button"
                   onClick={retryLast}
-                  className="mt-2 rounded-full border border-danger/50 px-3 py-1 text-[11px] font-semibold text-danger transition-colors hover:bg-danger hover:text-canvas"
+                  className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full border border-danger/50 px-3 text-[11px] font-semibold text-danger transition-colors hover:bg-danger hover:text-canvas"
                 >
                   Retry
                 </button>
@@ -874,7 +874,7 @@ export function AgentPanel({
                       setInput(brief);
                       inputRef.current?.focus();
                     }}
-                    className="rounded-full border border-line bg-surface px-3 py-1 text-[11px] text-muted transition-colors hover:border-bronze hover:text-ink"
+                    className="inline-flex min-h-11 max-w-full items-center justify-center rounded-full border border-line bg-surface px-3 py-1 text-left text-[11px] text-muted transition-colors hover:border-bronze hover:text-ink"
                   >
                     {brief}
                   </button>
@@ -907,7 +907,7 @@ export function AgentPanel({
               <button
                 type="submit"
                 disabled={pending || Boolean(unavailable) || input.trim().length === 0}
-                className="rounded-full bg-terracotta px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {pending ? "Asking..." : "Ask agent"}
               </button>

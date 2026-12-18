@@ -78,13 +78,13 @@ export function AdminPanel() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/login"
-            className="inline-flex rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Sign in
           </Link>
           <Link
             href="/"
-            className="inline-flex rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
           >
             Back to storefront
           </Link>
@@ -110,13 +110,13 @@ export function AdminPanel() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/account"
-            className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
           >
             Back to account
           </Link>
           <Link
             href="/login"
-            className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Sign in as admin
           </Link>
@@ -134,7 +134,7 @@ export function AdminPanel() {
         <button
           type="button"
           onClick={() => void loadOverview()}
-          className="mt-4 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-bronze"
         >
           Try again
         </button>
@@ -160,7 +160,7 @@ export function AdminPanel() {
             </span>
             <Link
               href="/account"
-              className="rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-bronze"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze"
             >
               Account
             </Link>
@@ -168,8 +168,12 @@ export function AdminPanel() {
         </div>
 
         <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map((card) => (
-            <div key={card.key} className="rounded-xl border border-line bg-surface p-4">
+          {cards.map((card, index) => (
+            <div
+              key={card.key}
+              className="motion-card rounded-xl border border-line bg-surface p-4"
+              style={{ animationDelay: `${Math.min(index, 5) * 40}ms` }}
+            >
               <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
                 {card.label}
               </dt>

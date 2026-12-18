@@ -47,24 +47,29 @@ export function AccountPanel() {
 
   if (state.phase === "loading") {
     return (
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-500 shadow-sm">
-        Checking your session…
+      <div
+        role="status"
+        className="motion-card rounded-2xl border border-line bg-surface p-6 text-sm text-muted shadow-sm"
+      >
+        Checking your session...
       </div>
     );
   }
 
   if (state.phase === "anonymous") {
     return (
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-brand-900">You are signed out</h1>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600">
+      <div className="motion-card rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+        <h1 className="font-display text-3xl font-medium tracking-tight text-ink">
+          You are signed out
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           <code className="font-mono">GET /api/v1/me</code> returned{" "}
           <code className="font-mono">401 UNAUTHENTICATED</code>, which is the expected response
           without a session cookie.
         </p>
         <Link
           href="/login"
-          className="mt-6 inline-flex rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-900"
+          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-terracotta px-4 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
         >
           Sign in
         </Link>
@@ -74,7 +79,10 @@ export function AccountPanel() {
 
   if (state.phase === "error") {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div
+        role="alert"
+        className="motion-card rounded-2xl border border-danger/30 bg-danger/5 p-6 text-sm text-danger"
+      >
         {state.message}
       </div>
     );
@@ -85,35 +93,38 @@ export function AccountPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+      <div
+        className="motion-card rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8"
+        style={{ animationDelay: "0ms" }}
+      >
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta-dark">
               Signed in
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-brand-900">
+            <h1 className="mt-2 break-words font-display text-3xl font-medium tracking-tight text-ink">
               {me.user.name}
             </h1>
-            <p className="mt-1 text-sm text-stone-600">{me.user.email}</p>
+            <p className="mt-1 break-all text-sm text-muted">{me.user.email}</p>
           </div>
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              isAdmin ? "bg-brand-100 text-brand-700" : "bg-stone-100 text-stone-600"
+              isAdmin ? "bg-terracotta/10 text-terracotta-dark" : "bg-canvas text-muted"
             }`}
           >
             {me.user.role}
           </span>
         </div>
 
-        <dl className="mt-6 grid gap-4 border-t border-stone-100 pt-5 text-sm sm:grid-cols-2">
+        <dl className="mt-6 grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-stone-500">Workspace</dt>
+            <dt className="text-muted">Workspace</dt>
             <dd className="font-medium">
-              {me.workspace.name} <span className="text-stone-500">({me.workspace.currency})</span>
+              {me.workspace.name} <span className="text-muted">({me.workspace.currency})</span>
             </dd>
           </div>
           <div>
-            <dt className="text-stone-500">Session expires</dt>
+            <dt className="text-muted">Session expires</dt>
             <dd className="font-medium">{dateFormatter.format(new Date(me.session.expiresAt))}</dd>
           </div>
         </dl>
@@ -123,33 +134,36 @@ export function AccountPanel() {
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-rose-300 hover:text-rose-700 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-danger/50 hover:text-danger disabled:opacity-60"
           >
-            {signingOut ? "Signing out…" : "Sign out"}
+            {signingOut ? "Signing out..." : "Sign out"}
           </button>
           <Link
             href="/account/designs"
-            className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-900"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-terracotta px-4 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Your saved designs
           </Link>
           <Link
             href="/account/quotes"
-            className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-bronze hover:text-ink"
           >
             Your quote requests
           </Link>
           <Link
             href="/admin"
-            className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-bronze hover:text-ink"
           >
             Open admin area
           </Link>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 text-sm leading-relaxed text-stone-600 shadow-sm">
-        <p className="font-medium text-stone-900">Try the role boundary</p>
+      <div
+        className="motion-card rounded-2xl border border-line bg-surface p-6 text-sm leading-relaxed text-muted shadow-sm"
+        style={{ animationDelay: "40ms" }}
+      >
+        <p className="font-medium text-ink">Try the role boundary</p>
         <p className="mt-1.5">
           {isAdmin
             ? "As an admin you can read the overview. Sign in as the demo customer to see the same URL return 403 FORBIDDEN."

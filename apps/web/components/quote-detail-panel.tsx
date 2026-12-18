@@ -49,11 +49,17 @@ export function QuoteDetailPanel({ quoteId }: { quoteId: string }) {
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-xs text-muted">
-        <Link href="/account" className="transition-colors hover:text-ink">
+        <Link
+          href="/account"
+          className="inline-flex min-h-11 items-center transition-colors hover:text-ink"
+        >
           Account
         </Link>{" "}
         /{" "}
-        <Link href="/account/quotes" className="transition-colors hover:text-ink">
+        <Link
+          href="/account/quotes"
+          className="inline-flex min-h-11 items-center transition-colors hover:text-ink"
+        >
           Quote requests
         </Link>{" "}
         / {state.phase === "ready" ? state.quote.reference : "Request"}
@@ -73,7 +79,7 @@ export function QuoteDetailPanel({ quoteId }: { quoteId: string }) {
           <p className="text-sm text-ink">Sign in to view this quote request.</p>
           <Link
             href="/login"
-            className="mt-4 inline-flex rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Sign in
           </Link>
@@ -87,7 +93,7 @@ export function QuoteDetailPanel({ quoteId }: { quoteId: string }) {
           </p>
           <Link
             href="/account/quotes"
-            className="mt-4 inline-flex rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-bronze"
           >
             Back to your quote requests
           </Link>
@@ -102,7 +108,7 @@ export function QuoteDetailPanel({ quoteId }: { quoteId: string }) {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-4 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-bronze"
           >
             Try again
           </button>
@@ -244,13 +250,13 @@ function QuoteView({ quote }: { quote: QuoteDetail }) {
       <div className="flex flex-wrap gap-3">
         <Link
           href="/account/quotes"
-          className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
         >
           All quote requests
         </Link>
         <Link
           href="/products/executive-desk#preview"
-          className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
         >
           Back to the studio
         </Link>

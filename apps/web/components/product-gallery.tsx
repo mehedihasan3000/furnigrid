@@ -6,15 +6,17 @@ export function ProductGallery({ product }: { product: ProductDetail }) {
 
   return (
     <div>
-      <figure className="overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_24px_60px_rgba(28,26,23,0.08)]">
+      <figure className="motion-card group overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_24px_60px_rgba(28,26,23,0.08)]">
         {primary ? (
-          <img
-            src={primary.url}
-            alt={primary.alt}
-            width={1600}
-            height={1200}
-            className="aspect-[4/3] w-full bg-canvas object-cover"
-          />
+          <div className="overflow-hidden">
+            <img
+              src={primary.url}
+              alt={primary.alt}
+              width={1600}
+              height={1200}
+              className="aspect-[4/3] w-full bg-canvas object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
+            />
+          </div>
         ) : (
           <div className="flex aspect-[4/3] w-full items-center justify-center bg-canvas px-6 text-center text-sm text-muted">
             No image published for this piece yet.

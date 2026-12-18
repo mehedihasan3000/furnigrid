@@ -76,7 +76,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="mx-auto w-full max-w-6xl px-6 pb-16 pt-12 sm:pt-16 lg:pb-24">
+      <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:pb-24">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-terracotta-dark">
@@ -97,13 +97,13 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/collections"
-                className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
               >
                 Explore the collection
               </Link>
               <Link
                 href="#how-it-works"
-                className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
               >
                 How it works
               </Link>
@@ -126,18 +126,23 @@ export default async function HomePage() {
             </ul>
           </div>
 
-          <div className="overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_24px_60px_rgba(28,26,23,0.08)]">
-            <img
-              src={desk?.imageUrl ?? "/fallback/executive-desk.svg"}
-              alt="Executive desk with a walnut finish"
-              width={1600}
-              height={1200}
-              className="aspect-[4/3] w-full bg-canvas object-cover"
-            />
+          <div
+            className="motion-card group overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_24px_60px_rgba(28,26,23,0.08)]"
+            style={{ animationDelay: "80ms" }}
+          >
+            <div className="overflow-hidden">
+              <img
+                src={desk?.imageUrl ?? "/fallback/executive-desk.svg"}
+                alt="Executive desk with a walnut finish"
+                width={1600}
+                height={1200}
+                className="aspect-[4/3] w-full bg-canvas object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
+              />
+            </div>
             <div className="border-t border-line p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-ink">Executive Desk</p>
-                <span className="rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
+                <span className="rounded-full bg-terracotta/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-terracotta-dark">
                   Seeded 3D asset
                 </span>
               </div>
@@ -161,7 +166,8 @@ export default async function HomePage() {
                 ))}
               </ul>
               <p className="mt-3 text-xs leading-relaxed text-muted">
-                Static preview today. Live finish switching arrives with the 3D studio.
+                Open the Executive Desk to switch finish, hardware, and drawers on the seeded 3D
+                model.
               </p>
             </div>
           </div>
@@ -169,10 +175,14 @@ export default async function HomePage() {
       </section>
 
       <section aria-label="Why FurniGrid" className="border-y border-line/80 bg-surface/70">
-        <div className="mx-auto w-full max-w-6xl px-6 py-14 lg:py-16">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
           <div className="grid gap-6 md:grid-cols-3">
             {values.map((value, index) => (
-              <article key={value.title} className="rounded-2xl border border-line bg-surface p-6">
+              <article
+                key={value.title}
+                className="motion-card motion-hover-lift rounded-2xl border border-line bg-surface p-6"
+                style={{ animationDelay: `${index * 40}ms` }}
+              >
                 <span className="font-display text-2xl text-bronze">0{index + 1}</span>
                 <h2 className="mt-3 text-base font-semibold text-ink">{value.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{value.body}</p>
@@ -184,7 +194,7 @@ export default async function HomePage() {
 
       <section
         aria-labelledby="categories-heading"
-        className="mx-auto w-full max-w-6xl px-6 py-16 lg:py-20"
+        className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -200,7 +210,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/collections"
-            className="text-sm font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-terracotta"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-terracotta"
           >
             View all pieces
           </Link>
@@ -208,11 +218,15 @@ export default async function HomePage() {
 
         {categories.length > 0 ? (
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((tile) => (
-              <li key={tile.key}>
+            {categories.map((tile, index) => (
+              <li
+                key={tile.key}
+                className="motion-card"
+                style={{ animationDelay: `${Math.min(index, 5) * 40}ms` }}
+              >
                 <Link
                   href={`/collections?category=${tile.key}`}
-                  className="group block overflow-hidden rounded-2xl border border-line bg-surface"
+                  className="motion-hover-lift group block overflow-hidden rounded-2xl border border-line bg-surface hover:border-bronze/70"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-line/40">
                     {tile.imageUrl ? (
@@ -220,7 +234,7 @@ export default async function HomePage() {
                         src={tile.imageUrl}
                         alt=""
                         loading="lazy"
-                        className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
                       />
                     ) : null}
                     <div className="absolute inset-0 bg-linear-to-t from-ink/55 via-ink/10 to-transparent" />
@@ -240,7 +254,7 @@ export default async function HomePage() {
 
       <section
         aria-labelledby="featured-heading"
-        className="mx-auto w-full max-w-6xl px-6 pb-16 lg:pb-20"
+        className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:pb-20"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -284,20 +298,20 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {featured.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} />
             ))}
           </div>
         )}
 
         <p className="mt-6 text-xs leading-relaxed text-muted">
-          Product pages are live - each card opens the real piece with its options. The 3D studio
-          and quote requests follow the build plan.
+          Each card opens the real piece with its options, live 3D preview, saved designs, and quote
+          requests. Estimates stay in PKR and nothing is charged here.
         </p>
       </section>
 
       <section id="how-it-works" className="scroll-mt-24 bg-forest text-canvas">
-        <div className="mx-auto w-full max-w-6xl px-6 py-16 lg:py-20">
+        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-canvas/60">
             The workflow
           </p>
@@ -307,7 +321,11 @@ export default async function HomePage() {
 
           <ol className="mt-10 grid gap-8 md:grid-cols-3">
             {steps.map((step, index) => (
-              <li key={step.title}>
+              <li
+                key={step.title}
+                className="motion-card"
+                style={{ animationDelay: `${index * 40}ms` }}
+              >
                 <span className="font-display text-3xl text-bronze-soft">0{index + 1}</span>
                 <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-canvas/75">{step.body}</p>
@@ -316,15 +334,15 @@ export default async function HomePage() {
           </ol>
 
           <p className="mt-10 max-w-2xl text-xs leading-relaxed text-canvas/60">
-            Catalogue browsing is live now. The 3D studio, saved designs, and quote requests follow
-            the build plan, and nothing is charged at any point.
+            Catalogue browsing, the 3D studio, saved designs, and quote requests are live now - and
+            nothing is charged at any point.
           </p>
         </div>
       </section>
 
       <section
         aria-labelledby="materials-heading"
-        className="mx-auto w-full max-w-6xl px-6 py-16 lg:py-24"
+        className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
       >
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
@@ -349,10 +367,11 @@ export default async function HomePage() {
           </div>
 
           <ul className="space-y-4">
-            {materials.map((material) => (
+            {materials.map((material, index) => (
               <li
                 key={material.name}
-                className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-4"
+                className="motion-card flex items-start gap-4 rounded-2xl border border-line bg-surface p-4"
+                style={{ animationDelay: `${index * 40}ms` }}
               >
                 <span
                   className="mt-0.5 size-6 shrink-0 rounded-full border border-black/10"
@@ -370,7 +389,7 @@ export default async function HomePage() {
       </section>
 
       <section aria-label="Assurances" className="border-y border-line/80 bg-surface/70">
-        <ul className="mx-auto grid w-full max-w-6xl gap-3 px-6 py-8 text-sm text-muted sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mx-auto grid w-full max-w-6xl gap-3 px-4 py-8 text-sm text-muted sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {assurances.map((assurance) => (
             <li key={assurance} className="flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-bronze" aria-hidden />
@@ -380,7 +399,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-6 py-16 lg:py-24">
+      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
         <div className="rounded-[28px] border border-line bg-surface px-6 py-12 text-center sm:px-12">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">
             No checkout, ever
@@ -394,13 +413,13 @@ export default async function HomePage() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/collections"
-              className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
             >
               Browse the collection
             </Link>
             <Link
               href="/login"
-              className="rounded-full border border-line bg-canvas px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-canvas px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
             >
               Sign in
             </Link>

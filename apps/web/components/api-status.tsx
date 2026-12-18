@@ -17,9 +17,9 @@ const DB_LABEL: Record<Health["db"], string> = {
 };
 
 const DB_DOT: Record<Health["db"], string> = {
-  up: "bg-emerald-500",
-  down: "bg-rose-500",
-  unconfigured: "bg-amber-500",
+  up: "bg-success",
+  down: "bg-danger",
+  unconfigured: "bg-bronze",
 };
 
 export function ApiStatus() {
@@ -43,13 +43,13 @@ export function ApiStatus() {
   }, []);
 
   return (
-    <aside className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">System check</h2>
+    <aside className="motion-card rounded-2xl border border-line bg-surface p-6 shadow-sm">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">System check</h2>
 
       <div className="mt-4 flex items-center gap-3">
         <span
           className={`size-2.5 rounded-full ${
-            error ? "bg-rose-500" : health ? DB_DOT[health.db] : "bg-stone-300"
+            error ? "bg-danger" : health ? DB_DOT[health.db] : "bg-line"
           }`}
           aria-hidden
         />
@@ -57,7 +57,7 @@ export function ApiStatus() {
           <p className="text-sm font-medium">
             {error ?? (health ? DB_LABEL[health.db] : "Checking the API…")}
           </p>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-muted">
             {health
               ? `API v${health.version} · ${health.uptimeSeconds}s uptime · ${health.checkedInMs}ms check`
               : "Through the same-origin proxy at /api/v1"}
@@ -65,26 +65,26 @@ export function ApiStatus() {
         </div>
       </div>
 
-      <dl className="mt-6 space-y-3 border-t border-stone-100 pt-5 text-sm">
+      <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-stone-500">Web</dt>
+          <dt className="text-muted">Web</dt>
           <dd className="font-medium">Next.js 16 · App Router</dd>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-stone-500">API</dt>
+          <dt className="text-muted">API</dt>
           <dd className="font-medium">Express 5 · Render Free</dd>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-stone-500">Database</dt>
+          <dt className="text-muted">Database</dt>
           <dd className="font-medium">Neon Free · PostgreSQL</dd>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-stone-500">Assistant</dt>
+          <dt className="text-muted">Assistant</dt>
           <dd className="font-medium">Groq · gpt-oss-120b</dd>
         </div>
       </dl>
 
-      <p className="mt-6 rounded-lg bg-stone-50 p-3 text-xs leading-relaxed text-stone-600">
+      <p className="mt-6 rounded-lg bg-canvas p-3 text-xs leading-relaxed text-muted">
         The seeded catalogue is live on Neon Free. Sign in with a seeded account to check the
         session cookie and the customer/admin boundary;{" "}
         <code className="font-mono">pnpm catalogue:verify</code> re-checks the public catalogue.

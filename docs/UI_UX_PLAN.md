@@ -184,6 +184,8 @@ Reduced motion: `prefers-reduced-motion: reduce` disables transforms, parallax, 
 
 Never auto-rotate the product for more than ~2 s, and stop on interaction.
 
+**Implemented (Day 17):** the durations above live in `apps/web/app/globals.css` as `.motion-page`, `.motion-card` (`--stagger`), `.motion-swatch`, `.motion-price`, `.motion-proposal`, `.motion-panel`, `.motion-viewer` and `.motion-hover-lift`; `apps/web/app/template.tsx` applies the page enter per navigation. Animations use `backwards` fill so content is visible by default and no transform lingers after the intro. Under `prefers-reduced-motion: reduce` every motion utility is `animation: none; transform: none`, all animation/transition durations are ~0 ms, delays are 0 ms and `scroll-behavior` is `auto`. The 3D viewer never auto-rotates; it renders on demand and stops drawing when idle.
+
 ---
 
 ## 8. Accessibility
@@ -237,7 +239,7 @@ Never auto-rotate the product for more than ~2 s, and stop on interaction.
 | 1024–1279 | 3-column configurator |
 | ≥ 1280 | 3-column, 1200 px container |
 
-Test at 360, 390, 768, 1024, 1440 px.
+Test at 360, 390, 768, 1024, 1440 px. `pnpm ui:verify` (Playwright with real Chrome/Edge) checks those widths for horizontal overflow, one `h1`, ≥ 44×44 px touch targets, the motion system and reduced-motion behaviour, the mobile drawer, and the 3D viewer; its touch-target rule measures the wrapping label for checkboxes/radios and ignores `.sr-only` elements such as the skip link and visually hidden radio inputs.
 
 ---
 

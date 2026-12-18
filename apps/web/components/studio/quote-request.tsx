@@ -23,7 +23,7 @@ type FormError = { message: string; needsSignIn?: boolean };
 const EMPTY_DRAFT: Draft = { fullName: "", phone: "", city: "", email: "", notes: "" };
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink outline-none placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "min-h-11 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink outline-none placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function newIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -135,7 +135,7 @@ export function QuoteRequest() {
             type="button"
             onClick={openForm}
             disabled={!ready}
-            className="rounded-full border border-ink px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-canvas disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-ink px-4 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-canvas disabled:cursor-not-allowed disabled:opacity-50"
           >
             Request a quote
           </button>
@@ -149,14 +149,14 @@ export function QuoteRequest() {
             setError(null);
             setPhase("review");
           }}
-          className="space-y-3"
+          className="motion-panel space-y-3"
         >
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-xs font-semibold text-ink">Quote request details</p>
             <button
               type="button"
               onClick={close}
-              className="text-[11px] text-muted underline transition-colors hover:text-ink"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 text-[11px] text-muted underline transition-colors hover:text-ink"
             >
               Cancel
             </button>
@@ -229,7 +229,7 @@ export function QuoteRequest() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="submit"
-              className="rounded-full bg-terracotta px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark"
             >
               Review quote request
             </button>
@@ -239,12 +239,12 @@ export function QuoteRequest() {
       ) : null}
 
       {phase === "review" || phase === "submitting" ? (
-        <div className="space-y-3">
+        <div className="motion-panel space-y-3">
           <p className="text-xs font-semibold text-ink">Confirm your quote request</p>
           <dl className="space-y-1.5 rounded-xl border border-line bg-canvas/60 p-3 text-xs">
             <div className="flex items-baseline justify-between gap-4">
               <dt className="text-muted">Contact</dt>
-              <dd className="text-right text-ink">
+              <dd className="min-w-0 break-words text-right text-ink">
                 {draft.fullName.trim()} · {draft.phone.trim()} · {draft.city.trim()}
                 {draft.email.trim() ? ` · ${draft.email.trim()}` : ""}
               </dd>
@@ -252,7 +252,7 @@ export function QuoteRequest() {
             {draft.notes.trim() ? (
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-muted">Notes</dt>
-                <dd className="text-right text-ink">{draft.notes.trim()}</dd>
+                <dd className="min-w-0 break-words text-right text-ink">{draft.notes.trim()}</dd>
               </div>
             ) : null}
             <div className="flex items-baseline justify-between gap-4 border-t border-line pt-1.5">
@@ -279,7 +279,7 @@ export function QuoteRequest() {
             <p role="alert" className="text-[11px] leading-relaxed text-danger">
               {error.message}{" "}
               {error.needsSignIn ? (
-                <Link href="/login" className="underline">
+                <Link href="/login" className="inline-flex min-h-11 items-center underline">
                   Sign in
                 </Link>
               ) : null}
@@ -291,7 +291,7 @@ export function QuoteRequest() {
               type="button"
               onClick={() => void submit()}
               disabled={phase === "submitting" || !ready}
-              className="rounded-full bg-terracotta px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {phase === "submitting" ? "Submitting..." : "Submit quote request"}
             </button>
@@ -299,7 +299,7 @@ export function QuoteRequest() {
               type="button"
               onClick={() => setPhase("form")}
               disabled={phase === "submitting"}
-              className="rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-bronze disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze disabled:opacity-50"
             >
               Back to edit
             </button>
@@ -308,7 +308,7 @@ export function QuoteRequest() {
       ) : null}
 
       {phase === "submitted" && submitted ? (
-        <div>
+        <div className="motion-panel">
           <p role="status" className="text-xs font-semibold text-success">
             Quote request received.
           </p>
@@ -338,7 +338,10 @@ export function QuoteRequest() {
           </dl>
           <p className="mt-2 text-[11px] leading-relaxed text-muted">
             Keep this reference for your records. Follow its status in{" "}
-            <Link href={`/account/quotes/${submitted.id}`} className="underline hover:text-ink">
+            <Link
+              href={`/account/quotes/${submitted.id}`}
+              className="inline-flex min-h-11 items-center underline hover:text-ink"
+            >
               your quote requests
             </Link>
             .
@@ -346,7 +349,7 @@ export function QuoteRequest() {
           <button
             type="button"
             onClick={openForm}
-            className="mt-3 rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-bronze"
+            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze"
           >
             Start another request
           </button>

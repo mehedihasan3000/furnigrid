@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Account" };
 
 export default function AccountPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
       <AccountPanel />
     </div>
   );

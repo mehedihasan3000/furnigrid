@@ -11,7 +11,7 @@ type DesignPageProps = {
 export default async function DesignPage({ params }: DesignPageProps) {
   const { id } = await params;
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
       <DesignDetailPanel designId={id} />
     </div>
   );

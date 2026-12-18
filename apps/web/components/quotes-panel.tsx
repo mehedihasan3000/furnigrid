@@ -42,7 +42,10 @@ export function QuotesPanel() {
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-xs text-muted">
-        <Link href="/account" className="transition-colors hover:text-ink">
+        <Link
+          href="/account"
+          className="inline-flex min-h-11 items-center transition-colors hover:text-ink"
+        >
           Account
         </Link>{" "}
         / Quote requests
@@ -73,7 +76,7 @@ export function QuotesPanel() {
           <p className="text-sm text-ink">Sign in to see your quote requests.</p>
           <Link
             href="/login"
-            className="mt-4 inline-flex rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Sign in
           </Link>
@@ -88,7 +91,7 @@ export function QuotesPanel() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-4 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-bronze"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-bronze"
           >
             Try again
           </button>
@@ -103,7 +106,7 @@ export function QuotesPanel() {
           </p>
           <Link
             href="/products/executive-desk#preview"
-            className="mt-4 inline-flex rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
           >
             Open the studio
           </Link>
@@ -112,10 +115,11 @@ export function QuotesPanel() {
 
       {state.phase === "ready" && state.quotes.length > 0 ? (
         <ul className="space-y-3">
-          {state.quotes.map((quote) => (
+          {state.quotes.map((quote, index) => (
             <li
               key={quote.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5"
+              className="motion-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5"
+              style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
             >
               <div>
                 <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
@@ -136,7 +140,7 @@ export function QuotesPanel() {
                 </span>
                 <Link
                   href={`/account/quotes/${quote.id}`}
-                  className="rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-bronze"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze"
                 >
                   View details
                 </Link>

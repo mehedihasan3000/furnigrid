@@ -11,7 +11,7 @@ type QuotePageProps = {
 export default async function QuotePage({ params }: QuotePageProps) {
   const { id } = await params;
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
       <QuoteDetailPanel quoteId={id} />
     </div>
   );

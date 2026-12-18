@@ -51,15 +51,15 @@ export function LoginForm() {
   }
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-brand-900">Sign in</h1>
-      <p className="mt-2 text-sm leading-relaxed text-stone-600">
+    <div className="motion-card rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+      <h1 className="font-display text-3xl font-medium tracking-tight text-ink">Sign in</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
         Sessions are issued by the Express API and stored in an HttpOnly cookie on this origin.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-stone-700">
+          <label htmlFor="email" className="block text-sm font-medium text-ink">
             Email
           </label>
           <input
@@ -70,12 +70,12 @@ export function LoginForm() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+            className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           />
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-stone-700">
+          <label htmlFor="password" className="block text-sm font-medium text-ink">
             Password
           </label>
           <input
@@ -86,14 +86,14 @@ export function LoginForm() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+            className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           />
         </div>
 
         {error ? (
           <p
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+            className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger"
           >
             {error}
           </p>
@@ -102,29 +102,27 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-terracotta px-4 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <div className="mt-6 border-t border-stone-100 pt-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-          Seeded accounts
-        </p>
+      <div className="mt-6 border-t border-line pt-5">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">Seeded accounts</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {seeded.map((account) => (
             <button
               key={account.email}
               type="button"
               onClick={() => setEmail(account.email)}
-              className="rounded-full border border-stone-300 px-3 py-1 text-xs text-stone-600 transition-colors hover:border-brand-600 hover:text-brand-700"
+              className="inline-flex min-h-11 items-center rounded-full border border-line bg-canvas px-3 text-xs text-muted transition-colors hover:border-bronze hover:text-ink"
             >
               {account.label}: {account.email}
             </button>
           ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-stone-500">
+        <p className="mt-3 text-xs leading-relaxed text-muted">
           Passwords come from <code className="font-mono">SEED_DEMO_PASSWORD</code> and{" "}
           <code className="font-mono">SEED_ADMIN_PASSWORD</code> in{" "}
           <code className="font-mono">.env.local</code>. They are never stored in the repository or

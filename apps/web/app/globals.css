@@ -47,6 +47,130 @@ body {
   color: var(--color-ink);
 }
 
+/*
+ * Day 17 motion system (UI/UX plan section 7).
+ * Content is visible by default; animations only play on mount or state
+ * change, so a slow script or blocked animation can never hide the page.
+ */
+@keyframes fg-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fg-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fg-swatch-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fg-price-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fg-proposal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fg-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fg-viewer-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.motion-page {
+  animation: fg-enter 300ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.motion-card {
+  animation: fg-card-in 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--stagger, 0) * 40ms);
+}
+
+.motion-proposal {
+  animation: fg-proposal-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.motion-price {
+  animation: fg-price-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.motion-panel {
+  animation: fg-panel-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  transform-origin: top center;
+}
+
+.motion-swatch {
+  animation: fg-swatch-pop 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.motion-viewer {
+  animation: fg-viewer-in 400ms ease backwards;
+}
+
+.motion-hover-lift {
+  transition:
+    transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 200ms ease,
+    box-shadow 250ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion-hover-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -57,6 +181,25 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-page,
+  .motion-card,
+  .motion-proposal,
+  .motion-price,
+  .motion-panel,
+  .motion-swatch,
+  .motion-viewer {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .motion-hover-lift,
+  .motion-hover-lift:hover {
+    transform: none !important;
   }
 }

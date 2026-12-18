@@ -136,7 +136,7 @@ export function AdminQuotes({ onQuoteChanged }: { onQuoteChanged?: () => void })
             onChange={(event) =>
               setFilter(event.target.value === "ALL" ? "ALL" : (event.target.value as QuoteStatus))
             }
-            className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-terracotta"
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-terracotta"
           >
             <option value="ALL">All statuses</option>
             {ALL_STATUSES.map((status) => (
@@ -167,7 +167,7 @@ export function AdminQuotes({ onQuoteChanged }: { onQuoteChanged?: () => void })
               <button
                 type="button"
                 onClick={() => void loadFirstPage()}
-                className="mt-3 rounded-full border border-line px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-bronze"
+                className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze"
               >
                 Try again
               </button>
@@ -234,7 +234,7 @@ export function AdminQuotes({ onQuoteChanged }: { onQuoteChanged?: () => void })
                 type="button"
                 disabled={listState.loadingMore}
                 onClick={() => void loadMore()}
-                className="rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-bronze disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-bronze disabled:opacity-60"
               >
                 {listState.loadingMore ? "Loading..." : "Load more"}
               </button>
@@ -348,7 +348,7 @@ function QuoteReview({
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-line bg-white/60 p-4">
+        <div className="rounded-xl border border-line bg-canvas/60 p-4">
           <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
             Customer contact
           </h4>
@@ -384,7 +384,7 @@ function QuoteReview({
           ) : null}
         </div>
 
-        <div className="rounded-xl border border-line bg-white/60 p-4">
+        <div className="rounded-xl border border-line bg-canvas/60 p-4">
           <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
             Frozen estimate
           </h4>
@@ -418,7 +418,7 @@ function QuoteReview({
         </div>
       </div>
 
-      <div className="rounded-xl border border-line bg-white/60 p-4">
+      <div className="rounded-xl border border-line bg-canvas/60 p-4">
         <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
           Update status
         </h4>
@@ -439,7 +439,7 @@ function QuoteReview({
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
                 placeholder="e.g. Checking walnut stock with the workshop."
-                className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-terracotta"
+                className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-terracotta"
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -449,7 +449,7 @@ function QuoteReview({
                   type="button"
                   disabled={pending !== null}
                   onClick={() => void moveStatus(next)}
-                  className="rounded-full bg-terracotta px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {pending === next ? "Moving..." : `Move to ${quoteStatusLabel(next)}`}
                 </button>
@@ -477,7 +477,7 @@ function QuoteReview({
         ) : null}
       </div>
 
-      <div className="rounded-xl border border-line bg-white/60 p-4">
+      <div className="rounded-xl border border-line bg-canvas/60 p-4">
         <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
           Status history
         </h4>
