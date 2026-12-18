@@ -37,6 +37,7 @@ import { MockProvider } from "../src/agent/mock-provider.js";
 import { ProviderError } from "../src/agent/provider.js";
 import { createApp } from "../src/app.js";
 import { env } from "../src/env.js";
+import { resetAgentRateLimits } from "../src/middleware/rate-limit.js";
 import { estimateConfigurationPrice } from "../src/services/pricing.js";
 
 type Row = Record<string, unknown>;
@@ -998,6 +999,173 @@ async function main() {
       null,
     );
 
+    section("Conversation history list, scoping, and deletion");
+    const demoList = await call(
+      baseUrl,
+      demoJar,
+      `/api/v1/agent/conversations?productId=${desk.id}&limit=10`,
+    );
+    equals("customer lists own conversations", demoList.status, 200);
+    const demoListData = (demoList.body?.data as Row[]) ?? [];
+    check(
+      "customer list includes the current desk conversation",
+      demoListData.some((item) => item.id === demoConversationId),
+    );
+    check(
+      "customer list excludes guest conversations",
+      demoListData.every(
+        (item) => item.id !== guestConversationId && item.id !== otherGuestConversationId,
+      ),
+    );
+    const listedBeforeTurn = demoListData.find((item) => item.id === demoConversationId);
+    equals("list summary starts with zero messages", listedBeforeTurn?.messageCount, 0);
+    equals("list summary has no last message yet", listedBeforeTurn?.lastMessageAt, null);
+    equals("list summary keys are minimal", sortedKeys(listedBeforeTurn ?? {}), [
+      "createdAt",
+      "id",
+      "lastMessageAt",
+      "messageCount",
+      "productId",
+    ]);
+
+    const guestList = await call(
+      baseUrl,
+      guestJar,
+      `/api/v1/agent/conversations?productId=${desk.id}`,
+    );
+    equals("guest lists own conversations", guestList.status, 200);
+    const guestListData = (guestList.body?.data as Row[]) ?? [];
+    check(
+      "guest list includes the signed-cookie conversation",
+      guestListData.some((item) => item.id === guestConversationId),
+    );
+    check(
+      "guest list excludes the customer conversation and other guests",
+      guestListData.every(
+        (item) => item.id !== demoConversationId && item.id !== otherGuestConversationId,
+      ),
+    );
+
+    const otherGuestList = await call(baseUrl, otherGuestJar, "/api/v1/agent/conversations");
+    equals(
+      "second guest lists only own conversation",
+      (otherGuestList.body?.data as Row[]).length,
+      1,
+    );
+    equals(
+      "second guest list item",
+      (otherGuestList.body?.data as Row[])[0]?.id,
+      otherGuestConversationId,
+    );
+
+    const anonymousList = await call(baseUrl, new CookieJar(), "/api/v1/agent/conversations");
+    equals("anonymous list is empty without a guest cookie", anonymousList.body?.data, []);
+
+    const wrongProductList = await call(
+      baseUrl,
+      guestJar,
+      `/api/v1/agent/conversations?productId=55555555-5555-4555-8555-555555555555`,
+    );
+    equals("list filters by product", wrongProductList.body?.data, []);
+
+    const badListLimit = await call(baseUrl, demoJar, "/api/v1/agent/conversations?limit=0");
+    equals("list rejects limit=0", badListLimit.status, 400);
+    equals("list limit validation code", errorCode(badListLimit), "VALIDATION_ERROR");
+    const largeListLimit = await call(baseUrl, demoJar, "/api/v1/agent/conversations?limit=21");
+    equals("list rejects limit above 20", largeListLimit.status, 400);
+    const badListProduct = await call(
+      baseUrl,
+      demoJar,
+      "/api/v1/agent/conversations?productId=not-a-uuid",
+    );
+    equals("list rejects malformed productId", badListProduct.status, 400);
+
+    const deletableConversationReply = await call(baseUrl, demoJar, "/api/v1/agent/conversations", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+    equals("customer creates a disposable conversation", deletableConversationReply.status, 201);
+    const deletableConversationId = String(deletableConversationReply.body?.id ?? "");
+    if (deletableConversationId) createdConversationIds.push(deletableConversationId);
+
+    const adminDeleteConversation = await call(
+      baseUrl,
+      adminJar,
+      `/api/v1/agent/conversations/${deletableConversationId}`,
+      { method: "DELETE" },
+    );
+    equals("admin cannot delete a customer conversation", adminDeleteConversation.status, 404);
+    const guestDeleteConversation = await call(
+      baseUrl,
+      guestJar,
+      `/api/v1/agent/conversations/${deletableConversationId}`,
+      { method: "DELETE" },
+    );
+    equals("guest cannot delete a customer conversation", guestDeleteConversation.status, 404);
+    const missingDeleteConversation = await call(
+      baseUrl,
+      demoJar,
+      `/api/v1/agent/conversations/${randomUUID()}`,
+      { method: "DELETE" },
+    );
+    equals("deleting a missing conversation is 404", missingDeleteConversation.status, 404);
+    const malformedDeleteConversation = await call(
+      baseUrl,
+      demoJar,
+      "/api/v1/agent/conversations/not-a-uuid",
+      { method: "DELETE" },
+    );
+    equals("malformed conversation delete is rejected", malformedDeleteConversation.status, 400);
+
+    const ownerDeleteConversation = await call(
+      baseUrl,
+      demoJar,
+      `/api/v1/agent/conversations/${deletableConversationId}`,
+      { method: "DELETE" },
+    );
+    equals("owner deletes own conversation", ownerDeleteConversation.status, 204);
+    const deletedRead = await call(
+      baseUrl,
+      demoJar,
+      `/api/v1/agent/conversations/${deletableConversationId}`,
+    );
+    equals("deleted conversation is gone", deletedRead.status, 404);
+    const listAfterDelete = await call(baseUrl, demoJar, "/api/v1/agent/conversations?limit=20");
+    check(
+      "deleted conversation is removed from the list",
+      ((listAfterDelete.body?.data as Row[]) ?? []).every(
+        (item) => item.id !== deletableConversationId,
+      ),
+    );
+
+    const guestDeletableReply = await call(baseUrl, guestJar, "/api/v1/agent/conversations", {
+      method: "POST",
+      body: JSON.stringify({ productId: desk.id }),
+    });
+    equals("guest creates a disposable conversation", guestDeletableReply.status, 201);
+    const guestDeletableId = String(guestDeletableReply.body?.id ?? "");
+    if (guestDeletableId) createdConversationIds.push(guestDeletableId);
+    const otherGuestDelete = await call(
+      baseUrl,
+      otherGuestJar,
+      `/api/v1/agent/conversations/${guestDeletableId}`,
+      { method: "DELETE" },
+    );
+    equals("another guest cannot delete a guest conversation", otherGuestDelete.status, 404);
+    const guestDeleteOwn = await call(
+      baseUrl,
+      guestJar,
+      `/api/v1/agent/conversations/${guestDeletableId}`,
+      { method: "DELETE" },
+    );
+    equals("guest deletes own conversation", guestDeleteOwn.status, 204);
+    const guestDeletedRead = await call(
+      baseUrl,
+      guestJar,
+      `/api/v1/agent/conversations/${guestDeletableId}`,
+    );
+    equals("guest deleted conversation is gone", guestDeletedRead.status, 404);
+
     const demoDetail = await call(
       baseUrl,
       demoJar,
@@ -1139,6 +1307,7 @@ async function main() {
         "\n  note  provider-driven turns, cancellation and guest messages are skipped with --base-url",
       );
     } else {
+      resetAgentRateLimits();
       const designCountBefore = await prisma.design.count({ where: { userId: demoUser.id } });
       const quoteCountBefore = await prisma.quoteRequest.count({ where: { userId: demoUser.id } });
       const pricing = await estimateConfigurationPrice({
@@ -1403,6 +1572,33 @@ async function main() {
             JSON.stringify(
               Object.entries((replyProposal?.configuration as Row)?.selections as Row).sort(),
             ),
+      );
+      const historyPreview = history[1]?.preview as Row | null | undefined;
+      const replyPreview = fullReply.body?.preview as Row | null | undefined;
+      check(
+        "history assistant preview matches the reply preview",
+        Boolean(historyPreview && replyPreview) &&
+          historyPreview?.productId === replyPreview?.productId &&
+          historyPreview?.productSlug === replyPreview?.productSlug &&
+          historyPreview?.schemaVersion === replyPreview?.schemaVersion &&
+          (historyPreview?.estimate as Row)?.totalMinor ===
+            (replyPreview?.estimate as Row)?.totalMinor,
+      );
+      equals("history user message has no preview", history[0]?.preview, null);
+
+      const listAfterFullTurn = await call(
+        baseUrl,
+        demoJar,
+        `/api/v1/agent/conversations?productId=${desk.id}`,
+      );
+      const listedAfterFullTurn = ((listAfterFullTurn.body?.data as Row[]) ?? []).find(
+        (item) => item.id === demoConversationId,
+      );
+      equals("history list counts both messages", listedAfterFullTurn?.messageCount, 2);
+      check(
+        "history list records the last message time",
+        typeof listedAfterFullTurn?.lastMessageAt === "string" &&
+          !Number.isNaN(Date.parse(String(listedAfterFullTurn?.lastMessageAt))),
       );
 
       equals("provider was called once per step", fullProvider.requests.length, 7);
@@ -1791,6 +1987,35 @@ async function main() {
         // Let the pending request finish via timeout so cleanup can proceed.
         await pendingReply.catch(() => undefined);
       } else {
+        const activeMessageCount = await prisma.agentMessage.count({
+          where: { conversationId: demoConversationId },
+        });
+        const activeRunCount = await prisma.agentRun.count({
+          where: { conversationId: demoConversationId },
+        });
+        const concurrentReply = await call(
+          baseUrl,
+          demoJar,
+          `/api/v1/agent/conversations/${demoConversationId}/messages`,
+          { method: "POST", body: JSON.stringify({ message: "Are you still there?" }) },
+        );
+        equals("a second message while a run is active is rejected", concurrentReply.status, 409);
+        equals("concurrent run error code", errorCode(concurrentReply), "CONFLICT");
+        check(
+          "concurrent run message explains the active reply",
+          /still answering/i.test(String(errorMessage(concurrentReply) ?? "")),
+        );
+        equals(
+          "concurrent message stores no extra user message",
+          await prisma.agentMessage.count({ where: { conversationId: demoConversationId } }),
+          activeMessageCount,
+        );
+        equals(
+          "concurrent message creates no extra run",
+          await prisma.agentRun.count({ where: { conversationId: demoConversationId } }),
+          activeRunCount,
+        );
+
         const adminCancel = await call(
           baseUrl,
           adminJar,
@@ -1951,6 +2176,91 @@ async function main() {
         guestOwnRunCancel.status,
         409,
       );
+
+      section("Per-user and per-IP rate limits");
+      resetAgentRateLimits();
+      const limitConversationReply = await call(baseUrl, demoJar, "/api/v1/agent/conversations", {
+        method: "POST",
+        body: JSON.stringify({ productId: desk.id }),
+      });
+      equals("rate-limit test conversation created", limitConversationReply.status, 201);
+      const limitConversationId = String(limitConversationReply.body?.id ?? "");
+      if (limitConversationId) createdConversationIds.push(limitConversationId);
+
+      resetAgentRateLimits();
+      setAgentServiceProvider(new MockProvider());
+      let acceptedMessages = 0;
+      for (let index = 0; index < 10; index += 1) {
+        const reply = await call(
+          baseUrl,
+          demoJar,
+          `/api/v1/agent/conversations/${limitConversationId}/messages`,
+          { method: "POST", body: JSON.stringify({ message: `Rate limit probe ${index + 1}.` }) },
+        );
+        if (reply.status === 200) acceptedMessages += 1;
+      }
+      equals("per-user window allows 10 messages", acceptedMessages, 10);
+      const runsBeforeLimited = await prisma.agentRun.count({
+        where: { conversationId: limitConversationId },
+      });
+      const limitedReply = await call(
+        baseUrl,
+        demoJar,
+        `/api/v1/agent/conversations/${limitConversationId}/messages`,
+        { method: "POST", body: JSON.stringify({ message: "One message too many." }) },
+      );
+      equals("11th message is rate limited", limitedReply.status, 429);
+      equals("rate limit error code", errorCode(limitedReply), "RATE_LIMITED");
+      equals("per-user rate limit header", limitedReply.headers.get("ratelimit-limit"), "10");
+      check(
+        "rate limit Retry-After is present",
+        Number(limitedReply.headers.get("retry-after") ?? 0) >= 1,
+      );
+      check(
+        "rate limit message points to the manual configurator",
+        /manual configurator/i.test(String(errorMessage(limitedReply) ?? "")),
+      );
+      equals(
+        "rate limited request creates no run",
+        await prisma.agentRun.count({ where: { conversationId: limitConversationId } }),
+        runsBeforeLimited,
+      );
+      equals(
+        "rate limited request stores no message",
+        await prisma.agentMessage.count({ where: { conversationId: limitConversationId } }),
+        20,
+      );
+
+      resetAgentRateLimits();
+      const guestIpStatuses: number[] = [];
+      for (let index = 0; index < 20; index += 1) {
+        const probe = await call(
+          baseUrl,
+          guestJar,
+          `/api/v1/agent/conversations/${limitConversationId}/messages`,
+          { method: "POST", body: JSON.stringify({ message: "   " }) },
+        );
+        guestIpStatuses.push(probe.status);
+      }
+      check(
+        "guest IP window allows 20 requests",
+        guestIpStatuses.every((status) => status === 400),
+        JSON.stringify(guestIpStatuses),
+      );
+      const guestIpLimited = await call(
+        baseUrl,
+        guestJar,
+        `/api/v1/agent/conversations/${limitConversationId}/messages`,
+        { method: "POST", body: JSON.stringify({ message: "   " }) },
+      );
+      equals("21st guest request is rate limited", guestIpLimited.status, 429);
+      equals(
+        "guest rate limit header uses the IP budget",
+        guestIpLimited.headers.get("ratelimit-limit"),
+        "20",
+      );
+      equals("guest rate limit error code", errorCode(guestIpLimited), "RATE_LIMITED");
+      resetAgentRateLimits();
 
       equals(
         "agent turns created no designs",

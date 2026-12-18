@@ -212,24 +212,44 @@ Deferred (P1): `compare_configurations`, `list_saved_designs`, `get_saved_design
 - **Groq free-tier budget:** Groq's free tier allows 8,000 tokens/minute on the available models, and a full tool round-trip re-sends the prompt and all tool schemas. Provider-facing JSON schemas are therefore compacted (removing UUID regexes and numeric bounds while Zod still enforces them server-side), the system prompt asks for the short `search → schema → preview → answer` path, and `search_products` splits the query into terms that match product text, active option keys, and option labels (so "walnut seven drawers" finds the desk in one call). This keeps a full live proposal turn under the limit.
 - **Verification:** `pnpm agent-ui:verify` (54 assertions) drives real Chrome/Edge via `playwright-core` against `pnpm dev` on `http://localhost:3000`, intercepting only `/api/v1/agent/**` with contract-valid fixtures: nothing changes before Apply; preview labels, PKR adjustments and total `PKR 162,000` match the server estimate; Apply updates the radios and re-prices via the server; conversation reuse; foreign-product previews are not applicable; hide/reopen keeps the conversation and manual pricing works; 429/502/`LIMIT_REACHED`/503/cancel states; mobile 390 px has no horizontal overflow; no design/quote writes and no page errors. A live browser pass against the real Groq provider also returned a proposal for "A walnut desk with seven drawers under PKR 170,000.", left the studio at `PKR 120,000` until Apply, then updated the options and server estimate to `PKR 162,000` with no console errors; test conversations were removed afterwards.
 
+### 4.5 Implementation (Day 16)
+
+| File | Role |
+|---|---|
+| `apps/api/src/middleware/rate-limit.ts` | Shared fixed-window `enforce()`; public `rateLimit()`; new `agentRateLimit()` with separate buckets (signed-in `user:<id>` at `AGENT_RATE_LIMIT_MAX=10`, guests `ip:<addr>` at `AGENT_RATE_LIMIT_IP_MAX=20`, both `AGENT_RATE_LIMIT_WINDOW_MS=300000`); `resetAgentRateLimits()` / `resetRateLimits()` test hooks |
+| `apps/api/src/routes/agent.ts` | `GET /api/v1/agent/conversations` (own recent conversations, product filter, limit 1-20 default 5, minimal summaries), `DELETE /api/v1/agent/conversations/:id` (owner-only `204`, cascade delete, guest cookie token removed), detail `preview` extraction, `agentRateLimit()` after `optionalSession` on create/message |
+| `apps/api/src/agent/agent-service.ts` | One active run per conversation guard: a fresh `RUNNING` row returns `409 CONFLICT` before persisting anything; a stale `RUNNING` row older than the turn timeout + 30 s is retired as `FAILED`/`STALE_RUN` |
+| `packages/contracts/src/agent.ts` | Detail message gains nullable `preview`; `agentConversationSummarySchema`, `agentConversationListResponseSchema`, and `agentConversationListQuerySchema` |
+| `apps/api/src/env.ts` / `.env.example` | `AGENT_RATE_LIMIT_WINDOW_MS=300000`, `AGENT_RATE_LIMIT_MAX=10`, `AGENT_RATE_LIMIT_IP_MAX=20` |
+| `apps/web/components/studio/agent-panel.tsx` | Collapsed **Earlier conversations** section listing the product's recent conversations; **Open** restores messages, preview, and proposal and reuses the conversation id; **New conversation** clears the panel; **Delete** confirms inline and calls `DELETE`; list refresh after a completed reply |
+| `apps/api/src/agent/agent-rate-limit.test.ts` | Offline unit tests for per-user/guest-IP isolation, headers, busy message, and reset separation |
+
+- **History API:** list is newest first with `{ id, productId, createdAt, messageCount, lastMessageAt }` and no message content; customers are scoped by `userId` + workspace, guests by valid signed cookie tokens. Unknown/malformed `productId` or `limit` outside 1-20 is `400 VALIDATION_ERROR`. Detail returns `preview` alongside `proposal` (both `null` unless the stored payload has a validated preview). Delete removes the conversation and cascades to messages, runs, and tool calls; foreign/missing ids remain `404 NOT_FOUND` for customers, other guests, and admins.
+- **Run caps:** the Day 14 run-loop caps (6 tool calls, 2 invalid/denied retries, 30 s turn timeout, abort/cancel) still hold; the new per-conversation guard prevents two parallel turns from double-spending provider quota and racing the history window.
+- **Rate limiting:** create and message routes run `optionalSession` then `agentRateLimit()`, so signed-in customers get the per-user window and guests share the per-IP window. Exceeding it returns `429 RATE_LIMITED` with `RateLimit-*`, `Retry-After`, and the documented busy message before validation or DB writes. The limiter is in-memory per process (single Render instance) and separate from the public limiter; verification through the proxy shares the server's buckets, so reset or restart between rate-heavy suites.
+- **History UI:** history loads on mount and on product change via an aborted fetch; the section only appears when there are conversations or a load error. List, detail, and delete failures stay local to the history section (notice/error text) and never put the panel into its error/unavailable state, so the manual configurator stays usable throughout. Restoring a proposal still requires the explicit **Apply configuration** click; continuing a reopened conversation posts to its existing id; deleting the open conversation clears the panel.
+- **Verification:** offline `agent-rate-limit.test.ts` (5 tests) brings `pnpm test:agent` to 55. `pnpm agent:verify` (359 assertions in-process; 195 through `--base-url`, where provider turns are skipped) adds history listing/filter/limit validation, customer/guest isolation, delete ownership/`204`/list removal, detail preview parity, concurrent `409` with no extra rows, per-user `10 → 429` and guest-IP `20 → 429` windows, and resets between in-process sections. `pnpm agent-ui:verify` (65 assertions) adds reopening a history item (messages, proposal card, explicit Apply only), continuing it with the same id, New conversation, inline delete confirmation, removal from history, no design/quote writes, and no page errors.
+
 ---
 
 ## 5. Run Loop
 
 ```text
-1. Load conversation (last N turns) + rate-limit check
-2. Build system prompt + tool definitions
-3. Call provider
-4. If message → persist and return
-5. If tool_calls → for each (max 6 total):
+1. Rate-limit check; if a run is already RUNNING in the conversation return 409
+   (stale RUNNING older than turn timeout + 30 s is retired as FAILED/STALE_RUN)
+2. Load conversation (last 12 messages)
+3. Build system prompt + tool definitions
+4. Call provider
+5. If message → persist and return
+6. If tool_calls → for each (max 6 total):
      a. authorize tool for this user/context
      b. validate arguments
      c. execute
      d. sanitize result
      e. append tool message
-6. Repeat until message, cap, timeout, or cancel
-7. Persist AgentRun (status, usage) + AgentToolCall rows
-8. Return message + optional proposal
+7. Repeat until message, cap, timeout, or cancel
+8. Persist AgentRun (status, usage) + AgentToolCall rows
+9. Return message + optional proposal
 ```
 
 Limits:
@@ -240,8 +260,9 @@ Limits:
 | Model retries after invalid args | 2 |
 | Turn timeout | 30 s total |
 | Conversation window | Last 12 messages, trimmed with a summary |
+| Active runs per conversation | 1 (a concurrent message returns `409 CONFLICT`) |
 | Output tokens | ~1,000 |
-| Rate limit | e.g. 10 messages / 5 min per user, 20 / 5 min per IP |
+| Rate limit | 10 messages / 5 min per signed-in user, 20 / 5 min per guest IP |
 
 Exceeding a limit returns a friendly message and a `LIMIT_REACHED` run status — never a stack trace.
 
@@ -345,14 +366,14 @@ Run with `pnpm test:agent` using MockProvider; run a small live subset manually 
 
 The manual configurator must be fully functional with the agent panel closed.
 
-Day 15 implements this matrix in `apps/web/components/studio/agent-panel.tsx` and `apps/web/lib/agent.ts`; `pnpm agent-ui:verify` asserts each state in a real browser while the pricing API stays live.
+Day 15 implements this matrix in `apps/web/components/studio/agent-panel.tsx` and `apps/web/lib/agent.ts`; `pnpm agent-ui:verify` asserts each state in a real browser while the pricing API stays live. Day 16's conversation history keeps list/detail/delete failures local to the history section (with a retry/notice) so a history error cannot disable the panel or the manual configurator.
 
 ---
 
 ## 11. Privacy and Logging
 
 - Never send names, phone numbers, emails, or addresses to Groq.
-- Conversation content may be stored for the user's history; provide a delete action.
+- Conversation content may be stored for the user's history; provide a delete action. Day 16 provides it in the panel (**Delete** with inline confirmation) and via `DELETE /api/v1/agent/conversations/:id`, which cascades to messages, runs, and tool calls; `GET /api/v1/agent/conversations` returns only minimal summaries (no message text).
 - `AgentToolCall.inputHash` stores a hash, not the raw payload.
 - `usageJson` may store token counts and latency; no prompts.
 - Redact `GROQ_API_KEY` and cookies in all logs.
@@ -370,4 +391,6 @@ Day 15 implements this matrix in `apps/web/components/studio/agent-panel.tsx` an
 - [ ] Injection fixtures pass.
 - [x] Price agreement is exact against the pricing service.
 - [x] Manual configurator works with the agent disabled.
+- [x] Conversation history can be listed, reopened, continued, and deleted.
+- [x] Per-user/per-IP rate limits and the one-active-run cap are enforced.
 - [x] Run/tool logs are sanitized.

@@ -25,6 +25,7 @@ import { chromium } from "playwright-core";
 const DESK_ID = "44444444-4444-4444-8444-444444444444";
 const CHAIR_ID = "55555555-5555-4555-8555-555555555555";
 const CONVERSATION_ID = "12345678-1234-4123-8123-123456789abc";
+const HISTORY_ID = "22345678-2234-4234-8234-223456789abc";
 const RUN_ID = "87654321-4321-4321-8321-cba987654321";
 const TEST_BRIEF = "Walnut desk with seven drawers under PKR 170,000.";
 
@@ -220,12 +221,13 @@ function errorResponse(status, code, message) {
  * Installs deterministic agent fixtures for one page. `onMessage` receives
  * `{ body, index, request }` and returns a Response object or a promise of one.
  */
-async function stubAgent(page, { onCreate, onMessage }) {
-  const calls = { create: [], message: [], other: [] };
+async function stubAgent(page, { onCreate, onMessage, onList, onDetail, onDelete }) {
+  const calls = { create: [], message: [], list: [], detail: [], delete: [], other: [] };
 
   await page.route("**/api/v1/agent/**", async (route) => {
     const request = route.request();
-    const path = new URL(request.url()).pathname;
+    const url = new URL(request.url());
+    const path = url.pathname;
     let body = null;
     try {
       body = request.postData() ? JSON.parse(request.postData()) : null;
@@ -250,6 +252,18 @@ async function stubAgent(page, { onCreate, onMessage }) {
       return;
     }
 
+    if (request.method() === "GET" && path === "/api/v1/agent/conversations") {
+      const query = Object.fromEntries(url.searchParams.entries());
+      const entry = { path, query };
+      calls.list.push(entry);
+      if (onList) {
+        await route.fulfill(await onList({ ...entry, request }));
+        return;
+      }
+      await route.fulfill(jsonResponse(200, { data: [] }));
+      return;
+    }
+
     const messageMatch = path.match(/^\/api\/v1\/agent\/conversations\/([^/]+)\/messages$/);
     if (request.method() === "POST" && messageMatch) {
       const index = calls.message.length;
@@ -262,6 +276,29 @@ async function stubAgent(page, { onCreate, onMessage }) {
       } catch {
         // The browser may have aborted the request (cancel test) before fulfil.
       }
+      return;
+    }
+
+    const conversationMatch = path.match(/^\/api\/v1\/agent\/conversations\/([^/]+)$/);
+    if (request.method() === "GET" && conversationMatch) {
+      const entry = { path, conversationId: conversationMatch[1] };
+      calls.detail.push(entry);
+      if (onDetail) {
+        await route.fulfill(await onDetail({ ...entry, request }));
+        return;
+      }
+      await route.fulfill(errorResponse(404, "NOT_FOUND", "That conversation does not exist."));
+      return;
+    }
+
+    if (request.method() === "DELETE" && conversationMatch) {
+      const entry = { path, conversationId: conversationMatch[1] };
+      calls.delete.push(entry);
+      if (onDelete) {
+        await route.fulfill(await onDelete({ ...entry, request }));
+        return;
+      }
+      await route.fulfill({ status: 204, body: "" });
       return;
     }
 
@@ -744,6 +781,166 @@ async function main() {
     );
     releaseMessage();
     await cancelContext.close();
+
+    // ---------------------------------------------------------------------
+    section("Conversation history: reopen, continue, new, delete");
+    const historyContext = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+    const historyPage = await historyContext.newPage();
+    historyPage.setDefaultTimeout(20_000);
+    historyPage.on("pageerror", (error) => pageErrors.push(`history: ${error.message}`));
+    const historyRequests = trackRequests(historyPage);
+    const historyCreatedAt = "2026-12-18T09:15:00.000Z";
+    const historyLastAt = "2026-12-18T09:20:00.000Z";
+    const historySummary = {
+      id: HISTORY_ID,
+      productId: DESK_ID,
+      createdAt: historyCreatedAt,
+      messageCount: 2,
+      lastMessageAt: historyLastAt,
+    };
+    const historyDetailMessages = [
+      {
+        id: "32345678-3234-4234-8234-323456789abc",
+        role: "user",
+        content: "Earlier brief: a walnut desk with seven drawers.",
+        proposal: null,
+        preview: null,
+        createdAt: historyCreatedAt,
+      },
+      {
+        id: "42345678-4234-4234-8234-423456789abc",
+        role: "assistant",
+        content: "Earlier recommendation: walnut with brass hardware and seven drawers.",
+        proposal: DESK_PROPOSAL,
+        preview: DESK_PREVIEW,
+        createdAt: historyLastAt,
+      },
+    ];
+    let historyDeleted = false;
+    const historyCalls = await stubAgent(historyPage, {
+      onList: () => jsonResponse(200, { data: historyDeleted ? [] : [historySummary] }),
+      onDetail: () =>
+        jsonResponse(200, {
+          id: HISTORY_ID,
+          productId: DESK_ID,
+          createdAt: historyCreatedAt,
+          messages: historyDetailMessages,
+        }),
+      onDelete: () => {
+        historyDeleted = true;
+        return { status: 204, body: "" };
+      },
+      onMessage: () =>
+        jsonResponse(
+          200,
+          messageReply({
+            message: "Brass hardware is already included in that configuration.",
+            proposal: DESK_PROPOSAL,
+            preview: DESK_PREVIEW,
+          }),
+        ),
+    });
+    await openStudio(historyPage, baseUrl);
+    const historyDetails = historyPage.locator("[data-agent-history]");
+    await historyDetails.waitFor();
+    check(
+      "earlier conversations are listed from the server",
+      normalizeText(await historyDetails.locator("summary").textContent()) ===
+        "Earlier conversations (1)" &&
+        (await historyPage.locator(`[data-conversation-id="${HISTORY_ID}"]`).count()) === 1,
+    );
+    check(
+      "history request is scoped to this product",
+      historyCalls.list.length >= 1 &&
+        historyCalls.list.every(
+          (entry) => entry.query.productId === DESK_ID && entry.query.limit === "5",
+        ),
+    );
+    await historyDetails.locator("summary").click();
+    await historyPage
+      .locator(`[data-conversation-id="${HISTORY_ID}"]`)
+      .getByRole("button", { name: "Open", exact: true })
+      .click();
+    await historyPage.getByText(/Earlier recommendation: walnut with brass hardware/).waitFor();
+    const restoredCard = historyPage.locator("[data-proposal-card]");
+    check(
+      "opening a history item restores its messages and proposal card",
+      historyCalls.detail.length === 1 &&
+        historyCalls.detail[0]?.conversationId === HISTORY_ID &&
+        (await restoredCard.count()) === 1 &&
+        normalizeText(await restoredCard.locator("[data-proposal-total]").textContent()) ===
+          "PKR 162,000" &&
+        (await historyPage.getByText(/Loaded an earlier conversation/).count()) === 1,
+    );
+    equals(
+      "restoring history does not apply the proposal",
+      await priceTotal(historyPage),
+      "PKR 120,000",
+    );
+    await restoredCard.getByRole("button", { name: "Apply configuration" }).click();
+    await waitForTotal(historyPage, 16_200_000);
+    equals(
+      "a restored proposal still applies only after the explicit click",
+      await priceTotal(historyPage),
+      "PKR 162,000",
+    );
+    await historyPage.getByLabel("Message to the design agent").fill("Add brass hardware.");
+    await historyPage.getByRole("button", { name: "Ask agent", exact: true }).click();
+    await historyPage.getByText(/Brass hardware is already included/).waitFor();
+    check(
+      "continuing a reopened conversation reuses its id",
+      historyCalls.create.length === 0 &&
+        historyCalls.message.length === 1 &&
+        historyCalls.message[0]?.conversationId === HISTORY_ID &&
+        historyCalls.message[0]?.body?.message === "Add brass hardware.",
+    );
+    await historyPage.getByRole("button", { name: "New conversation", exact: true }).click();
+    check(
+      "new conversation clears the panel but keeps the history list",
+      (await historyPage.getByText(/Started a new conversation/).count()) === 1 &&
+        (await historyPage.locator("[data-proposal-card]").count()) === 0 &&
+        (await historyPage.locator(`[data-conversation-id="${HISTORY_ID}"]`).count()) === 1,
+    );
+    const historyDetailsAfterNew = historyPage.locator("[data-agent-history]");
+    if (!(await historyDetailsAfterNew.evaluate((element) => element.open))) {
+      await historyDetailsAfterNew.locator("summary").click();
+    }
+    await historyPage
+      .locator(`[data-conversation-id="${HISTORY_ID}"]`)
+      .getByRole("button", { name: "Open", exact: true })
+      .click();
+    await historyPage.getByText(/Earlier recommendation: walnut with brass hardware/).waitFor();
+    const historyItem = historyPage.locator(`[data-conversation-id="${HISTORY_ID}"]`);
+    await historyItem.getByRole("button", { name: "Delete", exact: true }).click();
+    check(
+      "delete asks for an inline confirmation first",
+      historyCalls.delete.length === 0 &&
+        (await historyItem.getByRole("button", { name: "Confirm delete" }).count()) === 1,
+    );
+    await historyItem.getByRole("button", { name: "Confirm delete" }).click();
+    await historyPage.getByText("Conversation deleted.").waitFor();
+    check(
+      "deleting removes the conversation from history and clears the open panel",
+      historyCalls.delete.length === 1 &&
+        historyCalls.delete[0]?.conversationId === HISTORY_ID &&
+        (await historyPage.locator("[data-agent-history]").count()) === 0 &&
+        (await historyPage.locator("[data-proposal-card]").count()) === 0,
+    );
+    check(
+      "history flow writes no design or quote",
+      !historyRequests.some(
+        (request) =>
+          request.method === "POST" &&
+          (request.path.startsWith("/api/v1/me/designs") ||
+            request.path.startsWith("/api/v1/me/quotes")),
+      ),
+    );
+    check(
+      "history flow had no uncaught page errors",
+      pageErrors.filter((entry) => entry.startsWith("history:")).length === 0,
+      pageErrors.filter((entry) => entry.startsWith("history:")).join("; "),
+    );
+    await historyContext.close();
 
     // ---------------------------------------------------------------------
     section("Mobile layout and example brief");

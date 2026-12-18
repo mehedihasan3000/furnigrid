@@ -81,6 +81,31 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnOutc
   }
 
   const prisma = getPrisma();
+
+  // One active turn per conversation (SRS §6.5 run caps): a second parallel
+  // message would double-spend provider quota and race the history window.
+  const running = await prisma.agentRun.findFirst({
+    where: { conversationId: input.conversationId, status: "RUNNING" },
+    orderBy: [{ startedAt: "desc" }, { id: "desc" }],
+    select: { id: true, startedAt: true },
+  });
+  if (running) {
+    const staleAfterMs = env.agentTurnTimeoutMs + 30_000;
+    if (Date.now() - running.startedAt.getTime() < staleAfterMs) {
+      throw new HttpError(
+        409,
+        "CONFLICT",
+        "The assistant is still answering the previous message. Wait for it or cancel it.",
+      );
+    }
+    // A crashed process can leave a RUNNING row behind; retire it so the
+    // conversation is not wedged forever.
+    await prisma.agentRun.updateMany({
+      where: { id: running.id, status: "RUNNING" },
+      data: { status: "FAILED", errorCode: "STALE_RUN", completedAt: new Date() },
+    });
+  }
+
   const recent = await prisma.agentMessage.findMany({
     where: { conversationId: input.conversationId, role: { in: ["user", "assistant"] } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],

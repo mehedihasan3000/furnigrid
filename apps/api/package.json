@@ -14,7 +14,7 @@
     "verify:quotes": "tsx scripts/verify-quotes.ts",
     "verify:admin": "tsx scripts/verify-admin.ts",
     "verify:agent": "tsx scripts/verify-agent.ts",
-    "test:agent": "tsx --test src/agent/groq-provider.test.ts src/agent/mock-provider.test.ts src/agent/select-provider.test.ts src/agent/tool-definitions.test.ts src/agent/run-loop.test.ts",
+    "test:agent": "tsx --test src/agent/groq-provider.test.ts src/agent/mock-provider.test.ts src/agent/select-provider.test.ts src/agent/tool-definitions.test.ts src/agent/run-loop.test.ts src/agent/agent-rate-limit.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

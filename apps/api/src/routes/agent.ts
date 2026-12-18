@@ -3,12 +3,16 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   agentConversationCreateSchema,
   agentConversationDetailSchema,
+  agentConversationListQuerySchema,
+  agentConversationListResponseSchema,
   agentConversationSchema,
   agentMessageRequestSchema,
   agentMessageResponseSchema,
+  agentPreviewSchema,
   agentProposalSchema,
   agentRunCancelResponseSchema,
   uuidSchema,
+  type AgentPreview,
   type AgentProposal,
 } from "@furnigrid/contracts";
 import { getPrisma } from "@furnigrid/database";
@@ -19,7 +23,7 @@ import { env } from "../env.js";
 import { HttpError } from "../lib/http-error.js";
 import { getDefaultWorkspaceId } from "../lib/workspace.js";
 import { optionalSession } from "../middleware/auth.js";
-import { rateLimit } from "../middleware/rate-limit.js";
+import { agentRateLimit } from "../middleware/rate-limit.js";
 
 export const agentRouter = Router();
 
@@ -73,29 +77,54 @@ function tokenMatchesConversation(token: string, conversationId: string): boolea
   return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
-function hasValidGuestToken(req: Request, conversationId: string): boolean {
+function validGuestTokens(req: Request): string[] {
   const raw = readCookie(req, GUEST_COOKIE);
-  if (!raw) return false;
-  return raw.split("|").some((token) => tokenMatchesConversation(token, conversationId));
-}
-
-function appendGuestToken(req: Request, res: Response, conversationId: string): void {
-  const existing = (readCookie(req, GUEST_COOKIE) ?? "").split("|").filter((token) => {
+  if (!raw) return [];
+  return raw.split("|").filter((token) => {
     const id = token.slice(0, Math.max(token.indexOf("."), 0));
     return tokenMatchesConversation(token, id);
   });
-  const next = [
-    ...existing.filter((token) => !token.startsWith(`${conversationId}.`)),
-    guestTokenFor(conversationId),
-  ].slice(-GUEST_TOKEN_LIMIT);
+}
 
-  res.cookie(GUEST_COOKIE, next.join("|"), {
+function hasValidGuestToken(req: Request, conversationId: string): boolean {
+  return validGuestTokens(req).some((token) => tokenMatchesConversation(token, conversationId));
+}
+
+function writeGuestCookie(res: Response, tokens: string[]): void {
+  if (tokens.length === 0) {
+    res.clearCookie(GUEST_COOKIE, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: env.isProduction,
+      path: GUEST_COOKIE_PATH,
+    });
+    return;
+  }
+  res.cookie(GUEST_COOKIE, tokens.join("|"), {
     httpOnly: true,
     sameSite: "lax",
     secure: env.isProduction,
     path: GUEST_COOKIE_PATH,
     maxAge: GUEST_COOKIE_MAX_AGE_MS,
   });
+}
+
+function appendGuestToken(req: Request, res: Response, conversationId: string): void {
+  const existing = validGuestTokens(req);
+  const next = [
+    ...existing.filter((token) => !token.startsWith(`${conversationId}.`)),
+    guestTokenFor(conversationId),
+  ].slice(-GUEST_TOKEN_LIMIT);
+  writeGuestCookie(res, next);
+}
+
+function removeGuestToken(req: Request, res: Response, conversationId: string): void {
+  const next = validGuestTokens(req).filter((token) => !token.startsWith(`${conversationId}.`));
+  writeGuestCookie(res, next);
+}
+
+function guestConversationIds(req: Request): string[] {
+  return validGuestTokens(req).map((token) => token.slice(0, token.indexOf(".")));
 }
 
 async function workspaceForCaller(req: Request): Promise<string> {
@@ -167,7 +196,80 @@ function proposalFromPayload(payload: unknown): AgentProposal | null {
   return parsed.success ? parsed.data : null;
 }
 
-agentRouter.post("/agent/conversations", rateLimit(), optionalSession, async (req, res) => {
+function previewFromPayload(payload: unknown): AgentPreview | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const candidate = (payload as { preview?: unknown }).preview;
+  const parsed = agentPreviewSchema.safeParse(candidate);
+  return parsed.success ? parsed.data : null;
+}
+
+agentRouter.get("/agent/conversations", optionalSession, async (req, res) => {
+  const query = agentConversationListQuerySchema.parse(req.query);
+  const workspaceId = await workspaceForCaller(req);
+  const productFilter = query.productId ? { productId: query.productId } : {};
+
+  let rows: Array<{
+    id: string;
+    productId: string | null;
+    createdAt: Date;
+    _count: { messages: number };
+    messages: Array<{ createdAt: Date }>;
+  }> = [];
+
+  const prisma = getPrisma();
+  if (req.auth) {
+    rows = await prisma.conversation.findMany({
+      where: { workspaceId, userId: req.auth.user.id, ...productFilter },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: query.limit,
+      select: {
+        id: true,
+        productId: true,
+        createdAt: true,
+        _count: { select: { messages: true } },
+        messages: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
+          select: { createdAt: true },
+        },
+      },
+    });
+  } else {
+    const ids = guestConversationIds(req);
+    if (ids.length > 0) {
+      rows = await prisma.conversation.findMany({
+        where: { workspaceId, userId: null, id: { in: ids }, ...productFilter },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: query.limit,
+        select: {
+          id: true,
+          productId: true,
+          createdAt: true,
+          _count: { select: { messages: true } },
+          messages: {
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: 1,
+            select: { createdAt: true },
+          },
+        },
+      });
+    }
+  }
+
+  res.json(
+    agentConversationListResponseSchema.parse({
+      data: rows.map((row) => ({
+        id: row.id,
+        productId: row.productId,
+        createdAt: row.createdAt.toISOString(),
+        messageCount: row._count.messages,
+        lastMessageAt: row.messages[0]?.createdAt.toISOString() ?? null,
+      })),
+    }),
+  );
+});
+
+agentRouter.post("/agent/conversations", optionalSession, agentRateLimit(), async (req, res) => {
   const body = agentConversationCreateSchema.parse(req.body ?? {});
   const workspaceId = await workspaceForCaller(req);
   const prisma = getPrisma();
@@ -229,16 +331,25 @@ agentRouter.get("/agent/conversations/:id", optionalSession, async (req, res) =>
         role: message.role,
         content: message.content,
         proposal: proposalFromPayload(message.structuredPayload),
+        preview: previewFromPayload(message.structuredPayload),
         createdAt: message.createdAt.toISOString(),
       })),
     }),
   );
 });
 
+agentRouter.delete("/agent/conversations/:id", optionalSession, async (req, res) => {
+  const id = uuidSchema.parse(req.params.id);
+  const conversation = await loadAccessibleConversation(req, id);
+  await getPrisma().conversation.delete({ where: { id: conversation.id } });
+  if (!req.auth) removeGuestToken(req, res, conversation.id);
+  res.status(204).end();
+});
+
 agentRouter.post(
   "/agent/conversations/:id/messages",
-  rateLimit(),
   optionalSession,
+  agentRateLimit(),
   async (req, res) => {
     const id = uuidSchema.parse(req.params.id);
     const body = agentMessageRequestSchema.parse(req.body);

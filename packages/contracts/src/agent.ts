@@ -205,6 +205,7 @@ export const agentConversationMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.string(),
   proposal: agentProposalSchema.nullable(),
+  preview: agentPreviewSchema.nullable(),
   createdAt: isoDateTimeSchema,
 });
 
@@ -215,6 +216,29 @@ export const agentConversationDetailSchema = agentConversationSchema.extend({
 });
 
 export type AgentConversationDetail = z.infer<typeof agentConversationDetailSchema>;
+
+export const agentConversationSummarySchema = z.object({
+  id: uuidSchema,
+  productId: uuidSchema.nullable(),
+  createdAt: isoDateTimeSchema,
+  messageCount: z.number().int().nonnegative(),
+  lastMessageAt: isoDateTimeSchema.nullable(),
+});
+
+export type AgentConversationSummary = z.infer<typeof agentConversationSummarySchema>;
+
+export const agentConversationListResponseSchema = z.object({
+  data: z.array(agentConversationSummarySchema),
+});
+
+export type AgentConversationListResponse = z.infer<typeof agentConversationListResponseSchema>;
+
+export const agentConversationListQuerySchema = z.object({
+  productId: uuidSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(20).default(5),
+});
+
+export type AgentConversationListQuery = z.infer<typeof agentConversationListQuerySchema>;
 
 export const agentRunCancelResponseSchema = z.object({
   id: uuidSchema,

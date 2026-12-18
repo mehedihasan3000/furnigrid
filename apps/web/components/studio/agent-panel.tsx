@@ -1,9 +1,12 @@
 "use client";
 
 import {
+  agentConversationDetailSchema,
+  agentConversationListResponseSchema,
   agentConversationSchema,
   agentMessageResponseSchema,
   formatPkr,
+  type AgentConversationSummary,
   type AgentMessageResponse,
   type AgentPreview,
   type AgentProposal,
@@ -54,6 +57,25 @@ function nextLocalMessageId(): string {
   }
   localMessageSeq += 1;
   return `local-${localMessageSeq}`;
+}
+
+const conversationDateFormatter = new Intl.DateTimeFormat("en-PK", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+/** Loads this caller's recent conversations for one product (owner-scoped server-side). */
+async function fetchConversationHistory(
+  productId: string,
+  signal?: AbortSignal,
+): Promise<AgentConversationSummary[] | null> {
+  const result = await apiFetch<unknown>(
+    `/api/v1/agent/conversations?productId=${encodeURIComponent(productId)}&limit=5`,
+    { signal },
+  );
+  if (!result.ok) return null;
+  const parsed = agentConversationListResponseSchema.safeParse(result.data);
+  return parsed.success ? parsed.data.data : null;
 }
 
 function ToolTrace({ toolCalls }: { toolCalls: AgentToolCallSummary[] }) {
@@ -263,6 +285,10 @@ export function AgentPanel({
   const [unavailable, setUnavailable] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [appliedMessageId, setAppliedMessageId] = useState<string | null>(null);
+  const [history, setHistory] = useState<AgentConversationSummary[]>([]);
+  const [historyBusyId, setHistoryBusyId] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const pendingRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -283,6 +309,32 @@ export function AgentPanel({
     setUnavailable(null);
     setNotice(null);
     setAppliedMessageId(null);
+    setHistoryBusyId(null);
+    setConfirmDeleteId(null);
+  }, [productId]);
+
+  // Earlier conversations for this product are loaded once the panel mounts.
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    setHistory([]);
+    setHistoryError(null);
+    setConfirmDeleteId(null);
+
+    void (async () => {
+      const list = await fetchConversationHistory(productId, controller.signal);
+      if (!active) return;
+      if (list === null) {
+        setHistoryError("Earlier conversations could not be loaded.");
+        return;
+      }
+      setHistory(list);
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [productId]);
 
   useEffect(() => {
@@ -301,6 +353,109 @@ export function AgentPanel({
       return;
     }
     setError(view);
+  }
+
+  async function refreshHistory() {
+    const list = await fetchConversationHistory(productId);
+    if (list === null) return;
+    setHistory(list);
+    setHistoryError(null);
+  }
+
+  /** Reopens an earlier conversation owned by this customer or guest cookie. */
+  async function openConversation(id: string) {
+    if (pendingRef.current || historyBusyId) return;
+    setHistoryBusyId(id);
+    setHistoryError(null);
+    try {
+      const result = await apiFetch<unknown>(`/api/v1/agent/conversations/${id}`);
+      if (!result.ok) {
+        if (result.status === 404) {
+          setHistory((current) => current.filter((item) => item.id !== id));
+          setNotice("That conversation is no longer available.");
+          return;
+        }
+        setHistoryError("That conversation could not be opened. Try again.");
+        return;
+      }
+      const parsed = agentConversationDetailSchema.safeParse(result.data);
+      if (!parsed.success) {
+        setHistoryError("That conversation could not be opened. Try again.");
+        return;
+      }
+      const detail = parsed.data;
+      const loaded: ChatMessage[] = detail.messages.map((message) =>
+        message.role === "user"
+          ? { id: message.id, role: "user", content: message.content }
+          : {
+              id: message.id,
+              role: "assistant",
+              content: message.content,
+              status: "COMPLETED",
+              proposal: message.proposal,
+              preview: message.preview,
+              toolCalls: [],
+            },
+      );
+      abortRef.current?.abort();
+      abortRef.current = null;
+      pendingRef.current = false;
+      setPending(false);
+      lastAttemptRef.current = null;
+      setConversationId(detail.id);
+      setMessages(loaded);
+      setInput("");
+      setAppliedMessageId(null);
+      setConfirmDeleteId(null);
+      setError(null);
+      setHistoryError(null);
+      setNotice(
+        loaded.length > 0
+          ? "Loaded an earlier conversation. You can continue it below."
+          : "Loaded an empty conversation.",
+      );
+    } finally {
+      setHistoryBusyId(null);
+    }
+  }
+
+  function startNewConversation() {
+    if (pendingRef.current) return;
+    setConversationId(null);
+    setMessages([]);
+    setInput("");
+    setAppliedMessageId(null);
+    setConfirmDeleteId(null);
+    setError(null);
+    setNotice("Started a new conversation.");
+  }
+
+  /** Deletes a conversation (messages and runs cascade) for this owner only. */
+  async function deleteConversation(id: string) {
+    if (pendingRef.current || historyBusyId) return;
+    setHistoryBusyId(id);
+    setHistoryError(null);
+    try {
+      const result = await apiFetch<unknown>(`/api/v1/agent/conversations/${id}`, {
+        method: "DELETE",
+      });
+      if (!result.ok && result.status !== 404) {
+        setHistoryError("That conversation could not be deleted. Try again.");
+        return;
+      }
+      setHistory((current) => current.filter((item) => item.id !== id));
+      setConfirmDeleteId(null);
+      if (conversationId === id) {
+        setConversationId(null);
+        setMessages([]);
+        setAppliedMessageId(null);
+      }
+      setError(null);
+      setNotice("Conversation deleted.");
+      if (result.ok) void refreshHistory();
+    } finally {
+      setHistoryBusyId(null);
+    }
   }
 
   async function submitMessage(raw: string, appendUser: boolean) {
@@ -388,6 +543,7 @@ export function AgentPanel({
           toolCalls: data.toolCalls,
         },
       ]);
+      void refreshHistory();
     } catch {
       if (controller.signal.aborted) return;
       setError({
@@ -493,6 +649,99 @@ export function AgentPanel({
             compatibility, and prices through the server. A proposal only previews options - nothing
             changes in the studio until you press Apply configuration.
           </p>
+
+          {conversationId || messages.length > 0 ? (
+            <div className="mt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={startNewConversation}
+                disabled={pending}
+                data-new-conversation="true"
+                className="rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                New conversation
+              </button>
+            </div>
+          ) : null}
+
+          {history.length > 0 || historyError ? (
+            <details
+              data-agent-history="true"
+              className="mt-3 rounded-xl border border-line bg-surface px-3 py-2 text-xs"
+            >
+              <summary className="cursor-pointer select-none text-[11px] font-medium text-muted">
+                Earlier conversations{history.length > 0 ? ` (${history.length})` : ""}
+              </summary>
+              {historyError ? (
+                <p className="mt-2 text-[11px] leading-relaxed text-muted">{historyError}</p>
+              ) : null}
+              {history.length > 0 ? (
+                <ul className="mt-2 space-y-2">
+                  {history.map((item) => (
+                    <li
+                      key={item.id}
+                      data-conversation-id={item.id}
+                      className="rounded-lg border border-line/70 bg-canvas/50 px-2.5 py-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-medium text-ink">
+                            {conversationDateFormatter.format(
+                              new Date(item.lastMessageAt ?? item.createdAt),
+                            )}
+                          </p>
+                          <p className="text-[11px] text-muted">
+                            {item.messageCount} {item.messageCount === 1 ? "message" : "messages"}
+                            {item.id === conversationId ? " · open" : ""}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {confirmDeleteId === item.id ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => void deleteConversation(item.id)}
+                                disabled={Boolean(historyBusyId) || pending}
+                                className="rounded-full border border-danger/50 px-2.5 py-1 text-[11px] font-semibold text-danger transition-colors hover:bg-danger hover:text-canvas disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                Confirm delete
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze"
+                              >
+                                Keep
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => void openConversation(item.id)}
+                                disabled={Boolean(historyBusyId) || pending}
+                                className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-bronze disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                Open
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(item.id)}
+                                disabled={Boolean(historyBusyId) || pending}
+                                className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:border-danger hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                Delete
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </details>
+          ) : null}
 
           {messages.length > 0 ? (
             <ol

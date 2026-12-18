@@ -70,4 +70,7 @@ export const env = {
   agentTimeoutMs: readInt("AGENT_TIMEOUT_MS", 20_000),
   agentMaxOutputTokens: readInt("AGENT_MAX_OUTPUT_TOKENS", 1024),
   agentTurnTimeoutMs: readInt("AGENT_TURN_TIMEOUT_MS", 30_000),
+  agentRateLimitWindowMs: readInt("AGENT_RATE_LIMIT_WINDOW_MS", 5 * 60 * 1000),
+  agentRateLimitMax: readInt("AGENT_RATE_LIMIT_MAX", 10),
+  agentRateLimitIpMax: readInt("AGENT_RATE_LIMIT_IP_MAX", 20),
 } as const;
