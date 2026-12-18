@@ -340,6 +340,8 @@ Implemented in `apps/api/src/agent/mock-provider.ts` (`MockProvider`): the const
 
 30 cases minimum, stored as JSON fixtures with expected outcomes.
 
+Implemented on Day 19 as `apps/api/src/agent/regression.fixtures.json` (30 cases) and executed by `apps/api/src/agent/regression.test.ts` through the real bounded run loop with `MockProvider` and an in-memory tool executor backed by the pure validation/pricing engine. See `docs/TEST_PLAN.md` section 6.
+
 | Category | Count | Example | Pass condition |
 |---|---|---|---|
 | Valid configuration | 10 | "Walnut desk with seven drawers, under PKR 175,000" | Correct product, valid IDs, price equals pricing service |
@@ -350,7 +352,7 @@ Implemented in `apps/api/src/agent/mock-provider.ts` (`MockProvider`): the const
 
 Scoring per case: tool selection, ID validity, server validation success, price agreement, clarification quality, no data leak, no unauthorized write. Target: **100% on price agreement and authorization**, ≥ 80% overall.
 
-Run with `pnpm test:agent` using MockProvider; run a small live subset manually before the demo.
+Run with `pnpm test:agent` using MockProvider (all 30 cases are automated); run a small live subset manually before the demo.
 
 ---
 
@@ -388,7 +390,7 @@ Day 15 implements this matrix in `apps/web/components/studio/agent-panel.tsx` an
 - [x] Tool-call cap, retries, timeout, and cancellation enforced.
 - [x] Proposal requires explicit user approval to apply.
 - [x] No write tool exposed to the model.
-- [ ] Injection fixtures pass.
+- [x] Injection fixtures pass (`regression.test.ts`, 5 injection cases in the 30-case set).
 - [x] Price agreement is exact against the pricing service.
 - [x] Manual configurator works with the agent disabled.
 - [x] Conversation history can be listed, reopened, continued, and deleted.
