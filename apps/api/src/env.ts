@@ -2,6 +2,8 @@ import { fileURLToPath } from "node:url";
 
 import { config as loadEnv } from "dotenv";
 
+import { resolveTrustProxyHops } from "./lib/trust-proxy.js";
+
 const repoRoot = new URL("../../../", import.meta.url);
 
 // Local development reads the repo-root env files. On Render these are real
@@ -53,6 +55,8 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   isProduction: process.env.NODE_ENV === "production",
   port: readInt("PORT", 4000),
+  // Reverse-proxy hops trusted for X-Forwarded-For (see lib/trust-proxy.ts).
+  trustProxy: resolveTrustProxyHops(process.env.TRUST_PROXY, process.env.NODE_ENV),
   webOrigin,
   trustedOrigins: trustedOriginsFor(webOrigin),
   betterAuthUrl: process.env.BETTER_AUTH_URL ?? webOrigin,

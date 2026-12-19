@@ -1,7 +1,7 @@
 import { getPrisma } from "@furnigrid/database";
 import type { AppRole } from "@furnigrid/contracts";
 
-import { DEFAULT_WORKSPACE_SLUG } from "../lib/workspace.js";
+import { getDefaultWorkspaceId } from "../lib/workspace.js";
 
 /**
  * The demo ships one workspace. Sign-up attaches new accounts to it rather
@@ -42,16 +42,12 @@ export async function roleForUser(userId: string): Promise<AppRole> {
  * A missing membership still behaves as CUSTOMER, so authorization stays safe.
  */
 export async function ensureCustomerMembership(userId: string): Promise<void> {
-  const prisma = getPrisma();
-  const workspace = await prisma.workspace.findUnique({
-    where: { slug: DEFAULT_WORKSPACE_SLUG },
-    select: { id: true },
-  });
-  if (!workspace) return;
+  const workspaceId = await getDefaultWorkspaceId();
+  if (!workspaceId) return;
 
-  await prisma.membership.upsert({
-    where: { userId_workspaceId: { userId, workspaceId: workspace.id } },
+  await getPrisma().membership.upsert({
+    where: { userId_workspaceId: { userId, workspaceId } },
     update: {},
-    create: { userId, workspaceId: workspace.id, role: "CUSTOMER" },
+    create: { userId, workspaceId, role: "CUSTOMER" },
   });
 }

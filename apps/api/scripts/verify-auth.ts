@@ -237,6 +237,11 @@ async function main() {
       "sign-in response never contains a password hash",
       !demoLogin.rawBody.toLowerCase().includes("password"),
     );
+    check(
+      "sign-in JSON omits the raw session token",
+      !demoLogin.rawBody.includes('"token"'),
+      demoLogin.rawBody.slice(0, 200),
+    );
 
     const sessionCookie = demoLogin.setCookie.find((cookie) => cookie.includes("session_token"));
     const cookieText = (sessionCookie ?? "").toLowerCase();
@@ -360,7 +365,11 @@ async function main() {
     equals("sign-up status", signup.status, 200);
     const signupUser = (signup.body?.user ?? null) as Row | null;
     equals("sign-up email", signupUser?.email, signupEmail);
-
+    check(
+      "sign-up JSON omits the raw session token",
+      !signup.rawBody.includes('"token"'),
+      signup.rawBody.slice(0, 200),
+    );
     const membership = signupUser?.id
       ? await prisma.membership.findFirst({ where: { userId: String(signupUser.id) } })
       : null;
@@ -373,6 +382,25 @@ async function main() {
 
     const signupAdmin = await call(baseUrl, signupJar, "/api/v1/admin/overview");
     equals("new customer is rejected from admin", signupAdmin.status, 403);
+
+    section("A missing workspace membership repairs itself");
+    if (signupUser?.id) {
+      await prisma.membership.deleteMany({ where: { userId: String(signupUser.id) } });
+      const repairedMe = await call(baseUrl, signupJar, "/api/v1/me");
+      equals("customer without membership still opens /me", repairedMe.status, 200);
+      equals(
+        "repaired /me role",
+        ((repairedMe.body?.user ?? null) as Row | null)?.role,
+        "CUSTOMER",
+      );
+      const repairedMembership = await prisma.membership.findFirst({
+        where: { userId: String(signupUser.id) },
+      });
+      check("lazy repair recreated the membership", repairedMembership !== null);
+      equals("repaired membership role", repairedMembership?.role, "CUSTOMER");
+      const repairedAdmin = await call(baseUrl, signupJar, "/api/v1/admin/overview");
+      equals("repaired customer is still rejected from admin", repairedAdmin.status, 403);
+    }
 
     await call(baseUrl, signupJar, "/api/v1/auth/sign-out", { method: "POST" });
 

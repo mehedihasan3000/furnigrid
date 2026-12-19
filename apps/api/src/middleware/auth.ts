@@ -4,8 +4,9 @@ import { fromNodeHeaders } from "better-auth/node";
 import type { Request, RequestHandler } from "express";
 
 import { getAuth } from "../auth/auth.js";
-import { findMembership } from "../auth/roles.js";
+import { ensureCustomerMembership, findMembership } from "../auth/roles.js";
 import { HttpError } from "../lib/http-error.js";
+import { logger } from "../lib/logger.js";
 
 export type AuthContext = {
   user: { id: string; name: string; email: string; role: AppRole };
@@ -41,7 +42,19 @@ async function resolveSession(req: Request): Promise<AuthContext | null> {
 
   if (!session) return null;
 
-  const membership = await findMembership(session.user.id);
+  let membership = await findMembership(session.user.id);
+  if (!membership) {
+    // Sign-up attaches the workspace membership best-effort. If that hook
+    // failed (or a customer predates the seeded workspace), repair it lazily
+    // here so the account can still open its dashboard instead of hitting a
+    // permanent 409 from /me.
+    try {
+      await ensureCustomerMembership(session.user.id);
+      membership = await findMembership(session.user.id);
+    } catch (error) {
+      logger.warn({ err: error, userId: session.user.id }, "could not attach workspace membership");
+    }
+  }
   const role: AppRole = membership?.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
 
   return {

@@ -37,6 +37,7 @@ const PUBLIC_ROUTES = [
   "/products/lahore-lounge-chair",
   "/products/multan-side-table",
   "/login",
+  "/register",
   "/account",
   "/admin",
   "/this-piece-does-not-exist",

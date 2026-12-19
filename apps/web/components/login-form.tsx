@@ -1,6 +1,7 @@
 "use client";
 
 import { signInInputSchema } from "@furnigrid/contracts";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -40,7 +41,7 @@ export function LoginForm() {
         result.status === 401
           ? "Email or password is incorrect."
           : result.status === 429
-            ? "Too many attempts. Wait a minute and try again."
+            ? "Too many attempts. Try again in a few minutes."
             : result.message,
       );
       return;
@@ -112,6 +113,16 @@ export function LoginForm() {
           {pending ? "Signing in..." : "Sign in"}
         </button>
       </form>
+
+      <p className="mt-5 text-sm text-muted">
+        New to FurniGrid?{" "}
+        <Link
+          href="/register"
+          className="inline-flex min-h-11 items-center font-semibold text-terracotta-dark underline-offset-4 hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
 
       <div className="mt-6 border-t border-line pt-5">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">Seeded accounts</p>

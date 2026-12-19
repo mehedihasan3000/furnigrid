@@ -15,6 +15,8 @@ import {
   moneySchema,
   optionSelectionsSchema,
   quoteStatusSchema,
+  signInInputSchema,
+  signUpInputSchema,
   updateQuoteStatusRequestSchema,
   type QuoteStatus,
 } from "@furnigrid/contracts";
@@ -230,5 +232,44 @@ describe("quote status transition rules (SRS 14.1)", () => {
       }).success,
       false,
     );
+  });
+});
+
+describe("registration and sign-in input schemas (FR-AUTH-01)", () => {
+  it("accepts a valid registration and trims the name", () => {
+    const parsed = signUpInputSchema.parse({
+      name: "  Ayesha Khan  ",
+      email: "ayesha@example.pk",
+      password: "correct-horse-battery",
+      role: "ADMIN",
+      workspaceId: SNAPSHOT_ID,
+    });
+    assert.deepEqual(parsed, {
+      name: "Ayesha Khan",
+      email: "ayesha@example.pk",
+      password: "correct-horse-battery",
+    });
+  });
+
+  it("rejects empty names, invalid emails, and passwords outside 8-128 characters", () => {
+    const base = { name: "Ayesha", email: "ayesha@example.pk", password: "12345678" };
+    assert.equal(signUpInputSchema.safeParse({ ...base, name: "   " }).success, false);
+    assert.equal(signUpInputSchema.safeParse({ ...base, name: "x".repeat(81) }).success, false);
+    assert.equal(signUpInputSchema.safeParse({ ...base, email: "not-an-email" }).success, false);
+    assert.equal(signUpInputSchema.safeParse({ ...base, password: "short" }).success, false);
+    assert.equal(
+      signUpInputSchema.safeParse({ ...base, password: "x".repeat(129) }).success,
+      false,
+    );
+    assert.equal(signUpInputSchema.safeParse({ ...base, password: "x".repeat(128) }).success, true);
+  });
+
+  it("keeps the sign-in shape limited to email and password", () => {
+    const parsed = signInInputSchema.parse({
+      email: "demo@furnigrid.pk",
+      password: "demo-password",
+    });
+    assert.deepEqual(parsed, { email: "demo@furnigrid.pk", password: "demo-password" });
+    assert.equal(signInInputSchema.safeParse({ email: "demo@furnigrid.pk" }).success, false);
   });
 });

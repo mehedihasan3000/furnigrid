@@ -36,7 +36,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
       ok: false,
       status: 0,
       code: "NETWORK_ERROR",
-      message: "The API is not reachable. Start it with `pnpm dev`.",
+      message: "The API is not reachable. Check your connection and try again.",
       body: null,
     };
   }

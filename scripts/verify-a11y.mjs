@@ -36,6 +36,7 @@ const PUBLIC_ROUTES = [
   "/products/lahore-lounge-chair",
   "/products/multan-side-table",
   "/login",
+  "/register",
   "/account",
   "/admin",
   "/this-piece-does-not-exist",
@@ -45,6 +46,7 @@ const KEY_ROUTES = [
   "/collections",
   "/products/executive-desk",
   "/login",
+  "/register",
   "/account",
   "/admin",
 ];
@@ -138,12 +140,23 @@ async function waitForRouteReady(page, baseUrl, route) {
       await page.locator("[data-agent-panel]").waitFor({ timeout: 30_000 });
     }
   }
-  if (route === "/admin" || route === "/account") {
-    // The account/admin shells fetch their session state client-side.
-    await page.waitForTimeout(700);
+  if (route.startsWith("/account") || route.startsWith("/admin")) {
+    // The account/admin shells and list panels fetch their data client-side;
+    // wait for those requests before auditing the rendered state.
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   }
-  // Let page-enter/motion-card animations settle so contrast sees final colors.
-  await page.waitForTimeout(650);
+  // Let page-enter/motion-card animations settle so contrast sees final colors
+  // even when a client-fetched card mounts after the initial route paint.
+  await page.evaluate(async () => {
+    const running = document
+      .getAnimations()
+      .map((animation) => animation.finished.catch(() => undefined));
+    await Promise.race([
+      Promise.all(running),
+      new Promise((resolve) => setTimeout(resolve, 2_000)),
+    ]);
+  });
+  await page.waitForTimeout(150);
 }
 
 async function runAxe(page) {

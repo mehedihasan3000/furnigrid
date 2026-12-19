@@ -138,10 +138,69 @@ async function main() {
   });
   const createdQuoteIds = new Set<string>();
   const createdDesignIds = new Set<string>();
+  const createdUserEmails = new Set<string>();
 
   const browser = await launchBrowser();
 
   try {
+    // -------------------------------------------------------------------
+    section("Flow 2: a new customer registers through /register");
+    const registerContext = await browser.newContext();
+    const registerPage = await registerContext.newPage();
+    const registerEmail = `e2e-register-${Date.now()}@example.test`;
+    const registerName = "E2E New Customer";
+    const registerPassword = "e2e-register-password-123";
+    createdUserEmails.add(registerEmail);
+
+    await registerPage.goto(`${baseUrl}/login`, { waitUntil: "networkidle", timeout: 60_000 });
+    const createAccountLink = registerPage.getByRole("link", {
+      name: "Create an account",
+      exact: true,
+    });
+    await createAccountLink.waitFor({ timeout: 20_000 });
+    await createAccountLink.click();
+    await registerPage.waitForURL("**/register", { timeout: 20_000 });
+    await registerPage
+      .getByRole("heading", { name: "Create account", exact: true })
+      .waitFor({ timeout: 20_000 });
+    pass("the login page links to the public registration page");
+    await registerPage.waitForTimeout(300);
+
+    await registerPage.getByLabel("Name").fill(registerName);
+    await registerPage.getByLabel("Email").fill(registerEmail);
+    await registerPage.getByLabel("Password").fill(registerPassword);
+    await registerPage.getByRole("button", { name: "Create account", exact: true }).click();
+    await registerPage.waitForURL("**/account", { timeout: 30_000 });
+    await registerPage.locator("main").waitFor({ timeout: 30_000 });
+    await registerPage
+      .getByRole("heading", { level: 1, name: /Good (morning|afternoon|evening), E2E/ })
+      .waitFor({ timeout: 30_000 });
+    const accountText = normalizeText(await registerPage.locator("main").innerText());
+    check(
+      "registration lands on the customer dashboard",
+      accountText.includes("E2E") && accountText.toLowerCase().includes("overview"),
+      accountText.slice(0, 200),
+    );
+    pass("a new customer registers and reaches /account");
+
+    const registeredUser = await prisma.user.findUnique({
+      where: { email: registerEmail },
+      select: { id: true, memberships: { select: { role: true } } },
+    });
+    check("registration persisted the user", registeredUser !== null);
+    equals(
+      "registration provisioned a CUSTOMER membership",
+      registeredUser?.memberships.map((membership) => membership.role),
+      ["CUSTOMER"],
+    );
+
+    await registerPage.goto(`${baseUrl}/admin`, { waitUntil: "networkidle" });
+    await registerPage
+      .getByText("Customers cannot open the admin workspace")
+      .waitFor({ timeout: 20_000 });
+    pass("a self-registered customer cannot open the admin workspace");
+    await registerContext.close();
+
     // -------------------------------------------------------------------
     section("Flow 3: a customer signs in and saves a design from the studio");
     const demoContext = await browser.newContext();
@@ -368,9 +427,17 @@ async function main() {
         .deleteMany({ where: { id: { in: [...createdQuoteIds] } } })
         .catch(() => undefined);
     }
+    // Also match by the run-specific name so a failure between save and the
+    // list assertion cannot leak the design row.
     if (createdDesignIds.size > 0) {
       await prisma.design
         .deleteMany({ where: { id: { in: [...createdDesignIds] } } })
+        .catch(() => undefined);
+    }
+    await prisma.design.deleteMany({ where: { name: designName } }).catch(() => undefined);
+    if (createdUserEmails.size > 0) {
+      await prisma.user
+        .deleteMany({ where: { email: { in: [...createdUserEmails] } } })
         .catch(() => undefined);
     }
     if (workspace) {

@@ -17,7 +17,7 @@
     "verify:security": "tsx scripts/verify-security.ts",
     "verify:e2e": "tsx scripts/verify-e2e.ts",
     "test:agent": "tsx --test src/agent/groq-provider.test.ts src/agent/mock-provider.test.ts src/agent/select-provider.test.ts src/agent/tool-definitions.test.ts src/agent/run-loop.test.ts src/agent/regression.test.ts src/agent/agent-rate-limit.test.ts",
-    "test": "tsx --test src/contracts.test.ts src/services/pricing.test.ts src/services/validation.test.ts src/agent/agent-rate-limit.test.ts src/agent/groq-provider.test.ts src/agent/mock-provider.test.ts src/agent/regression.test.ts src/agent/run-loop.test.ts src/agent/select-provider.test.ts src/agent/tool-definitions.test.ts",
+    "test": "tsx --test src/contracts.test.ts src/trust-proxy.test.ts src/services/pricing.test.ts src/services/validation.test.ts src/agent/agent-rate-limit.test.ts src/agent/groq-provider.test.ts src/agent/mock-provider.test.ts src/agent/regression.test.ts src/agent/run-loop.test.ts src/agent/select-provider.test.ts src/agent/tool-definitions.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -45,6 +45,21 @@ export const signInInputSchema = z.object({
 });
 export type SignInInput = z.infer<typeof signInInputSchema>;
 
+/**
+ * Better Auth `sign-up/email` request shape. Public registration always
+ * provisions a CUSTOMER in the demo workspace; there is no role or workspace
+ * field the browser can supply.
+ */
+export const signUpInputSchema = z.object({
+  name: z.string().trim().min(1, "Enter your name.").max(80, "Keep your name under 80 characters."),
+  email: z.email("Enter a valid email address."),
+  password: z
+    .string()
+    .min(8, "Passwords are at least 8 characters.")
+    .max(128, "Passwords are at most 128 characters."),
+});
+export type SignUpInput = z.infer<typeof signUpInputSchema>;
+
 /** Admin dashboard counters used by the Day 3 role check and Day 12 screens. */
 export const adminOverviewSchema = z.object({
   products: z.number().int().nonnegative(),

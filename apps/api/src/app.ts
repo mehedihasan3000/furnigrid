@@ -4,7 +4,9 @@ import express, { type NextFunction, type Request, type Response } from "express
 import helmet from "helmet";
 
 import { getAuth } from "./auth/auth.js";
+import { env } from "./env.js";
 import { HttpError } from "./lib/http-error.js";
+import { stripSessionToken } from "./middleware/auth-response.js";
 import { sameOriginGuard } from "./middleware/csrf.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { authRateLimit } from "./middleware/rate-limit.js";
@@ -18,10 +20,12 @@ export function createApp() {
   const credentialLimiter = authRateLimit();
 
   app.disable("x-powered-by");
-  // Render terminates TLS in front of the container. A single trusted proxy
-  // hop means req.ip comes from the proxy-appended X-Forwarded-For entry, so
-  // a client cannot spoof its own address to reset rate-limit buckets.
-  app.set("trust proxy", 1);
+  // TLS terminates at the reverse proxies in front of the container. The
+  // configured hop count (1 locally for the Next rewrite, 2 in production for
+  // Vercel + Render, overridable with TRUST_PROXY) makes req.ip come from the
+  // proxy-appended X-Forwarded-For entry, so a client cannot spoof its own
+  // address to reset rate-limit buckets and visitors do not share one bucket.
+  app.set("trust proxy", env.trustProxy);
 
   // The API returns JSON only (plus 204s), so the CSP can be stricter than a
   // web page: nothing may be loaded, framed, or posted anywhere.
@@ -57,6 +61,9 @@ export function createApp() {
           next(error);
           return;
         }
+        // The HttpOnly cookie is the credential; never also hand the raw
+        // session token to browser JavaScript in the response body.
+        stripSessionToken(req, res);
         handleAuth(req, res, next);
       });
       return;
