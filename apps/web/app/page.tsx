@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ProductCard } from "@/components/product-card";
 import { RefreshButton } from "@/components/refresh-button";
+import { HeroShowcase } from "@/components/home/hero-showcase";
 import { categoryTiles, fetchCatalogue } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
@@ -15,13 +16,6 @@ export const metadata: Metadata = {
 // The catalogue is read per request so the page never depends on build-time
 // API availability and always reflects the seeded database.
 export const dynamic = "force-dynamic";
-
-const finishes = [
-  { name: "Sheesham", color: "#8a5a33" },
-  { name: "Walnut", color: "#5b3a26" },
-  { name: "Oak", color: "#b98a55" },
-  { name: "Matte black", color: "#2a2724" },
-] as const;
 
 const values = [
   {
@@ -79,12 +73,12 @@ export default async function HomePage() {
   return (
     <>
       <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:pb-24">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-terracotta-dark">
               Pakistan-first furniture studio
             </p>
-            <h1 className="mt-5 font-display text-[clamp(2.4rem,4.4vw,3.6rem)] font-medium leading-[1.04] tracking-tight text-ink">
+            <h1 className="mt-5 font-display text-[clamp(2.3rem,4vw,3.2rem)] font-medium leading-[1.05] tracking-tight text-ink">
               See the piece.
               <br />
               Change the material.
@@ -111,71 +105,20 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {desk ? (
-              <p className="mt-6 text-sm text-muted">
-                Executive Desk from{" "}
-                <span className="font-semibold text-ink">
-                  {formatPkr(desk.basePrice.amountMinor)}
-                </span>{" "}
-                <span className="text-xs uppercase tracking-[0.14em] text-muted">estimate</span>
-              </p>
-            ) : null}
-
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
               <li>Integer-paisa pricing</li>
               <li>Real seeded 3D model</li>
               <li>Quote-first workflow</li>
             </ul>
           </div>
-
-          <div
-            className="motion-card group overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_24px_60px_rgba(28,26,23,0.08)]"
-            style={{ animationDelay: "80ms" }}
-          >
-            <div className="overflow-hidden">
-              <img
-                src={desk?.imageUrl ?? "/fallback/executive-desk.svg"}
-                alt="Executive desk with a walnut finish"
-                width={1600}
-                height={1200}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="aspect-[4/3] w-full bg-canvas object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
-              />
-            </div>
-            <div className="border-t border-line p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-ink">Executive Desk</p>
-                <span className="rounded-full bg-terracotta/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-terracotta-dark">
-                  Seeded 3D asset
-                </span>
-              </div>
-
-              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-                Material palette
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {finishes.map((finish) => (
-                  <li
-                    key={finish.name}
-                    className="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs text-ink"
-                  >
-                    <span
-                      className="size-3 rounded-full border border-black/10"
-                      style={{ backgroundColor: finish.color }}
-                      aria-hidden
-                    />
-                    {finish.name}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-xs leading-relaxed text-muted">
-                Open the Executive Desk to switch finish, hardware, and drawers on the seeded 3D
-                model.
-              </p>
-            </div>
-          </div>
+          {/* /imageUrl={desk?.imageUrl ?? "/fallback/executive-desk.png"} */}
+          <HeroShowcase
+            imageUrl={"/fallback/executive-desk.png"}
+            imageAlt="Executive desk in the FurniGrid studio"
+            modelUrl="/models/executive-desk.glb"
+            priceLabel={desk ? formatPkr(desk.basePrice.amountMinor) : null}
+            productSlug="executive-desk"
+          />
         </div>
       </section>
 
