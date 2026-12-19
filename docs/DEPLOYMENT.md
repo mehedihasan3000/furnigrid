@@ -1,7 +1,7 @@
 # FurniGrid — Deployment Guide
 
-**Version:** 1.0
-**Status:** Free-tier deployment runbook
+**Version:** 1.1
+**Status:** Free-tier deployment runbook (Day 20)
 **Source of truth:** [`FurniGrid_SRS.md`](../FurniGrid_SRS.md) (v1.1, §10)
 
 **Target cost: $0. No credit card on any service.**
@@ -40,13 +40,15 @@ Keep one database for the demo. Use a Neon branch only if you need to reset with
 
 | Variable | Example | Notes |
 |---|---|---|
+| `NODE_VERSION` | `24.12.0` | Pinned so Render matches the workspace engine |
 | `NODE_ENV` | `production` | |
 | `PORT` | `10000` | Render provides it; read from `process.env.PORT` |
+| `TRUST_PROXY` | `2` | Reverse-proxy hops: Vercel → Render (see §5). Must be set to `2` on Render; the production default is also `2` |
 | `DATABASE_URL` | `postgresql://…@…-pooler.…/furnigrid?sslmode=require` | Pooled |
 | `DIRECT_URL` | `postgresql://…@…/furnigrid?sslmode=require` | Direct, migrations only |
-| `BETTER_AUTH_SECRET` | 32+ random bytes | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | `https://furnigrid.vercel.app` | Public web origin |
-| `WEB_ORIGIN` | `https://furnigrid.vercel.app` | Better Auth origin allowlist |
+| `BETTER_AUTH_SECRET` | 32+ random bytes | `openssl rand -base64 32`; `render.yaml` uses `generateValue: true` |
+| `BETTER_AUTH_URL` | `https://furnigrid.vercel.app` | Must equal the final Vercel origin exactly |
+| `WEB_ORIGIN` | `https://furnigrid.vercel.app` | Must equal `BETTER_AUTH_URL`; Better Auth + CSRF origin allowlist |
 | `GROQ_API_KEY` | `gsk_…` | Never expose to web |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Verified 16 Dec 2026; free tier is 10 RPM |
 | `AI_PROVIDER` | `groq` | `mock` for offline demo |
@@ -62,11 +64,11 @@ Keep one database for the demo. Use a Neon branch only if you need to reset with
 
 | Variable | Example | Notes |
 |---|---|---|
-| `API_ORIGIN` | `https://furnigrid-api.onrender.com` | Used by the proxy |
-| `NEXT_PUBLIC_SITE_URL` | `https://furnigrid.vercel.app` | Canonical/OG |
-| `NEXT_PUBLIC_IMG_FALLBACK` | `/fallback/executive-desk.svg` | Local placeholder |
+| `API_ORIGIN` | `https://furnigrid-api.onrender.com` | Used by the `/api/v1/*` rewrite. **Read at build time**, so set it in Vercel before building (Production + Preview) and redeploy after changing it |
+| `NEXT_PUBLIC_SITE_URL` | `https://furnigrid.vercel.app` | Canonical/OG; same origin as `WEB_ORIGIN` |
+| `NEXT_PUBLIC_IMG_FALLBACK` | `/fallback/executive-desk.svg` | Local placeholder (optional) |
 
-**Never** put `DATABASE_URL`, `BETTER_AUTH_SECRET`, or `GROQ_API_KEY` in Vercel. The web app must not need them.
+**Never** put `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET`, `GROQ_API_KEY`, `IMGBB_API_KEY`, or the seed passwords in Vercel. The web app must not need them; `pnpm deploy:verify` and `pnpm security:verify` scan the web sources and built client bundle for server-only secret names/values. Use Node.js **24.x** in the Vercel project settings.
 
 ---
 
@@ -91,29 +93,58 @@ Keep one database for the demo. Use a Neon branch only if you need to reset with
 
 ### Step 2 — Render
 
-1. New → Web Service → connect the repository.
-2. Root directory: repository root (the workspace must be installed for the API to resolve `@furnigrid/*`).
-3. Build: `pnpm install --frozen-lockfile --prod=false`
-4. Start: `pnpm --filter @furnigrid/api start`
-5. Health check path: `/api/v1/health` — must return `200` with `db: "up"`.
-6. Add env vars from §3.1.
-7. Run migrations once from a shell: `pnpm db:deploy`
-8. Seed once: `pnpm db:seed`
+The repository ships a Blueprint (`render.yaml` at the repo root): free plan, Singapore, Node `24.12.0`, build `corepack enable && pnpm install --frozen-lockfile --prod=false`, start `pnpm --filter @furnigrid/api start`, health check `/api/v1/health`, `TRUST_PROXY=2`, and `generateValue: true` for `BETTER_AUTH_SECRET`.
 
-> `tsx` is a regular dependency of `apps/api` because the API runs from TypeScript source in production; only dev-only tooling stays in `devDependencies`. The build step installs dev dependencies so the Prisma CLI is available for `prisma generate`.
+1. Push the repository to GitHub.
+2. Render → **New → Blueprint** → connect the repository → Apply. Render creates `furnigrid-api` from `render.yaml` on `main`.
+3. Fill the `sync: false` env vars from §3.1: `WEB_ORIGIN`, `BETTER_AUTH_URL` (both the final Vercel origin, set in Step 3), `DATABASE_URL`, `DIRECT_URL`, `GROQ_API_KEY`.
+4. Confirm the service is **Free** and the region is **Singapore**; do not add disks or extra instances.
+5. Health check: `GET https://<render-service>.onrender.com/api/v1/health` returns `200` with `db: "up"`.
+6. From your machine with `.env.local` pointing at Neon, apply migrations and seed once:
+
+   ```bash
+   pnpm db:deploy   # uses DIRECT_URL
+   pnpm db:seed     # idempotent
+   pnpm db:verify
+   ```
+
+   (Or run those three commands from a Render shell if your plan exposes one. Never run `migrate dev` against Neon.)
+
+> To configure the service manually instead of the Blueprint: root directory = repository root; build `corepack enable && pnpm install --frozen-lockfile --prod=false`; start `pnpm --filter @furnigrid/api start`; health check path `/api/v1/health`; add the §3.1 env vars including `TRUST_PROXY=2`.
+
+> `tsx` is a regular dependency of `apps/api` because the API runs from TypeScript source in production; only dev-only tooling stays in `devDependencies`. The build step installs dev dependencies so the Prisma CLI is available for `prisma generate` (also run by the root `postinstall`).
 
 > Render's disk is ephemeral. Never write uploads or SQLite there. Assets live in git or ImgBB.
 
 ### Step 3 — Vercel
 
-1. Import the repository; framework preset Next.js.
-2. Root directory: `apps/web`.
-3. Build: `pnpm install --frozen-lockfile && pnpm --filter @furnigrid/web build`.
-4. Add env vars from §3.2.
-5. Deploy; copy the production URL into Render's `BETTER_AUTH_URL` and `WEB_ORIGIN`.
-6. Redeploy Render so the auth origin and cookies use the final origin.
+`apps/web/vercel.json` pins the framework (`nextjs`), the workspace-root install (`cd ../.. && pnpm install --frozen-lockfile`) and the build (`pnpm --filter @furnigrid/web build`).
 
-### Step 4 — ImgBB
+1. Push the repository to GitHub if not already pushed.
+2. Vercel → **Add New → Project** → import the repository.
+3. Root Directory: `apps/web` (keep **Include files outside of the Root Directory in the Build Step** enabled; the build needs `packages/contracts` and the workspace lockfile).
+4. Framework Preset: Next.js; Node.js Version: 24.x. Leave install/build commands to `apps/web/vercel.json`.
+5. Add env vars from §3.2 before the first deploy: `API_ORIGIN=https://<render-service>.onrender.com`, `NEXT_PUBLIC_SITE_URL=https://<vercel-domain>` (use the production domain assigned to the project).
+6. Deploy; copy the production URL (for example `https://furnigrid.vercel.app`) into Render's `WEB_ORIGIN` and `BETTER_AUTH_URL` — both must be the **exact same origin**, with no trailing slash.
+7. Redeploy the Render service so Better Auth, the CSRF origin guard, and `NODE_ENV=production` (Secure session cookie) use the final origin.
+8. If you change `API_ORIGIN`, redeploy the Vercel project: Next.js compiles the rewrite destination into the build.
+
+### Step 4 — Verify the public deployment
+
+```bash
+# Static preflight (Render Blueprint, Vercel config, proxy boundary, secret separation)
+pnpm deploy:verify
+
+# Live smoke through the public Vercel origin (add credentials to test the Secure session cookie)
+VERIFY_DEPLOY_EMAIL=demo@furnigrid.pk VERIFY_DEPLOY_PASSWORD=<seed-password> \
+  pnpm deploy:verify -- --base-url https://<vercel-domain>
+```
+
+The live check asserts the web security headers/CSP/HSTS, `/register`, `/api/v1/health` (`db: "up"`), PKR catalogue data, ImgBB image URLs, local GLB path, agent reachability, and — when credentials are supplied — that sign-in sets an `HttpOnly; Secure; SameSite=Lax` first-party cookie, omits the raw `token` from the JSON body, `/api/v1/me` resolves through the proxy, and sign-out invalidates the cookie.
+
+Then walk the demo in a clean/incognito browser: `/register` creates a CUSTOMER account, sign in, configure and save a design, submit a quote, open the admin review queue with the seeded admin, and send one agent message. `pnpm db:verify` (against Neon) confirms seed data. The full suites (`pnpm auth:verify`, `pnpm e2e:verify`, `pnpm security:verify`, `pnpm a11y:verify`, `pnpm ui:verify`, `pnpm agent-ui:verify`, `pnpm agent:verify`) can be pointed at the public URL with `--base-url https://<vercel-domain>` where supported; provider-driven agent turns and rate-limit windows run in-process only.
+
+### Step 5 — ImgBB
 
 1. Create a free account (no card) and copy the API key from <https://api.imgbb.com/>.
 2. Put it in `.env.local` as `IMGBB_API_KEY` (never in a `NEXT_PUBLIC_` variable).
@@ -122,7 +153,7 @@ Keep one database for the demo. Use a Neon branch only if you need to reset with
 5. Run `pnpm db:seed`; the seed prefers the hosted URLs and falls back to `apps/web/public/fallback/` when the index is missing.
 6. Re-upload after changing an image with `pnpm images:upload -- --force`. The ImgBB delete URLs are not stored in the repo.
 
-### Step 5 — Groq
+### Step 6 — Groq
 
 1. Create a free API key in the Groq console.
 2. Add it to Render only.
@@ -151,17 +182,27 @@ export default nextConfig;
 
 Notes:
 
-- Rewrites keep the browser on one origin, so the session cookie is first-party.
+- Rewrites keep the browser on one origin, so the session cookie is first-party (`Path=/`, `HttpOnly`, `Secure` in production, `SameSite=Lax`).
+- `API_ORIGIN` is read when `next build` runs, so it must be present in Vercel's build environment (not only at runtime).
+- Public registration lives at `/register` (linked from `/login`) and posts to `/api/v1/auth/sign-up/email` through the same proxy; it always provisions a `CUSTOMER`, never an admin. Email verification/password reset (FR-AUTH-04) are deferred P1 items (no email provider on free tier).
 - If streaming (SSE) is added later, use a route handler that forwards the stream instead of a rewrite.
 - Do not add a wildcard `/api/*` rewrite; only `/api/v1/*`.
 
 ### Express behind the proxy
 
 ```ts
-app.set("trust proxy", 1); // Render terminates TLS
+// apps/api/src/lib/trust-proxy.ts: 1 hop locally (Next rewrite), 2 in production (Vercel → Render)
+app.set("trust proxy", env.trustProxy);
 ```
 
-Use `req.ip` only after `trust proxy` is set correctly. Never trust client-supplied `x-forwarded-for` for security decisions beyond rate limiting.
+- Local development: browser → Next dev server (`:3000`) → API (`:4000`) = **1** trusted hop.
+- Production: browser → Vercel → Render = **2** trusted hops (two reverse proxies). Trusting only one would make every visitor share Vercel's egress IP and collapse the per-IP public/auth/guest-agent rate-limit buckets into one; trusting the client-supplied `X-Forwarded-For` entries would let a client spoof its IP to reset buckets. With `2`, Express takes the address appended by the outermost trusted proxy chain.
+- `TRUST_PROXY` overrides the default (`0`-`10`); malformed values fall back to the environment default instead of throwing. `render.yaml` sets `TRUST_PROXY=2`; `.env.example` documents it.
+- Use `req.ip` only after `trust proxy` is set correctly. Never trust client-supplied `x-forwarded-for` for security decisions beyond rate limiting.
+
+### Session token handling
+
+Better Auth's credential POSTs (`sign-in/email`, `sign-up/email`) return `{ user, token }` alongside the `Set-Cookie` header. The API wraps those responses with `stripSessionToken` (`apps/api/src/middleware/auth-response.ts`) and removes the top-level `token`, so the `HttpOnly` cookie is the only credential the browser holds. `pnpm deploy:verify --base-url …` asserts this on the public origin; `pnpm auth:verify` asserts it in-process.
 
 ---
 
@@ -169,12 +210,14 @@ Use `req.ip` only after `trust proxy` is set correctly. Never trust client-suppl
 
 ```bash
 pnpm install
-pnpm -r typecheck
-pnpm -r lint
-pnpm -r test
-pnpm --filter @furnigrid/web build
-pnpm --filter @furnigrid/api build
+pnpm typecheck
+pnpm test                 # 118 unit tests (pnpm test:agent = 86 agent subset)
+pnpm build
+pnpm format:check
+pnpm deploy:verify        # static deployment preflight
 ```
+
+Integration/verification suites (API in-process against Neon, or add `--base-url http://localhost:3000` through the dev proxy where supported): `pnpm db:verify`, `pnpm auth:verify`, `pnpm catalogue:verify`, `pnpm configurations:verify`, `pnpm pricing:verify`, `pnpm designs:verify`, `pnpm quotes:verify`, `pnpm admin:verify`, `pnpm agent:verify`, `pnpm security:verify`, `pnpm e2e:verify`, `pnpm agent-ui:verify`, `pnpm ui:verify`, `pnpm a11y:verify`. See `docs/TEST_PLAN.md`.
 
 Run these locally before every push. There is no required CI service; a failing local check is the gate.
 
@@ -208,14 +251,19 @@ Do **not** build an uptime-ping loop to keep Render awake — it is unnecessary 
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| 401 on every write | Cookie not set / wrong origin | Check `BETTER_AUTH_URL`, `SameSite`, HTTPS, proxy headers |
-| 403 "Invalid origin" on sign-in | `WEB_ORIGIN` mismatch | Update the Render env to the exact Vercel origin and redeploy |
+| 401 on every write | Cookie not set / wrong origin | Check `BETTER_AUTH_URL`, `SameSite`, HTTPS, proxy headers; confirm sign-in `Set-Cookie` has `Secure` and the browser is on the Vercel HTTPS origin |
+| 403 "Invalid origin" on sign-in | `WEB_ORIGIN` mismatch | Set `WEB_ORIGIN` and `BETTER_AUTH_URL` to the exact Vercel origin (same value, no trailing slash) and redeploy Render |
+| Every visitor shares one rate-limit bucket / 429s after a few requests | `trust proxy` hop count wrong | Keep `TRUST_PROXY=2` in production (Vercel → Render); check `render.yaml` or the Render env |
+| `/api/v1/*` returns 404/500 on Vercel | `API_ORIGIN` missing at build time or wrong Render URL | Set `API_ORIGIN=https://<render-service>.onrender.com` in Vercel and redeploy |
+| Vercel build cannot resolve `@furnigrid/contracts` | Root directory or workspace install wrong | Root Directory `apps/web`, keep "Include files outside of the Root Directory" enabled, let `apps/web/vercel.json` run the workspace install/build |
+| `/register` missing | Old web deployment | Redeploy Vercel from a commit that includes `apps/web/app/register` |
 | `P1001` DB unreachable | Neon suspended or wrong string | Use pooled URL at runtime, direct for migrations |
 | Images broken | ImgBB link expired or hotlink blocked | Re-upload; keep local fallback |
 | GLB 404 | Wrong path or not committed | Check `apps/web/public/models/` and the built output |
 | Agent 502 | Groq key/rate limit | Verify key, model name, and quota |
+| Agent 503 disabled | `GROQ_API_KEY` / `AI_PROVIDER` missing on Render | Set `GROQ_API_KEY` and `AI_PROVIDER=groq` on the API service only |
 | Slow first request | Render cold start | Warm up; show loading state |
-| Build fails on Prisma | Client not generated | Add `prisma generate` to the build |
+| Build fails on Prisma | Client not generated | `postinstall` runs `prisma generate`; ensure the build installs with `--prod=false` |
 | Migrations fail on Render | Using pooled URL | Use `DIRECT_URL` for `migrate deploy` |
 
 ---
@@ -236,7 +284,11 @@ Do **not** build an uptime-ping loop to keep Render awake — it is unnecessary 
 - [x] HTTPS everywhere; HSTS optional on the Vercel domain.
   - Vercel serves the web app over HTTPS; `apps/web/next.config.ts` emits `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` and `upgrade-insecure-requests` only in production. Render terminates TLS in front of the API.
 - [x] Session cookie: `HttpOnly`, `Secure`, `SameSite=Lax`.
-  - Better Auth sets the first-party session cookie through the same-origin Next proxy; `pnpm security:verify` asserts the attributes on the real `Set-Cookie` and checks that passwords are stored hashed (never returned) and that admin comes only from seeded `Membership.role`.
+  - Better Auth sets the first-party session cookie through the same-origin Next proxy; `pnpm security:verify` asserts the attributes on the real `Set-Cookie` and checks that passwords are stored hashed (never returned) and that admin comes only from seeded `Membership.role`. Credential POST JSON has its top-level `token` stripped (`stripSessionToken`), so the HttpOnly cookie is the only credential handed to the browser; a missing workspace membership is repaired lazily at session resolution instead of locking the account out.
+- [x] Reverse-proxy hop count matches the deployment chain.
+  - `env.trustProxy` / `TRUST_PROXY`: 1 hop locally (Next dev rewrite), 2 hops in production (Vercel → Render); malformed values fall back to the environment default. This keeps per-IP rate limits per visitor without trusting client-supplied `X-Forwarded-For` entries.
+- [x] Public registration is CUSTOMER-only.
+  - `/register` validates with `signUpInputSchema`, calls Better Auth `sign-up/email`, and accepts no role or workspace field; self-registered accounts cannot open `/admin` (`pnpm auth:verify` + `pnpm e2e:verify`).
 - [x] `WEB_ORIGIN` allowlist for Better Auth's `Origin` check; there is no CORS because the browser only calls the Vercel origin.
   - `WEB_ORIGIN`/`trustedOrigins` drive both Better Auth and `sameOriginGuard`; the API mounts no CORS middleware. Set `WEB_ORIGIN` to the exact public Vercel origin (and `BETTER_AUTH_URL` to the same origin) so proxied state-changing requests pass the origin check.
 - [x] CSRF check on state-changing requests.
@@ -254,7 +306,7 @@ Do **not** build an uptime-ping loop to keep Render awake — it is unnecessary 
 
 Additional Day 18 guards: external media URLs only accept `https://i.ibb.co/<id>/<file>` or `/fallback/<name>.svg` (admin rejection covered by `security:verify`); 3D model URLs are static read-only assets under `/models/`; `effect` is overridden to `3.22.1` (GHSA-7589-6fvf-x4pw); `pnpm security:audit` (`pnpm audit --prod --audit-level high`) is clean; session cookies and auth failures leak no stack traces or internal paths.
 
-Verification: `pnpm security:verify` (in-process; add `--base-url http://localhost:3000` to test through the web proxy), `pnpm security:audit`, `pnpm a11y:verify`, `pnpm ui:verify`, `pnpm agent-ui:verify`, and `pnpm build`.
+Verification: `pnpm deploy:verify` (static preflight; add `--base-url https://<vercel-domain>` for the live public smoke), `pnpm security:verify` (in-process; add `--base-url http://localhost:3000` to test through the web proxy), `pnpm security:audit`, `pnpm auth:verify`, `pnpm a11y:verify`, `pnpm ui:verify`, `pnpm agent-ui:verify`, `pnpm e2e:verify`, and `pnpm build`.
 
 ---
 
@@ -269,12 +321,22 @@ Verification: `pnpm security:verify` (in-process; add `--base-url http://localho
 
 ## 13. Deployment Checklist
 
+Prepared in the repository (verified by `pnpm deploy:verify`):
+
+- [x] `render.yaml` Blueprint: free plan, Singapore, Node 24.12.0, health `/api/v1/health`, `TRUST_PROXY=2`, generated `BETTER_AUTH_SECRET`.
+- [x] `apps/web/vercel.json`: Next.js preset, workspace-root frozen-lockfile install, `@furnigrid/web` build.
+- [x] Web/server secret separation documented and scanned; no server-only secret name under `apps/web`.
+
+Public deployment (tick when the live URL is up):
+
 - [ ] Neon project created; pooled + direct URLs stored.
-- [ ] Render service deployed; health check green.
-- [ ] Migrations and seed applied.
-- [ ] Vercel deployed; env vars set.
-- [ ] `/api/v1/*` proxy works from the browser.
-- [ ] Login, save design, quote, admin, and agent flows pass on the public URL.
+- [ ] Render service deployed from `render.yaml`; health check green; `WEB_ORIGIN` = `BETTER_AUTH_URL` = final Vercel origin.
+- [ ] Migrations and seed applied; `pnpm db:verify` passes.
+- [ ] Vercel deployed; `API_ORIGIN` and `NEXT_PUBLIC_SITE_URL` set.
+- [ ] `pnpm deploy:verify -- --base-url https://<vercel-domain>` passes (with sign-in credentials).
+- [ ] `/api/v1/*` proxy works from a clean browser.
+- [ ] `/register`, login, save design, quote, admin, and agent flows pass on the public URL.
+- [ ] Session cookie shows `HttpOnly`, `Secure`, `SameSite=Lax` on the public origin.
 - [ ] Images load from ImgBB; GLB loads from Vercel.
 - [ ] No secret appears in the web bundle.
 - [ ] Demo warm-up routine rehearsed.

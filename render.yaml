@@ -1,0 +1,74 @@
+# Render Blueprint for the FurniGrid API (free tier, Singapore).
+#
+# The browser never calls this service directly: Vercel proxies /api/v1/* to
+# it so Better Auth cookies stay first-party. Set the two origins below to the
+# exact public Vercel origin after the web project is deployed, then redeploy.
+#
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: furnigrid-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false
+    startCommand: pnpm --filter @furnigrid/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.12.0
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: LOG_LEVEL
+        value: info
+      # Vercel -> Render is two reverse-proxy hops. Trusting two means req.ip is
+      # the real visitor (per-IP rate limits do not collapse into one bucket)
+      # while still ignoring client-supplied X-Forwarded-For entries.
+      - key: TRUST_PROXY
+        value: "2"
+      # Public Vercel origin, e.g. https://furnigrid.vercel.app. Both must be
+      # the exact same origin, otherwise Better Auth / the CSRF guard rejects
+      # browser mutations with 403.
+      - key: WEB_ORIGIN
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+      # Pooled Neon connection at runtime; direct connection for migrations.
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      # >= 32 characters; Render generates a 256-bit value on first deploy.
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: AI_PROVIDER
+        value: groq
+      - key: AGENT_TIMEOUT_MS
+        value: "20000"
+      - key: AGENT_MAX_OUTPUT_TOKENS
+        value: "1024"
+      - key: AGENT_TURN_TIMEOUT_MS
+        value: "30000"
+      - key: RATE_LIMIT_WINDOW_MS
+        value: "300000"
+      - key: RATE_LIMIT_MAX
+        value: "60"
+      - key: AUTH_RATE_LIMIT_WINDOW_MS
+        value: "300000"
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "20"
+      - key: AGENT_RATE_LIMIT_WINDOW_MS
+        value: "300000"
+      - key: AGENT_RATE_LIMIT_MAX
+        value: "10"
+      - key: AGENT_RATE_LIMIT_IP_MAX
+        value: "20"
