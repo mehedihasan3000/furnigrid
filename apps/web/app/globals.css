@@ -1,36 +1,90 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, "Times New Roman", serif;
 
-  --color-canvas: #f6f1e8;
-  --color-surface: #fffdf9;
-  --color-line: #e7dfd2;
-  --color-ink: #1c1a17;
-  --color-muted: #6b6459;
-  --color-terracotta: #c0562f;
-  --color-terracotta-dark: #a64726;
-  --color-forest: #24443a;
-  --color-bronze: #a97b4f;
-  --color-bronze-soft: #d9a876;
-  --color-danger: #b3261e;
-  --color-success: #2e6b4f;
-  --color-focus: #1f5faf;
+  --color-canvas: var(--fg-canvas);
+  --color-surface: var(--fg-surface);
+  --color-line: var(--fg-line);
+  --color-ink: var(--fg-ink);
+  --color-muted: var(--fg-muted);
+  --color-terracotta: var(--fg-terracotta);
+  --color-terracotta-dark: var(--fg-terracotta-dark);
+  --color-forest: var(--fg-forest);
+  --color-bronze: var(--fg-bronze);
+  --color-bronze-soft: var(--fg-bronze-soft);
+  --color-danger: var(--fg-danger);
+  --color-success: var(--fg-success);
+  --color-focus: var(--fg-focus);
 
   /* The auth screens still use brand-*; keep them on the same warm palette. */
-  --color-brand-50: #f9f1ea;
-  --color-brand-100: #f1e1d4;
-  --color-brand-600: #c0562f;
-  --color-brand-700: #a64726;
-  --color-brand-900: #35241a;
+  --color-brand-50: var(--fg-brand-50);
+  --color-brand-100: var(--fg-brand-100);
+  --color-brand-600: var(--fg-brand-600);
+  --color-brand-700: var(--fg-brand-700);
+  --color-brand-900: var(--fg-brand-900);
+}
+
+/*
+ * Runtime palette. Light is the default; `data-theme="dark"` on <html> swaps
+ * every token at once, so the public site and both dashboards share one design
+ * language instead of maintaining per-component dark variants.
+ */
+:root {
+  --fg-canvas: #f6f1e8;
+  --fg-surface: #fffdf9;
+  --fg-line: #e7dfd2;
+  --fg-ink: #1c1a17;
+  --fg-muted: #6b6459;
+  --fg-terracotta: #c0562f;
+  --fg-terracotta-dark: #a64726;
+  --fg-forest: #24443a;
+  --fg-bronze: #a97b4f;
+  --fg-bronze-soft: #d9a876;
+  --fg-danger: #b3261e;
+  --fg-success: #2e6b4f;
+  --fg-focus: #1f5faf;
+  --fg-brand-50: #f9f1ea;
+  --fg-brand-100: #f1e1d4;
+  --fg-brand-600: #c0562f;
+  --fg-brand-700: #a64726;
+  --fg-brand-900: #35241a;
+}
+
+[data-theme="dark"] {
+  --fg-canvas: #121110;
+  --fg-surface: #1b1917;
+  --fg-line: #322d27;
+  --fg-ink: #f4eee5;
+  --fg-muted: #aaa092;
+  --fg-terracotta: #c55c34;
+  --fg-terracotta-dark: #f09a74;
+  --fg-forest: #1d3a31;
+  --fg-bronze: #c99a68;
+  --fg-bronze-soft: #e0b98f;
+  --fg-danger: #f17a72;
+  --fg-success: #6cc79a;
+  --fg-focus: #8ab4ff;
+  --fg-brand-50: #2a211b;
+  --fg-brand-100: #3a2b22;
+  --fg-brand-600: #e07a52;
+  --fg-brand-700: #f09a74;
+  --fg-brand-900: #f4eee5;
 }
 
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+}
+
+html[data-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
@@ -156,6 +210,51 @@ body {
 
 .motion-viewer {
   animation: fg-viewer-in 400ms ease backwards;
+}
+
+/* Dashboard motion: panels rise in with a stagger; charts draw once. */
+@keyframes fg-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dash-panel {
+  animation: fg-rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--stagger, 0) * 50ms);
+}
+
+@keyframes fg-chart-draw {
+  from {
+    stroke-dashoffset: var(--draw-length, 600);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-line {
+  stroke-dasharray: var(--draw-length, 600);
+  animation: fg-chart-draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes fg-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.chart-bar {
+  transform-origin: left;
+  animation: fg-bar-grow 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 .motion-hover-lift {

@@ -108,19 +108,12 @@ export function AdminQuotes({ onQuoteChanged }: { onQuoteChanged?: () => void })
     <section aria-labelledby="admin-quotes-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">
-            Quote requests
-          </p>
           <h2
             id="admin-quotes-heading"
-            className="mt-2 font-display text-3xl font-medium tracking-tight text-ink"
+            className="font-display text-3xl font-medium tracking-tight text-ink"
           >
             Review queue
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            Inspect each customer&apos;s frozen configuration and estimate, then move the request
-            along the permitted status transitions. Invalid moves are rejected with a conflict.
-          </p>
         </div>
 
         <div className="min-w-48">

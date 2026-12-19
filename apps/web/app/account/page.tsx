@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 
-import { AccountPanel } from "@/components/account-panel";
+import { CustomerOverview } from "@/components/dashboard/customer-overview";
 
-export const metadata: Metadata = { title: "Account" };
+export const metadata: Metadata = { title: "Overview" };
 
 export default function AccountPage() {
-  return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
-      <AccountPanel />
-    </div>
-  );
+  return <CustomerOverview />;
 }

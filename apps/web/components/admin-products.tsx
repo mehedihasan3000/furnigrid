@@ -79,19 +79,12 @@ export function AdminProducts() {
   return (
     <section aria-labelledby="admin-products-heading" className="space-y-5">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">
-          Catalogue and pricing
-        </p>
         <h2
           id="admin-products-heading"
-          className="mt-2 font-display text-3xl font-medium tracking-tight text-ink"
+          className="font-display text-3xl font-medium tracking-tight text-ink"
         >
           Products
         </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Edit base prices (PKR), option adjustments, and publishing state. Every change is
-          validated on the server and recorded in the audit log.
-        </p>
       </div>
 
       <CreateProductForm onCreated={addProduct} />

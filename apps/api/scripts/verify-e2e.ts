@@ -305,7 +305,7 @@ async function main() {
     await signIn(adminPage, baseUrl, ADMIN_EMAIL, adminPassword);
     pass("admin signs in with the seeded account");
 
-    await adminPage.goto(`${baseUrl}/admin`, { waitUntil: "networkidle" });
+    await adminPage.goto(`${baseUrl}/admin/quotes`, { waitUntil: "networkidle" });
     await adminPage
       .getByRole("heading", { name: "Review queue", exact: true })
       .waitFor({ timeout: 30_000 });
