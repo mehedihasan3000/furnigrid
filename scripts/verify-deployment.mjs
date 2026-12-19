@@ -295,7 +295,11 @@ async function verifyLive(baseUrl, email, password) {
   );
   check("proxied API does not expose x-powered-by", health.headers.get("x-powered-by") === null);
   const apiCsp = health.headers.get("content-security-policy") ?? "";
-  check("API CSP is JSON-only", apiCsp.includes("default-src 'none'"), apiCsp);
+  check(
+    "API response carries a strict CSP (JSON-only or the web production policy)",
+    apiCsp.includes("default-src 'none'") || (webCsp !== "" && apiCsp === webCsp),
+    apiCsp,
+  );
   check(
     "API sends no wildcard CORS header",
     health.headers.get("access-control-allow-origin") !== "*" &&

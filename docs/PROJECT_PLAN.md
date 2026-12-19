@@ -24,16 +24,16 @@ The build must remain:
 
 The project succeeds for evaluation when all of the following are true:
 
-| # | Criterion | Evidence |
-|---|---|---|
-| 1 | A public demo URL runs on free tiers with no card on file | Vercel + Render + Neon dashboards |
-| 2 | One desk is genuinely configurable in 3D (≥2 properties visibly change) | Live configurator |
-| 3 | Prices are authoritative, server-side, and in PKR | Pricing tests + UI |
-| 4 | A customer can save a design and submit a quote | Live flow |
-| 5 | An admin can review quotes and manage the seeded catalogue | Live admin flow |
-| 6 | The AI agent uses real tools and never applies changes without approval | Agent demo + audit log |
-| 7 | The manual experience works with AI disabled or rate-limited | Toggle provider / force failure |
-| 8 | Tests, seed data, `.env.example`, and docs are committed | Repository review |
+| #   | Criterion                                                               | Evidence                          |
+| --- | ----------------------------------------------------------------------- | --------------------------------- |
+| 1   | A public demo URL runs on free tiers with no card on file               | Vercel + Render + Neon dashboards |
+| 2   | One desk is genuinely configurable in 3D (≥2 properties visibly change) | Live configurator                 |
+| 3   | Prices are authoritative, server-side, and in PKR                       | Pricing tests + UI                |
+| 4   | A customer can save a design and submit a quote                         | Live flow                         |
+| 5   | An admin can review quotes and manage the seeded catalogue              | Live admin flow                   |
+| 6   | The AI agent uses real tools and never applies changes without approval | Agent demo + audit log            |
+| 7   | The manual experience works with AI disabled or rate-limited            | Toggle provider / force failure   |
+| 8   | Tests, seed data, `.env.example`, and docs are committed                | Repository review                 |
 
 Non-goals for evaluation: real payments, real customers, production SLA, multi-tenant SaaS, email delivery, share links.
 
@@ -96,13 +96,13 @@ Never trade correctness, security, or accessibility for animation.
 
 ## 5. Milestones
 
-| Milestone | Target | Exit condition |
-|---|---|---|
-| **M0 — Foundations** | Day 3 | Repo, CI-less local checks, schema, migrations, seed, auth, admin login |
-| **M1 — Catalogue + Configurator** | Day 9 | Homepage, product page, 3D model with bindings, validation, PKR estimate |
-| **M2 — Persistence + Quotes** | Day 12 | Save/reopen design, quote request, admin quote review |
-| **M3 — AI Agent** | Day 16 | Groq adapter, six tools, proposal/approval UI, limits, MockProvider tests |
-| **M4 — Stabilize + Deploy** | Day 21 | Tests, a11y/performance pass, free-tier deployment, docs, demo ready |
+| Milestone                         | Target | Exit condition                                                            |
+| --------------------------------- | ------ | ------------------------------------------------------------------------- |
+| **M0 — Foundations**              | Day 3  | Repo, CI-less local checks, schema, migrations, seed, auth, admin login   |
+| **M1 — Catalogue + Configurator** | Day 9  | Homepage, product page, 3D model with bindings, validation, PKR estimate  |
+| **M2 — Persistence + Quotes**     | Day 12 | Save/reopen design, quote request, admin quote review                     |
+| **M3 — AI Agent**                 | Day 16 | Groq adapter, six tools, proposal/approval UI, limits, MockProvider tests |
+| **M4 — Stabilize + Deploy**       | Day 21 | Tests, a11y/performance pass, free-tier deployment, docs, demo ready      |
 
 Indicative calendar: Day 1 = Wed 16 Dec 2026, Day 21 = Tue 5 Jan 2027. Dates may shift; milestone order may not.
 
@@ -110,29 +110,29 @@ Indicative calendar: Day 1 = Wed 16 Dec 2026, Day 21 = Tue 5 Jan 2027. Dates may
 
 ## 6. 21-Day Schedule
 
-| Day | Focus | Deliverable | Done when |
-|---|---|---|---|
-| 1 | Requirements review, wireframes, design direction, source free-license model candidates | Scope freeze, page map, UI reference notes, 2–3 candidate GLBs with license notes | Candidates downloaded and opened; license recorded |
-| 2 | Architecture, DB model, repo setup, env, Groq tool-calling spike | pnpm monorepo, Prisma schema, `.env.example`, spike notes | `pnpm dev` runs web + API; spike answers "can this model call tools?" |
-| 3 | Auth, roles, seed | Better Auth in Express, admin seeded, session verified through proxy | Login/logout works; admin route rejects customer |
-| 4 | Homepage + catalogue | Responsive public discovery | Homepage renders on mobile; catalogue lists seeded products |
-| 5 | Product detail + ImgBB images | Product vertical slice | Detail page shows images, price "from", CTA |
-| 6 | GLB optimization + viewer | Static model in `public/models`, orbit/zoom/reset | Model loads, lazy-loaded, fallback works |
-| 7 | Material/component bindings | Finish + one structural option visibly change | Toggling options changes the scene |
-| 8 | Configuration state + validation | Zustand store, `/configurations/validate` | Invalid combos blocked with reasons |
-| 9 | Pricing service + PKR summary | Deterministic pricing, breakdown UI | UI total equals server total exactly |
-| 10 | Save/reopen designs | Snapshot persistence | Reopen shows identical selections and price |
-| 11 | Quote workflow | `POST /quotes`, customer list | Quote appears with reference and status |
-| 12 | Admin product/option/pricing + quote review | Admin screens | Admin can change price and move quote status |
-| 13 | Groq adapter + MockProvider | `ModelProvider` interface, env wiring | Adapter unit tests pass; mock used in tests |
-| 14 | Agent tools + authorization | Six tools, ownership checks | Agent searches real catalogue and validates |
-| 15 | Agent preview + approval UI | Proposal card → apply | Nothing applies without explicit click |
-| 16 | History, limits, failure handling | Run caps, timeouts, rate limits | Agent degrades cleanly when provider fails |
-| 17 | Animation + responsive polish | Motion pass, mobile fixes | Reduced-motion respected; no layout breakage |
-| 18 | Security, performance, a11y | Headers, rate limits, contrast, keyboard | Checklist in `TEST_PLAN`/SRS passes |
-| 19 | Test completion | Unit, integration, E2E | All P0 tests green |
-| 20 | Free-tier deployment | Vercel + Render + Neon + ImgBB + Groq | Public URL works from a clean browser |
-| 21 | Docs, demo rehearsal, buffer | README, demo script, screenshots | 7-minute demo runs twice without failure |
+| Day | Focus                                                                                   | Deliverable                                                                       | Done when                                                             |
+| --- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 1   | Requirements review, wireframes, design direction, source free-license model candidates | Scope freeze, page map, UI reference notes, 2–3 candidate GLBs with license notes | Candidates downloaded and opened; license recorded                    |
+| 2   | Architecture, DB model, repo setup, env, Groq tool-calling spike                        | pnpm monorepo, Prisma schema, `.env.example`, spike notes                         | `pnpm dev` runs web + API; spike answers "can this model call tools?" |
+| 3   | Auth, roles, seed                                                                       | Better Auth in Express, admin seeded, session verified through proxy              | Login/logout works; admin route rejects customer                      |
+| 4   | Homepage + catalogue                                                                    | Responsive public discovery                                                       | Homepage renders on mobile; catalogue lists seeded products           |
+| 5   | Product detail + ImgBB images                                                           | Product vertical slice                                                            | Detail page shows images, price "from", CTA                           |
+| 6   | GLB optimization + viewer                                                               | Static model in `public/models`, orbit/zoom/reset                                 | Model loads, lazy-loaded, fallback works                              |
+| 7   | Material/component bindings                                                             | Finish + one structural option visibly change                                     | Toggling options changes the scene                                    |
+| 8   | Configuration state + validation                                                        | Zustand store, `/configurations/validate`                                         | Invalid combos blocked with reasons                                   |
+| 9   | Pricing service + PKR summary                                                           | Deterministic pricing, breakdown UI                                               | UI total equals server total exactly                                  |
+| 10  | Save/reopen designs                                                                     | Snapshot persistence                                                              | Reopen shows identical selections and price                           |
+| 11  | Quote workflow                                                                          | `POST /quotes`, customer list                                                     | Quote appears with reference and status                               |
+| 12  | Admin product/option/pricing + quote review                                             | Admin screens                                                                     | Admin can change price and move quote status                          |
+| 13  | Groq adapter + MockProvider                                                             | `ModelProvider` interface, env wiring                                             | Adapter unit tests pass; mock used in tests                           |
+| 14  | Agent tools + authorization                                                             | Six tools, ownership checks                                                       | Agent searches real catalogue and validates                           |
+| 15  | Agent preview + approval UI                                                             | Proposal card → apply                                                             | Nothing applies without explicit click                                |
+| 16  | History, limits, failure handling                                                       | Run caps, timeouts, rate limits                                                   | Agent degrades cleanly when provider fails                            |
+| 17  | Animation + responsive polish                                                           | Motion pass, mobile fixes                                                         | Reduced-motion respected; no layout breakage                          |
+| 18  | Security, performance, a11y                                                             | Headers, rate limits, contrast, keyboard                                          | Checklist in `TEST_PLAN`/SRS passes                                   |
+| 19  | Test completion                                                                         | Unit, integration, E2E                                                            | All P0 tests green                                                    |
+| 20  | Free-tier deployment                                                                    | Vercel + Render + Neon + ImgBB + Groq                                             | Public URL works from a clean browser                                 |
+| 21  | Docs, demo rehearsal, buffer                                                            | README, demo script, screenshots                                                  | 7-minute demo runs twice without failure                              |
 
 ### Daily discipline
 
@@ -179,15 +179,15 @@ Keep a backup recording and screenshots in case the free tier is cold or rate-li
 
 ## 9. Risk Register (delivery view)
 
-| Risk | Trigger | Response |
-|---|---|---|
-| Free GLB has no separable parts | Binding inspection on Day 1–2 | Switch model immediately; restrict exposed options |
-| Groq model cannot tool-call reliably | Day 2 spike | Try another free model; keep MockProvider + manual flow |
-| Render cold start during demo | First request after idle | Warm API 2 minutes before demo; show loading state |
-| Neon quota / resume latency | Heavy testing | Keep seed small; measure warm requests |
-| 3D too heavy on mobile | FPS test Day 17 | Compress textures, drop effects, fallback image |
-| Scope creep from P1 | "Just one more feature" | Re-read §3.2; log it, do not build it |
-| Time lost to styling | Day 17 overrun | Freeze visuals; protect tests and deployment |
+| Risk                                 | Trigger                       | Response                                                |
+| ------------------------------------ | ----------------------------- | ------------------------------------------------------- |
+| Free GLB has no separable parts      | Binding inspection on Day 1–2 | Switch model immediately; restrict exposed options      |
+| Groq model cannot tool-call reliably | Day 2 spike                   | Try another free model; keep MockProvider + manual flow |
+| Render cold start during demo        | First request after idle      | Warm API 2 minutes before demo; show loading state      |
+| Neon quota / resume latency          | Heavy testing                 | Keep seed small; measure warm requests                  |
+| 3D too heavy on mobile               | FPS test Day 17               | Compress textures, drop effects, fallback image         |
+| Scope creep from P1                  | "Just one more feature"       | Re-read §3.2; log it, do not build it                   |
+| Time lost to styling                 | Day 17 overrun                | Freeze visuals; protect tests and deployment            |
 
 Full product risk detail lives in SRS §17.
 
@@ -413,9 +413,11 @@ Full product risk detail lives in SRS §17.
 - Documentation: added `docs/TEST_PLAN.md` mapping SRS §14.1-14.5 and every §15 P0 acceptance criterion to suites, commands and evidence; updated `AGENTS.md` scripts/facts and `docs/AI_AGENT.md` §9 + checklist.
 - Gates: `pnpm test` 112/112 (`test:agent` 86/86), `pnpm typecheck`, `pnpm db:verify` 44/44, `pnpm auth:verify` 62/62, `pnpm catalogue:verify` 83/83, `pnpm configurations:verify` 48/48, `pnpm pricing:verify` 44/44, `pnpm designs:verify` 56/56, `pnpm quotes:verify` 116/116, `pnpm admin:verify` 292/292, `pnpm agent:verify` 359/359, `pnpm e2e:verify` 29/29, `pnpm agent-ui:verify` 65/65, `pnpm a11y:verify` 103/103 on rerun (one transient failure on the first attempt with no code change), `pnpm security:verify` 124/124, `pnpm security:audit`, `pnpm build`, `pnpm format:check`.
 
-### Day 20 — 19 Dec 2026 — in progress (deployment artifacts complete; public deploy pending account access)
+### Day 20 - 19 Dec 2026 - complete
 
 - Pre-deployment audit fixes (commit `8de8074`, SRS FR-AUTH-01..04, NFR-SEC): public CUSTOMER-only `/register` page (`signUpInputSchema`, `apps/web/components/register-form.tsx`, `/login` link, duplicate-email and 429 copy); configurable reverse-proxy hops (`resolveTrustProxyHops` in `apps/api/src/lib/trust-proxy.ts`, `TRUST_PROXY`, `env.trustProxy`: 1 hop outside production, 2 in production for Vercel → Render; invalid values fall back; 3 unit tests); `stripSessionToken` (`apps/api/src/middleware/auth-response.ts`) removes the top-level `token` from Better Auth credential POST JSON so the HttpOnly cookie is the only browser credential; lazy workspace-membership repair in `resolveSession` (`ensureCustomerMembership` using cached `getDefaultWorkspaceId`) so `/me` cannot stay stuck at `409`; clearer API network/429 messages. P1 email verification/password reset (FR-AUTH-04) remains deferred (email delivery is a scope-freeze non-goal). Gates: `pnpm test` 118/118, `pnpm auth:verify` 69/69, `pnpm security:verify` 124/124, `pnpm e2e:verify` 35/35 (added registration flow + name-based design cleanup), `pnpm a11y:verify` 103/103, `pnpm ui:verify` 325/325, `pnpm agent-ui:verify` 65/65, `pnpm build`, `pnpm format:check`.
 - Day 20 free-tier artifacts: `render.yaml` Blueprint (Node `24.12.0`, free plan, Singapore, build `corepack enable && pnpm install --frozen-lockfile --prod=false`, start `pnpm --filter @furnigrid/api start`, health `/api/v1/health`, `NODE_ENV=production`, `TRUST_PROXY=2`, generated `BETTER_AUTH_SECRET`, `sync: false` placeholders for origins/Neon/Groq, free-tier rate-limit envs); `apps/web/vercel.json` (Next.js preset, workspace-root frozen-lockfile install, `@furnigrid/web` build); `.env.example` documents `TRUST_PROXY`; `scripts/verify-deployment.mjs` + root `pnpm deploy:verify` (36 static checks for the Blueprint, Vercel config, `/api/v1/*`-only proxy, web/server secret separation and runbook; `--base-url` adds a 40-check live smoke with optional real sign-in cookie/token checks); `docs/DEPLOYMENT.md` updated (blueprint steps, exact-origin rules, build-time `API_ORIGIN`, trust-proxy hops, session-token stripping, public verification, troubleshooting, checklist); `AGENTS.md` updated.
 - Local production smoke: `pnpm build`, API under `NODE_ENV=production` with `TRUST_PROXY=2`, web `next start` with the Next proxy on `:3000`; `pnpm deploy:verify -- --base-url http://localhost:3000` with the seeded demo account passed 76/76 (web CSP/HSTS and headers, `/register`, health `db: "up"`, PKR catalogue, ImgBB images, local GLB path, agent reachability, sign-in `HttpOnly; Secure; SameSite=Lax` first-party cookie, no `token` in sign-in JSON, `/me`, sign-out invalidation); `pnpm security:verify` 124/124 and `pnpm format:check` clean after the config changes.
-- Blocked on the public URL: `vercel whoami` is logged out, no Render API token/CLI session, and no git remote configured (`gh` is authenticated as `mehedihasan3000`). Remaining: push to GitHub, apply `render.yaml` on Render (free, Singapore), deploy Vercel with Root Directory `apps/web` and env from `docs/DEPLOYMENT.md` §3.2, set Render `WEB_ORIGIN` + `BETTER_AUTH_URL` to the exact Vercel origin, redeploy, run `pnpm deploy:verify -- --base-url <public URL>` plus the clean-browser walkthrough, then tick `docs/DEPLOYMENT.md` §13.
+- Public deployment (free tiers, $0): public repository pushed to GitHub (<https://github.com/mehedihasan3000/furnigrid>, `main`); Render Free web service `furnigrid-api` in Singapore (<https://furnigrid-api.onrender.com>) created with the `render.yaml` settings (Node 24.12.0, health `/api/v1/health`, `TRUST_PROXY=2`, generated `BETTER_AUTH_SECRET`, Neon pooled/direct URLs, Groq key, `WEB_ORIGIN` = `BETTER_AUTH_URL` = `https://furnigrid.vercel.app`); Vercel project `furnigrid` with Root Directory `apps/web`, Node 24.x, production deployment via CLI at <https://furnigrid.vercel.app> with only `API_ORIGIN=https://furnigrid-api.onrender.com` and `NEXT_PUBLIC_SITE_URL=https://furnigrid.vercel.app` (not Git-linked; repo push auto-deploys Render only). Neon migrations/seed in place (`pnpm db:verify` 44/44).
+- Live verification: `pnpm deploy:verify -- --base-url https://furnigrid.vercel.app` 76/76 with the seeded demo account (web CSP/HSTS/headers, `/register`, proxied health `db: "up"`, PKR catalogue, ImgBB images, local GLB path, agent reachability, sign-in sets `HttpOnly; Secure; SameSite=Lax` first-party cookie, sign-in JSON omits `token`, `/me` works, sign-out invalidates the cookie); `pnpm e2e:verify -- --base-url https://furnigrid.vercel.app` 35/35 in real Chrome/Edge (registration → CUSTOMER membership → studio PKR 162,000 → design save/reopen → quote submit/replay → admin Under review → privacy boundaries, with cleanup); live guest agent turn through Vercel → Render → Groq completed in ~2.3 s with one tool call, PKR-formatted answer, `fg_agent_guest` cookie, and cascade delete (`204`). Vercel applies the web production CSP headers to proxied `/api/v1/*` responses, while the direct Render origin returns Helmet's JSON-only CSP; `deploy:verify` accepts either strict policy.
+- Documentation: `docs/DEPLOYMENT.md` v1.2 records the live URLs, deployed settings and ticked §13 checklist; `docs/TEST_PLAN.md` marks the public-deployment criterion covered and adds Day 20 evidence; `AGENTS.md` updated with the live deployment facts.

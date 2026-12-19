@@ -1,7 +1,7 @@
 # FurniGrid — Deployment Guide
 
-**Version:** 1.1
-**Status:** Free-tier deployment runbook (Day 20)
+**Version:** 1.2
+**Status:** Deployed on free tiers (Day 20) — live at <https://furnigrid.vercel.app>
 **Source of truth:** [`FurniGrid_SRS.md`](../FurniGrid_SRS.md) (v1.1, §10)
 
 **Target cost: $0. No credit card on any service.**
@@ -10,25 +10,34 @@
 
 ## 1. Service Matrix
 
-| Component | Service | Region | Free-tier constraint |
-|---|---|---|---|
-| Web | Vercel Hobby | Global edge | 100 GB bandwidth/mo; non-commercial use; function duration limits |
-| API | Render Free Web Service | Singapore | ~15 min idle → spin down; ~1 min cold start; 512 MB RAM; ephemeral disk |
-| DB | Neon Free | Singapore | ~1 GB storage; 100 CU-hours/mo; scale-to-zero after ~5 min |
-| Images | ImgBB Free | Global | Image hosting only; direct links; no GLB hosting |
-| AI | Groq free tier | Global | Per-model rate limits; no paid fallback |
+| Component | Service                 | Region      | Free-tier constraint                                                    |
+| --------- | ----------------------- | ----------- | ----------------------------------------------------------------------- |
+| Web       | Vercel Hobby            | Global edge | 100 GB bandwidth/mo; non-commercial use; function duration limits       |
+| API       | Render Free Web Service | Singapore   | ~15 min idle → spin down; ~1 min cold start; 512 MB RAM; ephemeral disk |
+| DB        | Neon Free               | Singapore   | ~1 GB storage; 100 CU-hours/mo; scale-to-zero after ~5 min              |
+| Images    | ImgBB Free              | Global      | Image hosting only; direct links; no GLB hosting                        |
+| AI        | Groq free tier          | Global      | Per-model rate limits; no paid fallback                                 |
 
 > Do **not** use Render Free PostgreSQL: its free instance expires after 30 days.
+
+### Live reference deployment (Day 20)
+
+| Component | Where                                          | Notes                                                                                                                                                                                                                                                                                                                                 |
+| --------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web       | <https://furnigrid.vercel.app>                 | Vercel project `furnigrid`, Root Directory `apps/web`, Node 24.x, `API_ORIGIN=https://furnigrid-api.onrender.com`, `NEXT_PUBLIC_SITE_URL=https://furnigrid.vercel.app`. Deployed with `vercel deploy --prod` from the CLI and not Git-linked (install the Vercel GitHub App and run `vercel git connect` if push-to-deploy is wanted) |
+| API       | <https://furnigrid-api.onrender.com>           | Render Free web service `furnigrid-api` (Singapore, Node 24.12.0) created with the same settings as `render.yaml`; `WEB_ORIGIN` = `BETTER_AUTH_URL` = `https://furnigrid.vercel.app`, `TRUST_PROXY=2`, generated `BETTER_AUTH_SECRET`. Pushes to `main` auto-deploy                                                                   |
+| DB        | Neon Free (Singapore)                          | Pooled `DATABASE_URL` + direct `DIRECT_URL`; migrations applied and seed loaded (`pnpm db:verify` 44/44)                                                                                                                                                                                                                              |
+| Source    | <https://github.com/mehedihasan3000/furnigrid> | Public repository, branch `main`                                                                                                                                                                                                                                                                                                      |
 
 ---
 
 ## 2. Environments
 
-| Env | Web | API | DB | Purpose |
-|---|---|---|---|---|
-| Local | `localhost:3000` | `localhost:4000` | Neon branch or local Postgres | Development |
-| Preview | Vercel preview | Render (same service) | Neon (same branch) | Optional; may be skipped to save quota |
-| Demo | Vercel production | Render production | Neon main | Supervisor review |
+| Env     | Web               | API                   | DB                            | Purpose                                |
+| ------- | ----------------- | --------------------- | ----------------------------- | -------------------------------------- |
+| Local   | `localhost:3000`  | `localhost:4000`      | Neon branch or local Postgres | Development                            |
+| Preview | Vercel preview    | Render (same service) | Neon (same branch)            | Optional; may be skipped to save quota |
+| Demo    | Vercel production | Render production     | Neon main                     | Supervisor review                      |
 
 Keep one database for the demo. Use a Neon branch only if you need to reset without losing the demo data.
 
@@ -38,35 +47,35 @@ Keep one database for the demo. Use a Neon branch only if you need to reset with
 
 ### 3.1 API (Render)
 
-| Variable | Example | Notes |
-|---|---|---|
-| `NODE_VERSION` | `24.12.0` | Pinned so Render matches the workspace engine |
-| `NODE_ENV` | `production` | |
-| `PORT` | `10000` | Render provides it; read from `process.env.PORT` |
-| `TRUST_PROXY` | `2` | Reverse-proxy hops: Vercel → Render (see §5). Must be set to `2` on Render; the production default is also `2` |
-| `DATABASE_URL` | `postgresql://…@…-pooler.…/furnigrid?sslmode=require` | Pooled |
-| `DIRECT_URL` | `postgresql://…@…/furnigrid?sslmode=require` | Direct, migrations only |
-| `BETTER_AUTH_SECRET` | 32+ random bytes | `openssl rand -base64 32`; `render.yaml` uses `generateValue: true` |
-| `BETTER_AUTH_URL` | `https://furnigrid.vercel.app` | Must equal the final Vercel origin exactly |
-| `WEB_ORIGIN` | `https://furnigrid.vercel.app` | Must equal `BETTER_AUTH_URL`; Better Auth + CSRF origin allowlist |
-| `GROQ_API_KEY` | `gsk_…` | Never expose to web |
-| `GROQ_MODEL` | `openai/gpt-oss-120b` | Verified 16 Dec 2026; free tier is 10 RPM |
-| `AI_PROVIDER` | `groq` | `mock` for offline demo |
-| `RATE_LIMIT_WINDOW_MS` | `300000` | Public API window (validate/estimate/quotes) |
-| `RATE_LIMIT_MAX` | `60` | Tune per route |
-| `AUTH_RATE_LIMIT_WINDOW_MS` | `300000` | Shared sign-in/sign-up window |
-| `AUTH_RATE_LIMIT_MAX` | `20` | Per-IP credential attempts |
-| `AGENT_RATE_LIMIT_WINDOW_MS` | `300000` | Agent window |
-| `AGENT_RATE_LIMIT_MAX` | `10` | Per signed-in user |
-| `AGENT_RATE_LIMIT_IP_MAX` | `20` | Per guest IP |
+| Variable                     | Example                                               | Notes                                                                                                          |
+| ---------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `NODE_VERSION`               | `24.12.0`                                             | Pinned so Render matches the workspace engine                                                                  |
+| `NODE_ENV`                   | `production`                                          |                                                                                                                |
+| `PORT`                       | `10000`                                               | Render provides it; read from `process.env.PORT`                                                               |
+| `TRUST_PROXY`                | `2`                                                   | Reverse-proxy hops: Vercel → Render (see §5). Must be set to `2` on Render; the production default is also `2` |
+| `DATABASE_URL`               | `postgresql://…@…-pooler.…/furnigrid?sslmode=require` | Pooled                                                                                                         |
+| `DIRECT_URL`                 | `postgresql://…@…/furnigrid?sslmode=require`          | Direct, migrations only                                                                                        |
+| `BETTER_AUTH_SECRET`         | 32+ random bytes                                      | `openssl rand -base64 32`; `render.yaml` uses `generateValue: true`                                            |
+| `BETTER_AUTH_URL`            | `https://furnigrid.vercel.app`                        | Must equal the final Vercel origin exactly                                                                     |
+| `WEB_ORIGIN`                 | `https://furnigrid.vercel.app`                        | Must equal `BETTER_AUTH_URL`; Better Auth + CSRF origin allowlist                                              |
+| `GROQ_API_KEY`               | `gsk_…`                                               | Never expose to web                                                                                            |
+| `GROQ_MODEL`                 | `openai/gpt-oss-120b`                                 | Verified 16 Dec 2026; free tier is 10 RPM                                                                      |
+| `AI_PROVIDER`                | `groq`                                                | `mock` for offline demo                                                                                        |
+| `RATE_LIMIT_WINDOW_MS`       | `300000`                                              | Public API window (validate/estimate/quotes)                                                                   |
+| `RATE_LIMIT_MAX`             | `60`                                                  | Tune per route                                                                                                 |
+| `AUTH_RATE_LIMIT_WINDOW_MS`  | `300000`                                              | Shared sign-in/sign-up window                                                                                  |
+| `AUTH_RATE_LIMIT_MAX`        | `20`                                                  | Per-IP credential attempts                                                                                     |
+| `AGENT_RATE_LIMIT_WINDOW_MS` | `300000`                                              | Agent window                                                                                                   |
+| `AGENT_RATE_LIMIT_MAX`       | `10`                                                  | Per signed-in user                                                                                             |
+| `AGENT_RATE_LIMIT_IP_MAX`    | `20`                                                  | Per guest IP                                                                                                   |
 
 ### 3.2 Web (Vercel)
 
-| Variable | Example | Notes |
-|---|---|---|
-| `API_ORIGIN` | `https://furnigrid-api.onrender.com` | Used by the `/api/v1/*` rewrite. **Read at build time**, so set it in Vercel before building (Production + Preview) and redeploy after changing it |
-| `NEXT_PUBLIC_SITE_URL` | `https://furnigrid.vercel.app` | Canonical/OG; same origin as `WEB_ORIGIN` |
-| `NEXT_PUBLIC_IMG_FALLBACK` | `/fallback/executive-desk.svg` | Local placeholder (optional) |
+| Variable                   | Example                              | Notes                                                                                                                                              |
+| -------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_ORIGIN`               | `https://furnigrid-api.onrender.com` | Used by the `/api/v1/*` rewrite. **Read at build time**, so set it in Vercel before building (Production + Preview) and redeploy after changing it |
+| `NEXT_PUBLIC_SITE_URL`     | `https://furnigrid.vercel.app`       | Canonical/OG; same origin as `WEB_ORIGIN`                                                                                                          |
+| `NEXT_PUBLIC_IMG_FALLBACK` | `/fallback/executive-desk.svg`       | Local placeholder (optional)                                                                                                                       |
 
 **Never** put `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET`, `GROQ_API_KEY`, `IMGBB_API_KEY`, or the seed passwords in Vercel. The web app must not need them; `pnpm deploy:verify` and `pnpm security:verify` scan the web sources and built client bundle for server-only secret names/values. Use Node.js **24.x** in the Vercel project settings.
 
@@ -140,7 +149,9 @@ VERIFY_DEPLOY_EMAIL=demo@furnigrid.pk VERIFY_DEPLOY_PASSWORD=<seed-password> \
   pnpm deploy:verify -- --base-url https://<vercel-domain>
 ```
 
-The live check asserts the web security headers/CSP/HSTS, `/register`, `/api/v1/health` (`db: "up"`), PKR catalogue data, ImgBB image URLs, local GLB path, agent reachability, and — when credentials are supplied — that sign-in sets an `HttpOnly; Secure; SameSite=Lax` first-party cookie, omits the raw `token` from the JSON body, `/api/v1/me` resolves through the proxy, and sign-out invalidates the cookie.
+The live check (76 checks against the public URL) asserts the web security headers/CSP/HSTS, `/register`, `/api/v1/health` (`db: "up"`), PKR catalogue data, ImgBB image URLs, local GLB path, agent reachability, and — when credentials are supplied — that sign-in sets an `HttpOnly; Secure; SameSite=Lax` first-party cookie, omits the raw `token` from the JSON body, `/api/v1/me` resolves through the proxy, and sign-out invalidates the cookie. `pnpm e2e:verify -- --base-url https://furnigrid.vercel.app` additionally drives real Chrome/Edge through registration, studio pricing, design save/reopen, quote submission/replay, admin review and privacy boundaries (35/35 on the live URL).
+
+Vercel applies the web project's strict production CSP headers to proxied `/api/v1/*` responses (so they match the homepage CSP); the direct Render origin still returns Helmet's JSON-only `default-src 'none'` CSP. `pnpm deploy:verify` accepts either strict policy.
 
 Then walk the demo in a clean/incognito browser: `/register` creates a CUSTOMER account, sign in, configure and save a design, submit a quote, open the admin review queue with the seeded admin, and send one agent message. `pnpm db:verify` (against Neon) confirms seed data. The full suites (`pnpm auth:verify`, `pnpm e2e:verify`, `pnpm security:verify`, `pnpm a11y:verify`, `pnpm ui:verify`, `pnpm agent-ui:verify`, `pnpm agent:verify`) can be pointed at the public URL with `--base-url https://<vercel-domain>` where supported; provider-driven agent turns and rate-limit windows run in-process only.
 
@@ -249,22 +260,22 @@ Do **not** build an uptime-ping loop to keep Render awake — it is unnecessary 
 
 ## 9. Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| 401 on every write | Cookie not set / wrong origin | Check `BETTER_AUTH_URL`, `SameSite`, HTTPS, proxy headers; confirm sign-in `Set-Cookie` has `Secure` and the browser is on the Vercel HTTPS origin |
-| 403 "Invalid origin" on sign-in | `WEB_ORIGIN` mismatch | Set `WEB_ORIGIN` and `BETTER_AUTH_URL` to the exact Vercel origin (same value, no trailing slash) and redeploy Render |
-| Every visitor shares one rate-limit bucket / 429s after a few requests | `trust proxy` hop count wrong | Keep `TRUST_PROXY=2` in production (Vercel → Render); check `render.yaml` or the Render env |
-| `/api/v1/*` returns 404/500 on Vercel | `API_ORIGIN` missing at build time or wrong Render URL | Set `API_ORIGIN=https://<render-service>.onrender.com` in Vercel and redeploy |
-| Vercel build cannot resolve `@furnigrid/contracts` | Root directory or workspace install wrong | Root Directory `apps/web`, keep "Include files outside of the Root Directory" enabled, let `apps/web/vercel.json` run the workspace install/build |
-| `/register` missing | Old web deployment | Redeploy Vercel from a commit that includes `apps/web/app/register` |
-| `P1001` DB unreachable | Neon suspended or wrong string | Use pooled URL at runtime, direct for migrations |
-| Images broken | ImgBB link expired or hotlink blocked | Re-upload; keep local fallback |
-| GLB 404 | Wrong path or not committed | Check `apps/web/public/models/` and the built output |
-| Agent 502 | Groq key/rate limit | Verify key, model name, and quota |
-| Agent 503 disabled | `GROQ_API_KEY` / `AI_PROVIDER` missing on Render | Set `GROQ_API_KEY` and `AI_PROVIDER=groq` on the API service only |
-| Slow first request | Render cold start | Warm up; show loading state |
-| Build fails on Prisma | Client not generated | `postinstall` runs `prisma generate`; ensure the build installs with `--prod=false` |
-| Migrations fail on Render | Using pooled URL | Use `DIRECT_URL` for `migrate deploy` |
+| Symptom                                                                | Likely cause                                           | Fix                                                                                                                                                |
+| ---------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 401 on every write                                                     | Cookie not set / wrong origin                          | Check `BETTER_AUTH_URL`, `SameSite`, HTTPS, proxy headers; confirm sign-in `Set-Cookie` has `Secure` and the browser is on the Vercel HTTPS origin |
+| 403 "Invalid origin" on sign-in                                        | `WEB_ORIGIN` mismatch                                  | Set `WEB_ORIGIN` and `BETTER_AUTH_URL` to the exact Vercel origin (same value, no trailing slash) and redeploy Render                              |
+| Every visitor shares one rate-limit bucket / 429s after a few requests | `trust proxy` hop count wrong                          | Keep `TRUST_PROXY=2` in production (Vercel → Render); check `render.yaml` or the Render env                                                        |
+| `/api/v1/*` returns 404/500 on Vercel                                  | `API_ORIGIN` missing at build time or wrong Render URL | Set `API_ORIGIN=https://<render-service>.onrender.com` in Vercel and redeploy                                                                      |
+| Vercel build cannot resolve `@furnigrid/contracts`                     | Root directory or workspace install wrong              | Root Directory `apps/web`, keep "Include files outside of the Root Directory" enabled, let `apps/web/vercel.json` run the workspace install/build  |
+| `/register` missing                                                    | Old web deployment                                     | Redeploy Vercel from a commit that includes `apps/web/app/register`                                                                                |
+| `P1001` DB unreachable                                                 | Neon suspended or wrong string                         | Use pooled URL at runtime, direct for migrations                                                                                                   |
+| Images broken                                                          | ImgBB link expired or hotlink blocked                  | Re-upload; keep local fallback                                                                                                                     |
+| GLB 404                                                                | Wrong path or not committed                            | Check `apps/web/public/models/` and the built output                                                                                               |
+| Agent 502                                                              | Groq key/rate limit                                    | Verify key, model name, and quota                                                                                                                  |
+| Agent 503 disabled                                                     | `GROQ_API_KEY` / `AI_PROVIDER` missing on Render       | Set `GROQ_API_KEY` and `AI_PROVIDER=groq` on the API service only                                                                                  |
+| Slow first request                                                     | Render cold start                                      | Warm up; show loading state                                                                                                                        |
+| Build fails on Prisma                                                  | Client not generated                                   | `postinstall` runs `prisma generate`; ensure the build installs with `--prod=false`                                                                |
+| Migrations fail on Render                                              | Using pooled URL                                       | Use `DIRECT_URL` for `migrate deploy`                                                                                                              |
 
 ---
 
@@ -329,15 +340,15 @@ Prepared in the repository (verified by `pnpm deploy:verify`):
 
 Public deployment (tick when the live URL is up):
 
-- [ ] Neon project created; pooled + direct URLs stored.
-- [ ] Render service deployed from `render.yaml`; health check green; `WEB_ORIGIN` = `BETTER_AUTH_URL` = final Vercel origin.
-- [ ] Migrations and seed applied; `pnpm db:verify` passes.
-- [ ] Vercel deployed; `API_ORIGIN` and `NEXT_PUBLIC_SITE_URL` set.
-- [ ] `pnpm deploy:verify -- --base-url https://<vercel-domain>` passes (with sign-in credentials).
-- [ ] `/api/v1/*` proxy works from a clean browser.
-- [ ] `/register`, login, save design, quote, admin, and agent flows pass on the public URL.
-- [ ] Session cookie shows `HttpOnly`, `Secure`, `SameSite=Lax` on the public origin.
-- [ ] Images load from ImgBB; GLB loads from Vercel.
-- [ ] No secret appears in the web bundle.
-- [ ] Demo warm-up routine rehearsed.
-- [ ] Total cost: $0.
+- [x] Neon project created; pooled + direct URLs stored.
+- [x] Render service deployed from `render.yaml`; health check green; `WEB_ORIGIN` = `BETTER_AUTH_URL` = final Vercel origin (`https://furnigrid.vercel.app`).
+- [x] Migrations and seed applied; `pnpm db:verify` passes.
+- [x] Vercel deployed; `API_ORIGIN` and `NEXT_PUBLIC_SITE_URL` set.
+- [x] `pnpm deploy:verify -- --base-url https://furnigrid.vercel.app` passes (76/76 with sign-in credentials).
+- [x] `/api/v1/*` proxy works from a clean browser (health `db: "up"`, catalogue, pricing, agent).
+- [x] `/register`, login, save design, quote, admin, and agent flows pass on the public URL (`pnpm e2e:verify -- --base-url https://furnigrid.vercel.app` 35/35; live Groq agent turn with one tool call).
+- [x] Session cookie shows `HttpOnly`, `Secure`, `SameSite=Lax` on the public origin (sign-in JSON omits `token`).
+- [x] Images load from ImgBB; GLB loads from Vercel.
+- [x] No secret appears in the web bundle (only `API_ORIGIN` and `NEXT_PUBLIC_SITE_URL` are set on Vercel).
+- [x] Demo warm-up routine rehearsed (register → sign in → configure → save → quote → admin → agent).
+- [x] Total cost: $0.
