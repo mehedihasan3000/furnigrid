@@ -105,8 +105,10 @@ function verifyStatic() {
     /healthCheckPath:\s*\/api\/v1\/health\b/.test(render),
   );
   check(
-    "build enables corepack and installs from the frozen lockfile with dev deps",
-    /buildCommand:.*corepack enable.*pnpm install --frozen-lockfile --prod=false/.test(render),
+    "build enables corepack, installs from the frozen lockfile with dev deps and generates the Prisma client",
+    /buildCommand:.*corepack enable.*pnpm install --frozen-lockfile --prod=false && pnpm db:generate/.test(
+      render,
+    ),
   );
   check(
     "start command runs the API workspace package",

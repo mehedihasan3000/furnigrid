@@ -14,7 +14,9 @@ services:
     region: singapore
     branch: main
     autoDeploy: true
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false
+    # Explicitly regenerate the git-ignored Prisma client: a cached install
+    # ("Already up to date") skips the root postinstall hook on later deploys.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm db:generate
     startCommand: pnpm --filter @furnigrid/api start
     healthCheckPath: /api/v1/health
     envVars:
