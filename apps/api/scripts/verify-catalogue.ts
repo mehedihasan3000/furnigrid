@@ -310,13 +310,23 @@ async function main() {
     );
 
     const chairDetail = await get(baseUrl, "/api/v1/products/lahore-lounge-chair");
-    equals("image-only detail status", chairDetail.status, 200);
+    equals("showcase detail status", chairDetail.status, 200);
     const parsedChair = productDetailSchema.safeParse(chairDetail.body);
-    check("image-only detail validates", parsedChair.success);
+    check("showcase detail validates", parsedChair.success);
     if (parsedChair.success) {
-      equals("image-only model is null", parsedChair.data.model, null);
-      equals("image-only has no option groups", parsedChair.data.optionGroups.length, 0);
-      check("image-only still has an image", parsedChair.data.images.length >= 1);
+      const chairModel = parsedChair.data.model;
+      check("showcase detail has a 3D model", chairModel !== null);
+      if (chairModel) {
+        equals(
+          "showcase model is the Poly Haven glTF",
+          chairModel.url,
+          "/models/polyhaven/armchair-01/ArmChair_01_1k.gltf",
+        );
+        equals("showcase model license", chairModel.license, "CC0");
+        check("showcase model has attribution", Boolean(chairModel.attribution));
+      }
+      equals("showcase has no option groups", parsedChair.data.optionGroups.length, 0);
+      check("showcase still has an image", parsedChair.data.images.length >= 1);
     }
 
     const missingDetail = await get(baseUrl, "/api/v1/products/no-such-piece");

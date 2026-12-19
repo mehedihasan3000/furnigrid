@@ -874,7 +874,7 @@ export function AgentPanel({
                       setInput(brief);
                       inputRef.current?.focus();
                     }}
-                    className="inline-flex min-h-11 max-w-full items-center justify-center rounded-full border border-line bg-surface px-3 py-1 text-left text-[11px] text-muted transition-colors hover:border-bronze hover:text-ink"
+                    className="inline-flex min-h-12 max-w-full items-center justify-center rounded-full border border-line bg-surface px-3 py-1 text-left text-[11px] text-muted transition-colors hover:border-bronze hover:text-ink"
                   >
                     {brief}
                   </button>
@@ -907,7 +907,7 @@ export function AgentPanel({
               <button
                 type="submit"
                 disabled={pending || Boolean(unavailable) || input.trim().length === 0}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-terracotta px-4 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {pending ? "Asking..." : "Ask agent"}
               </button>

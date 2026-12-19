@@ -219,8 +219,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
               </h2>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-muted">
-              This is the real seeded GLB, orbitable and zoomable. It loads only when you reach it,
-              and falls back to the product image when WebGL is unavailable.
+              This is the real seeded 3D model, orbitable and zoomable. It loads only when you reach
+              it, and falls back to the product image when WebGL is unavailable.
             </p>
           </div>
 
@@ -285,12 +285,12 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
             id="image-only-heading"
             className="font-display text-3xl font-medium tracking-tight sm:text-4xl"
           >
-            An image-only piece.
+            {product.model ? "A closer look, in 3D." : "An image-only piece."}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-            The demo configurator is built around the Executive Desk with a free-license 3D model.
-            This piece is a catalogue entry with a starting estimate, so there is nothing to
-            configure yet - and nothing to pay.
+            {product.model
+              ? "The free-license 3D model above can be orbited and zoomed, but this piece has no configurable options yet - so there is no total to build up and nothing to pay."
+              : "This piece is a catalogue entry with a starting estimate and no 3D model, so there is nothing to configure yet - and nothing to pay."}
           </p>
           <Link
             href="/collections"

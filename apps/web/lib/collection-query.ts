@@ -15,16 +15,21 @@ export const COLLECTION_SORTS = [
 
 export type CollectionSort = (typeof COLLECTION_SORTS)[number]["key"];
 
+/** Three rows of three at the desktop grid width. */
+export const COLLECTION_PAGE_SIZE = 9;
+
 export type CollectionQuery = {
   category?: string;
   q?: string;
   sort: CollectionSort;
+  page: number;
 };
 
 type RawParams = {
   category?: string | string[];
   q?: string | string[];
   sort?: string | string[];
+  page?: string | string[];
 };
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
@@ -34,11 +39,13 @@ export function parseCollectionQuery(raw: RawParams): CollectionQuery {
   const sort = COLLECTION_SORTS.some((option) => option.key === sortParam)
     ? (sortParam as CollectionSort)
     : "featured";
+  const pageParam = Number.parseInt(first(raw.page) ?? "", 10);
 
   return {
     category: first(raw.category)?.trim().toLowerCase() || undefined,
     q: first(raw.q)?.trim() || undefined,
     sort,
+    page: Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1,
   };
 }
 
@@ -48,10 +55,17 @@ export function collectionHref(
   patch: Partial<CollectionQuery> = {},
 ): string {
   const next = { ...query, ...patch };
+  // Changing what is shown always returns to the first page. Explicit page
+  // patches (the pagination links) are left alone.
+  if (("category" in patch || "q" in patch || "sort" in patch) && !("page" in patch)) {
+    next.page = 1;
+  }
+
   const params = new URLSearchParams();
   if (next.category) params.set("category", next.category);
   if (next.q) params.set("q", next.q);
   if (next.sort && next.sort !== "featured") params.set("sort", next.sort);
+  if (next.page > 1) params.set("page", String(next.page));
   const search = params.toString();
   return search ? `/collections?${search}` : "/collections";
 }
@@ -89,4 +103,35 @@ export function applyCollectionQuery(
     default:
       return result;
   }
+}
+
+export type CollectionPage = {
+  items: ProductSummary[];
+  /** The requested page clamped into the available range. */
+  page: number;
+  totalPages: number;
+  total: number;
+  from: number;
+  to: number;
+};
+
+/** Slice the filtered list into fixed pages, clamping out-of-range requests. */
+export function paginateCollection(
+  products: ProductSummary[],
+  requestedPage: number,
+): CollectionPage {
+  const total = products.length;
+  const totalPages = Math.max(1, Math.ceil(total / COLLECTION_PAGE_SIZE));
+  const page = Math.min(Math.max(requestedPage, 1), totalPages);
+  const start = (page - 1) * COLLECTION_PAGE_SIZE;
+  const items = products.slice(start, start + COLLECTION_PAGE_SIZE);
+
+  return {
+    items,
+    page,
+    totalPages,
+    total,
+    from: total === 0 ? 0 : start + 1,
+    to: start + items.length,
+  };
 }

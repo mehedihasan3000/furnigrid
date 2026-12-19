@@ -67,11 +67,15 @@ export function CollectionToolbar({
   tiles,
   total,
   filtered,
+  from,
+  to,
 }: {
   query: CollectionQuery;
   tiles: CategoryTile[];
   total: number;
   filtered: number;
+  from: number;
+  to: number;
 }) {
   const categoryLabel = tiles.find((tile) => tile.key === query.category)?.label;
   const sortLabel = COLLECTION_SORTS.find((option) => option.key === query.sort)?.label;
@@ -178,8 +182,20 @@ export function CollectionToolbar({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <p className="text-xs text-muted" role="status">
-          Showing <span className="font-semibold text-ink">{filtered}</span> of {total}{" "}
-          {total === 1 ? "piece" : "pieces"}
+          {filtered === 0 ? (
+            "No pieces match this view"
+          ) : (
+            <>
+              Showing{" "}
+              <span className="font-semibold text-ink">
+                {from}
+                {to > from ? `-${to}` : ""}
+              </span>{" "}
+              of <span className="font-semibold text-ink">{filtered}</span>{" "}
+              {filtered === 1 ? "piece" : "pieces"}
+              {filtered !== total ? <> from {total} in the collection</> : null}
+            </>
+          )}
           {query.q ? (
             <>
               {" "}

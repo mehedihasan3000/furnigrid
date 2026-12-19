@@ -88,10 +88,16 @@ function DeskModel({
     });
 
     // The GLB is floor-centred but its origin is not exactly y=0, so sit it on
-    // the shadow plane and centre it on x/z instead of guessing offsets.
+    // the shadow plane and centre it on x/z instead of guessing offsets. Models
+    // come from different libraries with different units, so normalise the
+    // largest dimension to keep every product framed at the same visual size.
     const box = new THREE.Box3().setFromObject(clone);
     const center = box.getCenter(new THREE.Vector3());
-    clone.position.set(-center.x, -box.min.y, -center.z);
+    const size = box.getSize(new THREE.Vector3());
+    const maxDimension = Math.max(size.x, size.y, size.z);
+    const scale = maxDimension > 0 ? 1.55 / maxDimension : 1;
+    clone.scale.setScalar(scale);
+    clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
 
     return { model: clone, materials: clonedMaterials };
   }, [scene, lowPower]);

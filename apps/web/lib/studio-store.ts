@@ -107,17 +107,18 @@ export const useStudioStore = create<StudioState>((set, get) => ({
 
   init({ productId, schemaVersion, groups }) {
     inFlight?.abort();
+    const hasOptions = groups.length > 0;
     set({
       productId,
       schemaVersion,
       selections: defaultSelections(groups),
       lastValid: null,
-      status: "checking",
+      status: hasOptions ? "checking" : "idle",
       violations: [],
       estimate: null,
       savedSnapshot: null,
     });
-    void get().validate();
+    if (hasOptions) void get().validate();
   },
 
   select(groupKey, optionKey) {

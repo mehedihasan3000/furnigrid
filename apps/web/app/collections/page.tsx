@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CollectionHero } from "@/components/collections/collection-hero";
+import { CollectionPagination } from "@/components/collections/collection-pagination";
 import { CollectionToolbar } from "@/components/collections/collection-toolbar";
 import { ProductCard } from "@/components/product-card";
 import { RefreshButton } from "@/components/refresh-button";
 import { categoryTiles, fetchCatalogue } from "@/lib/catalogue";
-import { applyCollectionQuery, parseCollectionQuery } from "@/lib/collection-query";
+import {
+  applyCollectionQuery,
+  paginateCollection,
+  parseCollectionQuery,
+} from "@/lib/collection-query";
 
 export const metadata: Metadata = {
   title: "Collections",
@@ -21,6 +26,7 @@ type CollectionsPageProps = {
     category?: string | string[];
     q?: string | string[];
     sort?: string | string[];
+    page?: string | string[];
   }>;
 };
 
@@ -76,6 +82,7 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
   const { products } = catalogue;
   const tiles = categoryTiles(products);
   const filtered = applyCollectionQuery(products, query);
+  const pagination = paginateCollection(filtered, query.page);
   const studioProduct =
     products.find((product) => product.slug === "executive-desk") ?? products[0];
 
@@ -112,6 +119,8 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
             tiles={tiles}
             total={products.length}
             filtered={filtered.length}
+            from={pagination.from}
+            to={pagination.to}
           />
         </div>
 
@@ -133,11 +142,17 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
           </div>
         ) : (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((product, index) => (
+            {pagination.items.map((product, index) => (
               <ProductCard key={product.id} product={product} index={index} />
             ))}
           </div>
         )}
+
+        <CollectionPagination
+          query={query}
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+        />
       </section>
 
       <section className="mt-16 border-y border-line/80 bg-surface/70">

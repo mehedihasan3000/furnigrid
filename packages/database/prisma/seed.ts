@@ -434,6 +434,13 @@ async function seedCatalogue() {
       category: "chairs",
       basePriceMinor: 4_500_000,
       image: "/fallback/lounge-chair.svg",
+      model: {
+        url: "/models/polyhaven/armchair-01/ArmChair_01_1k.gltf",
+        license: "CC0",
+        author: "Kirill Sannikov",
+        source: "https://polyhaven.com/a/ArmChair_01",
+        attribution: '"Arm Chair 01" by Kirill Sannikov, CC0, via Poly Haven.',
+      },
     },
     {
       id: ID.table,
@@ -443,6 +450,13 @@ async function seedCatalogue() {
       category: "tables",
       basePriceMinor: 2_200_000,
       image: "/fallback/side-table.svg",
+      model: {
+        url: "/models/polyhaven/wooden-table-02/WoodenTable_02_1k.gltf",
+        license: "CC0",
+        author: "Fran Calvente",
+        source: "https://polyhaven.com/a/WoodenTable_02",
+        attribution: '"Wooden Table 02" by Fran Calvente, CC0, via Poly Haven.',
+      },
     },
   ];
 
@@ -476,6 +490,23 @@ async function seedCatalogue() {
         ...imageAssetFor(item.slug, item.image, item.name),
       },
     });
+    if (item.model) {
+      await prisma.productAsset.create({
+        data: {
+          productId: row.id,
+          type: "MODEL",
+          url: item.model.url,
+          altText: `${item.name} 3D model`,
+          sortOrder: 0,
+          metadata: {
+            license: item.model.license,
+            author: item.model.author,
+            source: item.model.source,
+            attribution: item.model.attribution,
+          },
+        },
+      });
+    }
   }
 
   return product;

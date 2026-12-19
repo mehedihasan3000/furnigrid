@@ -44,7 +44,7 @@ export default function CollectionsLoading() {
           ))}
         </div>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((index) => (
+          {Array.from({ length: 9 }, (_, index) => (
             <div key={index} className="overflow-hidden rounded-3xl border border-line bg-surface">
               <div className="aspect-[4/3] animate-pulse bg-line/50" />
               <div className="p-5">

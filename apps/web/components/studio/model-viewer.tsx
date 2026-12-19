@@ -521,8 +521,8 @@ export function ModelViewer({
 
       <figcaption className="border-t border-line px-4 py-3 text-xs leading-relaxed text-muted sm:px-5">
         Drag to orbit, scroll to zoom. Keyboard users can use the zoom and reset buttons, or switch
-        to the 2D product image. The model is the real seeded GLB (70 KB), loaded lazily and
-        rendered on demand to save battery.
+        to the 2D product image. The model is the real seeded 3D asset, loaded lazily and rendered
+        on demand to save battery.
       </figcaption>
     </figure>
   );
