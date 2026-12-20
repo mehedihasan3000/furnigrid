@@ -14,12 +14,14 @@ const isProduction = process.env.NODE_ENV === "production";
  * ImgBB images, bundled fallback SVGs, and the self-hosted next/font files.
  * Next.js inlines its hydration bootstrap and style attributes, so
  * `'unsafe-inline'` is required for script/style in the App Router; no
- * third-party script or connect origin is allowed. Development additionally
- * permits the Turbopack HMR websocket and eval for hot reloading.
+ * third-party script or connect origin is allowed. `'wasm-unsafe-eval'`
+ * permits WebAssembly compilation only (no JavaScript eval) for the 3D
+ * loader's bundled Meshopt decoder. Development additionally permits the
+ * Turbopack HMR websocket and eval for hot reloading.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isProduction ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://i.ibb.co",
   "font-src 'self' data:",
