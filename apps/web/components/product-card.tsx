@@ -8,6 +8,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductSummary; i
   return (
     <Link
       href={`/products/${product.slug}`}
+      data-product-card={product.slug}
       style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
       className="motion-card motion-hover-lift group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_1px_2px_rgba(28,26,23,0.05),0_12px_32px_rgba(28,26,23,0.06)] hover:border-bronze/60 hover:shadow-[0_1px_2px_rgba(28,26,23,0.06),0_24px_54px_rgba(28,26,23,0.12)]"
     >

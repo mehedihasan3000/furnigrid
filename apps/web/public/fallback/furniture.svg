@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Furniture image unavailable">
+  <rect width="800" height="600" fill="#f6f1e8" />
+  <ellipse cx="400" cy="505" rx="220" ry="26" fill="#e7dfd2" />
+  <g fill="none" stroke="#6b4a32" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M305 465V330a95 95 0 0 1 190 0v135" />
+    <path d="M272 398v-58a128 128 0 0 1 256 0v58" />
+    <path d="M272 398h256" />
+    <path d="M305 465h190" />
+  </g>
+  <rect x="330" y="355" width="140" height="72" rx="22" fill="#c0562f" opacity="0.82" />
+</svg>

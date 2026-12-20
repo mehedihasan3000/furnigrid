@@ -515,9 +515,14 @@ export function ModelViewer({
           </p>
 
           <PriceSummary />
-          <AgentPanel productId={productId} schemaVersion={schemaVersion} />
         </div>
       ) : null}
+
+      {/* The design agent is not tied to configurable options: every product
+          with a 3D model gets it, including image-only catalogue pieces. */}
+      <div className="border-t border-line px-4 py-4 sm:px-5">
+        <AgentPanel productId={productId} schemaVersion={schemaVersion} />
+      </div>
 
       <figcaption className="border-t border-line px-4 py-3 text-xs leading-relaxed text-muted sm:px-5">
         Drag to orbit, scroll to zoom. Keyboard users can use the zoom and reset buttons, or switch

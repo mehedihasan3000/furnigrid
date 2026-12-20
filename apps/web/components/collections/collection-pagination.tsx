@@ -65,6 +65,7 @@ export function CollectionPagination({
             <Link
               href={collectionHref(query, { page: previous })}
               rel="prev"
+              aria-label="Previous page"
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-bronze"
             >
               <Chevron direction="left" />
@@ -109,6 +110,7 @@ export function CollectionPagination({
             <Link
               href={collectionHref(query, { page: next })}
               rel="next"
+              aria-label="Next page"
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-bronze"
             >
               <span className="hidden sm:inline">Next</span>
