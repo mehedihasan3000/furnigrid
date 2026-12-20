@@ -1,4 +1,3 @@
-import { formatPkr } from "@furnigrid/contracts";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -66,7 +65,6 @@ export default async function HomePage() {
   // the full catalogue here would grow with the catalogue (SRS A§11.3).
   const catalogue = await fetchCatalogue({ limit: 3 });
   const products = catalogue.ok ? catalogue.products : [];
-  const desk = products.find((product) => product.slug === "executive-desk");
   const categories = categoryTiles(products);
   const featured = products.slice(0, 3);
 
@@ -86,8 +84,7 @@ export default async function HomePage() {
               <span className="text-terracotta">Know the price.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
-              FurniGrid is a demo studio for made-to-order furniture. Choose a finish, hardware, and
-              storage, watch the 3D model update, and get a PKR estimate you can turn into a quote.
+              Browse the collection, change finishes and storage in 3D, and get a server-checked estimate before you request a quote.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -106,18 +103,19 @@ export default async function HomePage() {
             </div>
 
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
-              <li>Integer-paisa pricing</li>
-              <li>Real seeded 3D model</li>
+              <li>PKR pricing</li>
+              <li>Real 3D model</li>
               <li>Quote-first workflow</li>
             </ul>
           </div>
           {/* /imageUrl={desk?.imageUrl ?? "/fallback/executive-desk.png"} */}
           <HeroShowcase
-            imageUrl={"/fallback/executive-desk.png"}
-            imageAlt="Executive desk in the FurniGrid studio"
-            modelUrl="/models/executive-desk.glb"
-            priceLabel={desk ? formatPkr(desk.basePrice.amountMinor) : null}
-            productSlug="executive-desk"
+            imageUrl="/fallback/hero-lounge-set.png"
+            imageAlt="A modern curved cream sofa with an orange accent chair on a round plinth"
+            imageWidth={1280}
+            imageHeight={640}
+            modelUrl="/models/polyhaven/karachi-sofa/Sofa_01_1k.gltf"
+            aspectClassName="aspect-[2/1]"
           />
         </div>
       </section>

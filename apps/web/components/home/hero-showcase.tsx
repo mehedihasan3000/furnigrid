@@ -1,22 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { Component, useCallback, useState, type ReactNode } from "react";
 
-import { FINISH_STYLES } from "@/lib/desk-materials";
-
 /**
- * Hero showcase for the Executive Desk: a static 3D-looking render by default,
- * with an interactive 3D view that loads only when the visitor asks for it.
- * Keeping the GLB and the three.js chunk off the initial homepage protects LCP
- * and the documented "no 3D preload on the homepage" performance decision
- * (SRS NFR-PERF-02/06) while still giving the hero a real 360-degree model.
+ * Hero showcase: a static 3D-looking render by default, with an interactive 3D
+ * view that loads only when the visitor clicks the furniture. Keeping the model
+ * and the three.js chunk off the initial homepage protects LCP and the
+ * documented "no 3D preload on the homepage" performance decision
+ * (SRS NFR-PERF-02/06).
  *
- * The static state is intentionally not a card: the furniture sits directly on
- * the hero canvas with floating controls, like the UI reference. Only the
- * interactive 3D state gets a bordered container, where the frame helps the
- * canvas read as an interactive surface.
+ * The showcase is just the image stage: no title, caption, or CTA below it.
+ * The image itself is the 3D affordance, the badge sits top-centre, and the AR
+ * control floats at the right edge.
  */
 
 const HeroCanvas = dynamic(() => import("./hero-canvas"), {
@@ -24,19 +20,13 @@ const HeroCanvas = dynamic(() => import("./hero-canvas"), {
   loading: () => <StageSpinner label="Loading the 3D preview..." />,
 });
 
-const FINISHES = [
-  { key: "sheesham", label: "Sheesham" },
-  { key: "walnut", label: "Walnut" },
-  { key: "oak", label: "Oak" },
-  { key: "black", label: "Matte black" },
-] as const;
-
 type HeroShowcaseProps = {
   imageUrl: string;
   imageAlt: string;
+  imageWidth?: number;
+  imageHeight?: number;
   modelUrl: string;
-  priceLabel: string | null;
-  productSlug: string;
+  aspectClassName?: string;
 };
 
 class CanvasErrorBoundary extends Component<
@@ -62,11 +52,40 @@ function StageSpinner({ label }: { label: string }) {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-canvas/60"
+      className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-canvas/50"
     >
       <div className="size-9 animate-pulse rounded-full border-4 border-line border-t-bronze" />
       <p className="text-[10px] uppercase tracking-[0.18em] text-muted">{label}</p>
     </div>
+  );
+}
+
+/** Solid AR glyph - filled cube inside viewfinder corners. */
+function ArIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8v2H5.5a.5.5 0 0 0-.5.5V8H3Zm13-5h2.5A2.5 2.5 0 0 1 21 5.5V8h-2V5.5a.5.5 0 0 0-.5-.5H16V3ZM3 16h2v2.5a.5.5 0 0 0 .5.5H8v2H5.5A2.5 2.5 0 0 1 3 18.5V16Zm18 0v2.5a2.5 2.5 0 0 1-2.5 2.5H16v-2h2.5a.5.5 0 0 0 .5-.5V16h2Z" />
+      <path d="M12 6.5 17 9v6l-5 2.5L7 15V9l5-2.5Zm0 2.2L8.8 10l3.2 1.6 3.2-1.6L12 8.7Zm-3.2 3v3.5l2.2 1.1v-3.5l-2.2-1.1Zm4.4 4.6 2.2-1.1v-3.5l-2.2 1.1v3.5Z" />
+    </svg>
+  );
+}
+
+function PhotoIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+      <circle cx="8.5" cy="9.5" r="1.6" />
+      <path d="m4 17 5-5 4 4 2.5-2.5L20 18" />
+    </svg>
   );
 }
 
@@ -86,27 +105,29 @@ function detectWebgl(): boolean {
 export function HeroShowcase({
   imageUrl,
   imageAlt,
+  imageWidth = 1200,
+  imageHeight = 800,
   modelUrl,
-  priceLabel,
-  productSlug,
+  aspectClassName = "aspect-[3/2]",
 }: HeroShowcaseProps) {
   const [mode, setMode] = useState<"image" | "3d">("image");
-  const [finish, setFinish] = useState<string>("sheesham");
   const [ready, setReady] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [arOpen, setArOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   const handleReady = useCallback(() => setReady(true), []);
 
   const open3d = useCallback(async () => {
     setNote(null);
+    setArOpen(false);
     if (!detectWebgl()) {
       setNote("This browser does not support WebGL, so the 3D view is unavailable.");
       return;
     }
     const model = await fetch(modelUrl, { method: "HEAD" }).catch(() => null);
     if (!model?.ok) {
-      setNote("The 3D model could not load. The product photo is shown instead.");
+      setNote("The 3D model could not load. The furniture render is shown instead.");
       return;
     }
     setReady(false);
@@ -114,22 +135,17 @@ export function HeroShowcase({
     setMode("3d");
   }, [modelUrl]);
 
-  function chooseFinish(key: string) {
-    setFinish(key);
-    if (mode === "image") void open3d();
-  }
-
   function showImage() {
     setMode("image");
     setReady(false);
     setNote(null);
+    setArOpen(false);
   }
 
   const is3d = mode === "3d";
-  // Local fallback renders are opaque white-background PNGs; multiply blends
-  // the white into the warm hero canvas without touching real product photos.
+  // Local renders are white-background PNGs; multiply blends the white into the
+  // warm hero canvas without touching hosted product photos.
   const blendsIntoCanvas = imageUrl.startsWith("/fallback/");
-  const finishLabel = FINISHES.find((item) => item.key === finish)?.label ?? finish;
 
   return (
     <div data-hero-showcase={mode} className="motion-card" style={{ animationDelay: "80ms" }}>
@@ -140,117 +156,140 @@ export function HeroShowcase({
             : "relative"
         }
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-1 sm:p-2">
-          <span className="rounded-full border border-line/70 bg-canvas/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink backdrop-blur">
-            {is3d ? "3D view · drag to rotate" : "3D view · rotate 360°"}
-          </span>
-          <ul
-            aria-label="Choose a finish"
-            className="pointer-events-auto flex items-center gap-1 rounded-full border border-line/70 bg-canvas/90 p-1.5 backdrop-blur"
+        {/* Top-centre badge */}
+        <span className="pointer-events-none absolute left-1/2 top-2 z-40 -translate-x-1/2 rounded-full border border-line/70 bg-canvas/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink backdrop-blur sm:top-3">
+          3D VIEW · ROTATE 360°
+        </span>
+
+        {/* Right-middle AR control */}
+        <div className="absolute right-2 top-1/2 z-50 -translate-y-1/2 sm:right-4">
+          <button
+            type="button"
+            onClick={() => setArOpen((value) => !value)}
+            aria-expanded={arOpen}
+            aria-label="AR view"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-canvas/95 px-3 text-[11px] font-semibold text-ink shadow-sm backdrop-blur transition-colors hover:border-bronze"
           >
-            {FINISHES.map((item) => {
-              const active = item.key === finish;
-              return (
-                <li key={item.key}>
-                  <button
-                    type="button"
-                    onClick={() => chooseFinish(item.key)}
-                    aria-label={`${item.label} finish`}
-                    aria-pressed={active}
-                    title={item.label}
-                    className={`flex size-11 items-center justify-center rounded-full border transition-colors ${
-                      active ? "border-ink" : "border-transparent hover:border-line"
-                    }`}
-                  >
-                    <span
-                      aria-hidden
-                      className="size-4 rounded-full border border-black/10"
-                      style={{ backgroundColor: FINISH_STYLES[item.key].color }}
-                    />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+            <ArIcon className="size-4 text-terracotta-dark" />
+            AR View
+          </button>
+
+          {arOpen ? (
+            <div
+              role="status"
+              data-ar-popover
+              className="motion-panel absolute right-0 top-[calc(100%+0.5rem)] w-60 rounded-2xl border border-line bg-canvas p-3 text-left shadow-xl"
+            >
+              <p className="text-[11px] leading-relaxed text-muted">
+                AR preview is not available in this browser yet. Open the 3D view to rotate the sofa
+                instead.
+              </p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => void open3d()}
+                  className="inline-flex min-h-11 items-center rounded-full bg-ink px-3 text-[11px] font-semibold text-canvas"
+                >
+                  Open 3D view
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setArOpen(false)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line text-[11px] font-semibold text-ink"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
 
-        <div className="relative aspect-[3/2] overflow-hidden">
+        <div className={`relative ${aspectClassName} overflow-hidden`}>
           <div
             aria-hidden
             className="absolute inset-x-10 bottom-2 h-24 rounded-[50%] bg-bronze/10 blur-2xl"
           />
 
+          {/* Static image layer - stays visible until the 3D canvas is ready. */}
+          <div
+            className={`absolute inset-0 z-10 transition-opacity duration-500 ease-out ${
+              is3d && ready ? "pointer-events-none opacity-0" : "opacity-100"
+            }`}
+          >
+            {is3d ? (
+              <img
+                src={imageUrl}
+                alt=""
+                width={imageWidth}
+                height={imageHeight}
+                decoding="async"
+                className="size-full object-contain"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => void open3d()}
+                aria-label={`View the furniture in 3D: ${imageAlt}`}
+                className="group block size-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <img
+                  src={imageUrl}
+                  alt=""
+                  width={imageWidth}
+                  height={imageHeight}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  className={`size-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015] motion-reduce:transform-none ${
+                    blendsIntoCanvas ? "mix-blend-multiply" : ""
+                  }`}
+                />
+              </button>
+            )}
+          </div>
+
+          {/* Interactive layer */}
           {is3d ? (
-            <div className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing">
+            <div
+              className={`absolute inset-0 z-20 cursor-grab transition-opacity duration-500 ease-out active:cursor-grabbing ${
+                ready ? "opacity-100" : "opacity-0"
+              }`}
+            >
               <CanvasErrorBoundary
                 key={attempt}
                 onError={() => {
                   setMode("image");
-                  setNote("The 3D view could not load. The product photo is shown instead.");
+                  setNote("The 3D view could not load. The furniture render is shown instead.");
                 }}
               >
-                <HeroCanvas modelUrl={modelUrl} finish={finish} onReady={handleReady} />
+                <HeroCanvas modelUrl={modelUrl} onReady={handleReady} />
               </CanvasErrorBoundary>
               {!ready ? <StageSpinner label="Preparing the 3D model..." /> : null}
             </div>
-          ) : (
-            <img
-              src={imageUrl}
-              alt={imageAlt}
-              width={1200}
-              height={800}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              className={`relative z-10 size-full scale-[1.06] object-contain ${
-                blendsIntoCanvas ? "mix-blend-multiply" : ""
-              }`}
-            />
-          )}
+          ) : null}
 
-          {priceLabel ? (
-            <div className="absolute bottom-2 right-2 z-20 rounded-2xl border border-line/70 bg-canvas/95 px-3.5 py-2 text-right shadow-sm backdrop-blur sm:bottom-4 sm:right-4">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted">
-                Executive Desk
-              </p>
-              <p className="mt-0.5 text-sm font-semibold tabular-nums text-ink">{priceLabel}</p>
-              <p className="text-[9px] uppercase tracking-[0.12em] text-muted">from · estimate</p>
-            </div>
+          {is3d ? (
+            <button
+              type="button"
+              onClick={showImage}
+              aria-label="Back to photo"
+              className="absolute bottom-2 right-2 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-canvas/95 px-3 text-[11px] font-semibold text-ink shadow-sm backdrop-blur transition-colors hover:border-bronze sm:bottom-4 sm:right-4"
+            >
+              <PhotoIcon className="size-4" />
+              Photo
+            </button>
+          ) : null}
+
+          {note ? (
+            <p
+              role="status"
+              className="absolute inset-x-3 bottom-3 z-40 rounded-xl border border-line bg-canvas/95 px-3 py-2 text-[11px] leading-relaxed text-muted shadow-sm backdrop-blur"
+            >
+              {note}
+            </p>
           ) : null}
         </div>
       </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
-        <div>
-          <p className="text-sm font-semibold text-ink">Executive Desk</p>
-          <p className="mt-0.5 text-xs text-muted">
-            {is3d
-              ? `${finishLabel} finish. Drag to rotate, then open the studio for drawers and hardware.`
-              : "Choose a finish or rotate the seeded model before you configure it."}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={is3d ? showImage : () => void open3d()}
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-ink px-4 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-canvas"
-          >
-            {is3d ? "Back to photo" : "View in 3D"}
-          </button>
-          <Link
-            href={`/products/${productSlug}`}
-            className="inline-flex min-h-11 items-center text-xs font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-terracotta"
-          >
-            Open the piece
-          </Link>
-        </div>
-      </div>
-
-      {note ? (
-        <p role="status" className="mt-2 px-1 text-xs leading-relaxed text-muted">
-          {note}
-        </p>
-      ) : null}
     </div>
   );
 }
