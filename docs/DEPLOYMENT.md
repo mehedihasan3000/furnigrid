@@ -59,6 +59,8 @@ Keep one database for the demo. Use a Neon branch only if you need to reset with
 | `BETTER_AUTH_URL`            | `https://furnigrid.vercel.app`                        | Must equal the final Vercel origin exactly                                                                     |
 | `WEB_ORIGIN`                 | `https://furnigrid.vercel.app`                        | Must equal `BETTER_AUTH_URL`; Better Auth + CSRF origin allowlist                                              |
 | `GROQ_API_KEY`               | `gsk_…`                                               | Never expose to web                                                                                            |
+| `SEED_DEMO_PASSWORD`         | same as local seed                                    | Server-only; one-click customer demo sign-in. Unset → `/login` demo buttons return 503                         |
+| `SEED_ADMIN_PASSWORD`        | same as local seed                                    | Server-only; one-click admin demo sign-in. Unset → `/login` demo buttons return 503                            |
 | `GROQ_MODEL`                 | `openai/gpt-oss-120b`                                 | Verified 16 Dec 2026; free tier is 10 RPM                                                                      |
 | `AI_PROVIDER`                | `groq`                                                | `mock` for offline demo                                                                                        |
 | `RATE_LIMIT_WINDOW_MS`       | `300000`                                              | Public API window (validate/estimate/quotes)                                                                   |

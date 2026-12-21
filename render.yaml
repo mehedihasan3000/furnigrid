@@ -50,6 +50,12 @@ services:
         generateValue: true
       - key: GROQ_API_KEY
         sync: false
+      # Server-only demo sign-in passwords for the seeded customer/admin
+      # accounts. Leave unset to disable the /login demo buttons (503).
+      - key: SEED_DEMO_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
       - key: AI_PROVIDER
