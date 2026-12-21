@@ -252,10 +252,10 @@ Do **not** build an uptime-ping loop to keep Render awake — it is unnecessary 
 
 ## 8. Cold-Start UX
 
-- The client shows "Waking the studio…" after ~2 s of a pending request.
-- Retry once automatically with backoff; then show a retry button.
+- The root layout mounts `ApiWake` (`apps/web/components/api-wake.tsx`), so **every route** fires `GET /api/v1/health` through the same-origin proxy as soon as the app loads, without blocking rendering. Warm loads answer on the first probe and show nothing.
+- When the API is asleep the bottom banner shows "Waking the studio…" and retries with backoff (short first probe, then 15 s attempts with growing delays) for roughly two minutes. On the first successful answer it calls `router.refresh()` so server components that rendered their "not reachable" state during the cold start swap in real database data without a manual reload.
+- If the retries run out, the banner switches to "The studio is not responding." with a **Retry** button that restarts the probe and refreshes on success. Pages also keep their own "Try again" / "Reload" button.
 - Never show a final price or "saved" state while the request is pending.
-- Cache catalogue responses briefly (e.g. 60 s) to reduce wake-ups.
 - The 3D viewer can render before the API wakes if the schema is cached client-side; keep a skeleton otherwise.
 
 ---

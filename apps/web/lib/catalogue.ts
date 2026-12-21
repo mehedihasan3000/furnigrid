@@ -62,7 +62,8 @@ export async function fetchCatalogue(
   } catch {
     return {
       ok: false,
-      message: "The catalogue is not reachable. It may be waking up - try again in a moment.",
+      message:
+        "The catalogue is not reachable yet. The API may be waking up - this page retries on its own once it answers.",
       requestId: null,
     };
   }
@@ -126,7 +127,8 @@ export const fetchProduct = cache(async (slug: string): Promise<ProductResult> =
     return {
       ok: false,
       kind: "error",
-      message: "The product is not reachable right now. Try again in a moment.",
+      message:
+        "The product is not reachable yet. The API may be waking up - this page retries on its own once it answers.",
       requestId: null,
     };
   }

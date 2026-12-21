@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { ApiWake } from "@/components/api-wake";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteChrome } from "@/components/site-chrome";
@@ -51,6 +52,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             </SiteChrome>
           </div>
         </AuthProvider>
+        {/* Every route wakes the sleeping Render Free API and reports progress. */}
+        <ApiWake />
       </body>
     </html>
   );

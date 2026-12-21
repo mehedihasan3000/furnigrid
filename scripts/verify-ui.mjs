@@ -974,6 +974,85 @@ async function main() {
     } else {
       console.log("  skip signed-in checks (SEED_DEMO_PASSWORD / SEED_ADMIN_PASSWORD missing)");
     }
+
+    // -----------------------------------------------------------------------
+    section("Cold-start wake probe (root layout)");
+    {
+      const warmContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const warmPage = await warmContext.newPage();
+      warmPage.setDefaultTimeout(30_000);
+      const healthCalls = [];
+      warmPage.on("request", (request) => {
+        if (request.url().includes("/api/v1/health")) healthCalls.push(request.url());
+      });
+      await warmPage.goto(`${baseUrl}/collections`, { waitUntil: "networkidle" });
+      await warmPage.waitForTimeout(400);
+      check(
+        "a warm load probes /api/v1/health",
+        healthCalls.length >= 1,
+        `${healthCalls.length} health requests`,
+      );
+      equals(
+        "a warm load shows no wake banner",
+        await warmPage.locator("[data-api-wake]").count(),
+        0,
+      );
+      await warmContext.close();
+
+      const coldContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const coldPage = await coldContext.newPage();
+      coldPage.setDefaultTimeout(30_000);
+      let healthAttempts = 0;
+      let releaseHealth;
+      const healthReleased = new Promise((resolve) => {
+        releaseHealth = resolve;
+      });
+      await coldPage.route("**/api/v1/health*", async (route) => {
+        healthAttempts += 1;
+        if (healthAttempts <= 2) {
+          await route.fulfill({
+            status: 502,
+            contentType: "text/html",
+            body: "<html><body>waking</body></html>",
+          });
+          return;
+        }
+        releaseHealth();
+        await route.continue();
+      });
+      const rscRefreshes = [];
+      coldPage.on("request", (request) => {
+        if (request.url().includes("_rsc=")) rscRefreshes.push(request.url());
+      });
+      await coldPage.goto(`${baseUrl}/login`, { waitUntil: "networkidle" });
+      const banner = coldPage.locator("[data-api-wake='waking']");
+      await banner.waitFor({ state: "visible", timeout: 15_000 });
+      const bannerText = normalizeText(await banner.innerText());
+      check(
+        "a sleeping API shows the waking banner on a non-home route",
+        bannerText.includes("Waking the studio") && bannerText.includes("updates itself"),
+        bannerText,
+      );
+      await healthReleased;
+      check(
+        "the wake probe retried after failed health checks",
+        healthAttempts >= 3,
+        `${healthAttempts} attempts`,
+      );
+      await coldPage.locator("[data-api-wake]").waitFor({ state: "detached", timeout: 20_000 });
+      check(
+        "the banner clears once the API answers",
+        (await coldPage.locator("[data-api-wake]").count()) === 0,
+        "banner still mounted",
+      );
+      await coldPage.waitForTimeout(1200);
+      check(
+        "recovery refreshes the server components",
+        rscRefreshes.length >= 1,
+        `${rscRefreshes.length} RSC requests`,
+      );
+      await coldContext.close();
+    }
   } finally {
     await browser.close().catch(() => undefined);
   }
