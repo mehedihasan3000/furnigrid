@@ -469,4 +469,3 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exitCode = 1;
 }
-
