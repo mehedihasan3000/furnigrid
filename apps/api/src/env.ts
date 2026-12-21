@@ -79,4 +79,8 @@ export const env = {
   agentRateLimitWindowMs: readInt("AGENT_RATE_LIMIT_WINDOW_MS", 5 * 60 * 1000),
   agentRateLimitMax: readInt("AGENT_RATE_LIMIT_MAX", 10),
   agentRateLimitIpMax: readInt("AGENT_RATE_LIMIT_IP_MAX", 20),
+  // Server-only credentials for one-click demo sign-in; absent values disable
+  // the demo buttons without affecting normal sign-in.
+  seedDemoPassword: process.env.SEED_DEMO_PASSWORD ?? "",
+  seedAdminPassword: process.env.SEED_ADMIN_PASSWORD ?? "",
 } as const;

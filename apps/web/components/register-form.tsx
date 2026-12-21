@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 
 export function RegisterForm() {
   const router = useRouter();
+  const { refresh } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,6 +45,11 @@ export function RegisterForm() {
       return;
     }
 
+    const signedIn = await refresh();
+    if (!signedIn) {
+      window.location.assign("/account");
+      return;
+    }
     router.replace("/account");
     router.refresh();
   }

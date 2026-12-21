@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 
 import { apiFetch } from "@/lib/api";
@@ -55,7 +55,6 @@ function initialsOf(name: string) {
  */
 export function DashboardShell({ variant, nav, user, children }: DashboardShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -116,9 +115,9 @@ export function DashboardShell({ variant, nav, user, children }: DashboardShellP
   async function signOut() {
     setSigningOut(true);
     await apiFetch("/api/v1/auth/sign-out", { method: "POST" });
-    setSigningOut(false);
-    router.push("/login");
-    router.refresh();
+    // A full load resets the shared session state and every client cache, so
+    // signing out cannot race the protected-route guard into `?next=`.
+    window.location.assign("/login");
   }
 
   function isActive(item: DashboardNavItem) {

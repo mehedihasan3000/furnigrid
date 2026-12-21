@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteChrome } from "@/components/site-chrome";
+import { AuthProvider } from "@/lib/auth-context";
 
 import "./globals.css";
 
@@ -43,11 +44,13 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         >
           Skip to content
         </a>
-        <div className="flex min-h-dvh flex-col">
-          <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
-            {children}
-          </SiteChrome>
-        </div>
+        <AuthProvider>
+          <div className="flex min-h-dvh flex-col">
+            <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
+              {children}
+            </SiteChrome>
+          </div>
+        </AuthProvider>
       </body>
     </html>
   );

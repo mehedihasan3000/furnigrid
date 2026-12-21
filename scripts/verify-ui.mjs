@@ -410,12 +410,12 @@ async function waitForTotal(page, minor) {
   await page.locator(`[data-price-total="${minor}"]`).waitFor({ timeout: 20_000 });
 }
 
-async function signIn(page, baseUrl, email, password) {
+async function signIn(page, baseUrl, email, password, expectedPath = "/account") {
   await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle", timeout: 45_000 });
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL("**/account", { timeout: 30_000 });
+  await page.waitForURL(`**${expectedPath}`, { timeout: 30_000 });
   await page.waitForLoadState("networkidle").catch(() => undefined);
 }
 
@@ -957,7 +957,7 @@ async function main() {
       const adminContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const adminPage = await adminContext.newPage();
       adminPage.setDefaultTimeout(45_000);
-      await signIn(adminPage, baseUrl, "admin@furnigrid.pk", adminPassword);
+      await signIn(adminPage, baseUrl, "admin@furnigrid.pk", adminPassword, "/admin");
       for (const width of WIDTHS) {
         await adminPage.setViewportSize({ width, height: 844 });
         for (const route of ADMIN_ROUTES) {

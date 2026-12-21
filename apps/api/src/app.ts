@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import helmet from "helmet";
 
 import { getAuth } from "./auth/auth.js";
+import { demoLogin } from "./auth/demo-login.js";
 import { env } from "./env.js";
 import { HttpError } from "./lib/http-error.js";
 import { stripSessionToken } from "./middleware/auth-response.js";
@@ -48,6 +49,18 @@ export function createApp() {
   app.use(requestContext);
   // State-changing requests must come from a trusted web origin (SRS 12.1).
   app.use(sameOriginGuard);
+
+  // One-click demo sign-in: needs a JSON body and the same credential limiter
+  // as regular sign-in, so it is mounted before Better Auth's raw-body
+  // catch-all. The passwords are resolved from server env inside the handler.
+  app.post(
+    "/api/v1/auth/demo-login",
+    express.json({ limit: "8kb" }),
+    credentialLimiter,
+    (req, res, next) => {
+      void demoLogin(req, res).catch(next);
+    },
+  );
 
   // Better Auth verifies its own signed cookies and needs the raw request
   // body, so it is mounted before express.json(). It is reached through the

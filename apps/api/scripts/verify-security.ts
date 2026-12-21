@@ -603,14 +603,15 @@ async function main() {
         leakedValue === null,
         leakedValue ?? "",
       );
-      // The sign-in page intentionally shows the seed variable *names* as
-      // documentation; no other server secret name may reach client code.
+      // No server secret or seed credential name may reach client code.
       const secretNames = [
         "GROQ_API_KEY",
         "BETTER_AUTH_SECRET",
         "IMGBB_API_KEY",
         "DATABASE_URL",
         "DIRECT_URL",
+        "SEED_ADMIN_PASSWORD",
+        "SEED_DEMO_PASSWORD",
       ];
       let leakedName: string | null = null;
       for (const file of bundleFiles.filter((f) => /\.(?:js|css)$/i.test(f))) {

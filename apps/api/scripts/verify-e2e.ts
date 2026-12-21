@@ -97,14 +97,20 @@ async function launchBrowser(): Promise<Browser> {
   );
 }
 
-async function signIn(page: Page, baseUrl: string, email: string, password: string) {
+async function signIn(
+  page: Page,
+  baseUrl: string,
+  email: string,
+  password: string,
+  expectedPath = "/account",
+) {
   await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle", timeout: 60_000 });
   // Make sure the client form has hydrated before typing into controlled inputs.
   await page.waitForTimeout(300);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL("**/account", { timeout: 30_000 });
+  await page.waitForURL(`**${expectedPath}`, { timeout: 30_000 });
   await page.locator("main").waitFor({ timeout: 30_000 });
   await page.waitForTimeout(500);
 }
@@ -361,7 +367,7 @@ async function main() {
     section("Flow 8: an admin reviews the quote and moves it to Under review");
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();
-    await signIn(adminPage, baseUrl, ADMIN_EMAIL, adminPassword);
+    await signIn(adminPage, baseUrl, ADMIN_EMAIL, adminPassword, "/admin");
     pass("admin signs in with the seeded account");
 
     await adminPage.goto(`${baseUrl}/admin/quotes`, { waitUntil: "networkidle" });

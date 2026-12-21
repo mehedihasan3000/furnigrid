@@ -218,14 +218,14 @@ async function checkPageStructure(page, label) {
   );
 }
 
-async function signIn(page, baseUrl, email, password) {
+async function signIn(page, baseUrl, email, password, expectedPath = "/account") {
   await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle", timeout: 60_000 });
   // Make sure the client form has hydrated before typing into controlled inputs.
   await page.waitForTimeout(300);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL("**/account", { timeout: 30_000 });
+  await page.waitForURL(`**${expectedPath}`, { timeout: 30_000 });
   await page.locator("main").waitFor({ timeout: 30_000 });
   await page.waitForTimeout(800);
 }
@@ -310,7 +310,7 @@ async function main() {
       const adminContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const adminPage = await adminContext.newPage();
       adminPage.setDefaultTimeout(45_000);
-      await signIn(adminPage, baseUrl, "admin@furnigrid.pk", adminPassword);
+      await signIn(adminPage, baseUrl, "admin@furnigrid.pk", adminPassword, "/admin");
       for (const viewport of [
         { width: 360, height: 844 },
         { width: 1440, height: 900 },

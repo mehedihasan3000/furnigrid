@@ -84,7 +84,8 @@ export default async function HomePage() {
               <span className="text-terracotta">Know the price.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
-              Browse the collection, change finishes and storage in 3D, and get a server-checked estimate before you request a quote.
+              Browse the collection, change finishes and storage in 3D, and get a server-checked
+              estimate before you request a quote.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">

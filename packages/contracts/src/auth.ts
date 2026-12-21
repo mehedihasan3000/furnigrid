@@ -60,6 +60,16 @@ export const signUpInputSchema = z.object({
 });
 export type SignUpInput = z.infer<typeof signUpInputSchema>;
 
+/**
+ * One-click demo access. The browser only chooses which seeded account to
+ * open; the API resolves its password server-side, so no demo credential is
+ * ever bundled or rendered in the web app.
+ */
+export const demoSignInInputSchema = z.object({
+  account: z.enum(["customer", "admin"]),
+});
+export type DemoSignInInput = z.infer<typeof demoSignInInputSchema>;
+
 /** Admin dashboard counters used by the Day 3 role check and Day 12 screens. */
 export const adminOverviewSchema = z.object({
   products: z.number().int().nonnegative(),

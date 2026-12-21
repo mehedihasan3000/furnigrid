@@ -1,9 +1,11 @@
 "use client";
 
-import type { MeResponse } from "@furnigrid/contracts";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 
-import { apiFetch } from "@/lib/api";
+import { AuthLoading } from "@/components/auth-loading";
+import { loginHref } from "@/lib/auth-routes";
+import { useAuth } from "@/lib/auth-context";
 
 import { DashboardShell, type DashboardNavItem, type DashboardUser } from "./dashboard-shell";
 import { IconFileText, IconHome, IconLayers } from "./icons";
@@ -20,24 +22,30 @@ export function useDashboardUser() {
   return useContext(DashboardUserContext);
 }
 
-/** Shell for every /account route; the pages themselves handle 401 states. */
+/**
+ * Shell for every /account route. The session is verified through the shared
+ * AuthProvider (`GET /api/v1/me`); anonymous visitors are sent to /login with
+ * the route they wanted so they land back here after signing in.
+ */
 export function CustomerDashboardLayout({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<DashboardUser | null>(null);
+  const { status, user } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
-    let cancelled = false;
-    void apiFetch<MeResponse>("/api/v1/me").then((result) => {
-      if (cancelled || !result.ok) return;
-      setUser({
-        name: result.data.user.name,
-        email: result.data.user.email,
-        role: result.data.user.role,
-      });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    if (status === "anonymous") {
+      router.replace(loginHref(pathname));
+    }
+  }, [status, pathname, router]);
+
+  if (status !== "authenticated" || !user) {
+    return (
+      <AuthLoading
+        fullScreen
+        label={status === "anonymous" ? "Taking you to sign in..." : "Checking your session..."}
+      />
+    );
+  }
 
   return (
     <DashboardUserContext.Provider value={user}>

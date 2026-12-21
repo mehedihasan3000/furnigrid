@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { dashboardFor } from "@/lib/auth-routes";
+import { useAuth } from "@/lib/auth-context";
+
 const links = [
   { href: "/collections", label: "Collections" },
   { href: "/#how-it-works", label: "How it works" },
@@ -13,6 +16,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const { status, user } = useAuth();
+  const dashboardHref = dashboardFor(user);
 
   // A route change (including back/forward) should never leave the drawer open.
   useEffect(() => {
@@ -55,12 +60,25 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink"
-          >
-            Sign in
-          </Link>
+          {status === "loading" ? (
+            <span aria-hidden className="inline-flex min-h-11 items-center">
+              <span className="h-3 w-14 animate-pulse rounded-full bg-line" />
+            </span>
+          ) : status === "authenticated" ? (
+            <Link
+              href={dashboardHref}
+              className="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink"
+            >
+              Sign in
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -100,13 +118,27 @@ export function SiteHeader() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/login"
-              onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center rounded-lg px-2 py-3 text-ink transition-colors hover:bg-canvas"
-            >
-              Sign in
-            </Link>
+            {status === "loading" ? (
+              <span aria-hidden className="flex min-h-11 items-center px-2 py-3">
+                <span className="h-3 w-14 animate-pulse rounded-full bg-line" />
+              </span>
+            ) : status === "authenticated" ? (
+              <Link
+                href={dashboardHref}
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center rounded-lg px-2 py-3 text-ink transition-colors hover:bg-canvas"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center rounded-lg px-2 py-3 text-ink transition-colors hover:bg-canvas"
+              >
+                Sign in
+              </Link>
+            )}
             <Link
               href="/collections"
               onClick={() => setOpen(false)}

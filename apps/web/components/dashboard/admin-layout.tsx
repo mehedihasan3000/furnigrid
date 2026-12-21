@@ -1,10 +1,14 @@
 "use client";
 
-import type { AdminAnalyticsSummary, AdminOverview, MeResponse } from "@furnigrid/contracts";
+import type { AdminAnalyticsSummary, AdminOverview } from "@furnigrid/contracts";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { AuthLoading } from "@/components/auth-loading";
 import { apiFetch } from "@/lib/api";
+import { loginHref } from "@/lib/auth-routes";
+import { useAuth } from "@/lib/auth-context";
 
 import { DashboardShell, type DashboardNavItem, type DashboardUser } from "./dashboard-shell";
 import { IconBox, IconChart, IconFileText } from "./icons";
@@ -38,29 +42,33 @@ type State =
   | { phase: "ready"; overview: AdminOverview; analytics: AdminAnalyticsSummary };
 
 /**
- * Authorization gate and shared shell for every /admin route. The role check
- * is the real API call (`GET /admin/overview`), so the UI never decides access
- * from a cookie it parsed itself.
+ * Authorization gate and shared shell for every /admin route. Anonymous
+ * visitors are redirected to /login (keeping their destination); the role
+ * check is still the real API call (`GET /admin/overview`), so the UI never
+ * decides access from a cookie it parsed itself.
  */
 export function AdminDashboardLayout({ children }: { children: ReactNode }) {
+  const { status, user } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
   const [state, setState] = useState<State>({ phase: "loading" });
-  const [user, setUser] = useState<DashboardUser | null>(null);
+  const [switching, setSwitching] = useState(false);
+
+  // The gate is shown to a signed-in customer, and /login sends authenticated
+  // visitors straight to the dashboard - so switching to an admin account has
+  // to end the current session before opening the sign-in form.
+  async function signInAsAdmin() {
+    setSwitching(true);
+    await apiFetch("/api/v1/auth/sign-out", { method: "POST" });
+    window.location.assign(loginHref(pathname));
+  }
 
   const load = useCallback(async () => {
     setState({ phase: "loading" });
-    const [overview, analytics, me] = await Promise.all([
+    const [overview, analytics] = await Promise.all([
       apiFetch<AdminOverview>("/api/v1/admin/overview"),
       apiFetch<AdminAnalyticsSummary>("/api/v1/admin/analytics/summary"),
-      apiFetch<MeResponse>("/api/v1/me"),
     ]);
-
-    if (me.ok) {
-      setUser({
-        name: me.data.user.name,
-        email: me.data.user.email,
-        role: me.data.user.role,
-      });
-    }
 
     if (!overview.ok) {
       if (overview.status === 401) {
@@ -82,8 +90,14 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (status === "authenticated") void load();
+  }, [status, load]);
+
+  useEffect(() => {
+    if (status === "anonymous" || state.phase === "anonymous") {
+      router.replace(loginHref(pathname));
+    }
+  }, [status, state.phase, pathname, router]);
 
   const refresh = useCallback(async () => {
     const [overview, analytics] = await Promise.all([
@@ -95,50 +109,19 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  if (state.phase === "loading") {
+  const redirecting = status === "anonymous" || state.phase === "anonymous";
+  if (status === "loading" || redirecting || state.phase === "loading") {
     return (
-      <main id="main" className="grid min-h-dvh place-items-center bg-canvas px-4">
-        <div role="status" className="flex flex-col items-center gap-4 text-center">
-          <span className="grid size-11 place-items-center rounded-2xl bg-forest text-sm font-bold text-white">
-            FG
-          </span>
-          <div className="size-8 animate-pulse rounded-full border-4 border-line border-t-bronze" />
-          <h1 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-            Admin workspace
-          </h1>
-        </div>
-      </main>
-    );
-  }
-
-  if (state.phase === "anonymous") {
-    return (
-      <Gate>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-terracotta-dark">
-          Staff only
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-ink">
-          Admin workspace
-        </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          This area requires a signed-in session with the ADMIN role. Sign in with the seeded admin
-          account to manage pricing and quote requests.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-bronze"
-          >
-            Back to storefront
-          </Link>
-        </div>
-      </Gate>
+      <AuthLoading
+        fullScreen
+        label={
+          redirecting
+            ? "Taking you to sign in..."
+            : status === "loading"
+              ? "Checking your session..."
+              : "Loading the admin workspace..."
+        }
+      />
     );
   }
 
@@ -162,12 +145,14 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
           >
             Back to account
           </Link>
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+          <button
+            type="button"
+            disabled={switching}
+            onClick={() => void signInAsAdmin()}
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:opacity-60"
           >
-            Sign in as admin
-          </Link>
+            {switching ? "Signing out..." : "Sign in as admin"}
+          </button>
         </div>
       </Gate>
     );
