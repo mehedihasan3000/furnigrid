@@ -11,7 +11,7 @@ export default function AdminProductsPage() {
       <PageHeader
         eyebrow="Management"
         title="Catalogue"
-        description="Edit products, option groups, options, and PKR adjustments. Every change is written through the admin API."
+        description="Edit products, option groups, options, and PKR adjustments. Every change is saved to the catalogue."
       />
       <AdminProducts />
     </div>

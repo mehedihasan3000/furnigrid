@@ -265,12 +265,11 @@ export function QuoteRequest() {
 
           {!ready ? (
             <p role="status" className="text-[11px] leading-relaxed text-muted">
-              The studio is re-checking these options with the server. Wait for a valid estimate
-              before submitting.
+              We are re-checking these options. Wait for a valid estimate before submitting.
             </p>
           ) : (
             <p className="text-[11px] leading-relaxed text-muted">
-              Submitting freezes this configuration and its PKR estimate as a snapshot. Final
+              Submitting saves this configuration and its PKR estimate with your request. Final
               pricing is confirmed through the quote process.
             </p>
           )}

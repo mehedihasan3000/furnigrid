@@ -132,13 +132,13 @@ function DesignView({ design }: { design: DesignDetail }) {
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight">{design.name}</h1>
         <p className="mt-2 text-sm text-muted">
           {design.productName} · last saved {dateFormatter.format(new Date(design.updatedAt))}
-          {design.snapshots.length > 1 ? ` · ${design.snapshots.length} snapshots` : ""}
+          {design.snapshots.length > 1 ? ` · ${design.snapshots.length} saved versions` : ""}
         </p>
       </div>
 
       <div className="rounded-2xl border border-line bg-surface p-6">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-          Options in this snapshot
+          Options in this version
         </h2>
         {selections.length > 0 ? (
           <dl className="mt-3 space-y-1.5 text-sm">
@@ -184,8 +184,7 @@ function DesignView({ design }: { design: DesignDetail }) {
               </div>
             </dl>
             <p className="mt-3 text-[11px] text-muted">
-              Captured with pricing rule v{snapshot.price.priceRuleVersion}; final pricing is
-              confirmed through the quote process.
+              Final pricing is confirmed through the quote process.
             </p>
           </>
         ) : null}

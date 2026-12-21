@@ -205,8 +205,7 @@ function QuoteView({ quote }: { quote: QuoteDetail }) {
             </div>
           </dl>
           <p className="mt-3 text-[11px] leading-relaxed text-muted">
-            Captured with pricing rule v{quote.price.priceRuleVersion}. Final pricing is confirmed
-            through the quote process.
+            Final pricing is confirmed through the quote process.
           </p>
         </div>
       </div>

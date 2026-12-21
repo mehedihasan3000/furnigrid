@@ -108,7 +108,7 @@ export function AdminOverview() {
       <PageHeader
         eyebrow="Operations"
         title="Studio at a glance"
-        description="Catalogue health, the quote pipeline, and the latest customer requests in one place."
+        description="Catalogue health, quote requests, and the latest customer activity in one place."
         actions={
           <>
             <button
@@ -155,7 +155,7 @@ export function AdminOverview() {
           index={2}
           label="Customers"
           value={overview.customers}
-          hint="Registered members in this workspace."
+          hint="Registered customer accounts."
           icon={IconUsers}
           accent="forest"
         />
@@ -197,7 +197,7 @@ export function AdminOverview() {
         </Panel>
 
         <Panel className="dash-panel">
-          <SectionHeading title="Quote pipeline" description="Every request by current status." />
+          <SectionHeading title="Quote status" description="Every request by current status." />
           {segments.length > 0 ? (
             <div className="mt-5">
               <DonutChart

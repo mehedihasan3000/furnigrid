@@ -57,8 +57,8 @@ export function QuotesPanel() {
         </p>
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight">Quote requests.</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          Each request keeps a public reference, the contact details you gave, and the frozen
-          configuration and PKR estimate it was submitted with.
+          Each request keeps its reference, the contact details you gave, and the configuration and
+          PKR estimate you submitted.
         </p>
       </div>
 

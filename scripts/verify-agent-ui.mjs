@@ -531,7 +531,7 @@ async function main() {
     check(
       "applied button state and status notice are shown",
       (await firstCard.getByRole("button", { name: "Applied to the configurator" }).isDisabled()) &&
-        (await page.getByText(/Applied the proposal to the configurator/).count()) === 1,
+        (await page.getByText(/Applied\. Recalculating the PKR estimate\./).count()) === 1,
     );
     check(
       "apply does not save a design or submit a quote",
@@ -765,7 +765,7 @@ async function main() {
     await openStudio(cancelPage, baseUrl);
     await cancelPage.getByLabel("Message to the design agent").fill(TEST_BRIEF);
     await cancelPage.getByRole("button", { name: "Ask agent", exact: true }).click();
-    await cancelPage.getByText("Checking the catalogue and pricing...").waitFor();
+    await cancelPage.getByText("Checking options and price...").waitFor();
     await cancelPage.getByRole("button", { name: "Cancel request" }).click();
     await cancelPage
       .getByText("Cancelled waiting for the assistant. Nothing was applied to the configurator.")

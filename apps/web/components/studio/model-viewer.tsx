@@ -19,7 +19,7 @@ import { PriceSummary } from "./price-summary";
  */
 const DeskCanvas = dynamic(() => import("./desk-canvas"), {
   ssr: false,
-  loading: () => <ViewerSkeleton label="Loading the 3D engine" />,
+  loading: () => <ViewerSkeleton label="Preparing the 3D view" />,
 });
 
 /**
@@ -38,7 +38,7 @@ const AgentPanel = dynamic(() => import("./agent-panel").then((module) => module
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
         AI design agent
       </p>
-      <p className="mt-2 text-xs text-muted">Loading the assistant...</p>
+      <p className="mt-2 text-xs text-muted">Opening the design assistant...</p>
     </section>
   ),
 });
@@ -186,11 +186,11 @@ export function ModelViewer({
       }
       const latest = result.data.snapshots[0];
       if (!latest) {
-        setDesignNote("That design has no saved snapshot yet.");
+        setDesignNote("That design has no saved version yet.");
         return;
       }
       applyDesign(latest.configuration.selections);
-      setDesignNote(`Reopened "${result.data.name}". Checking the saved options with the server.`);
+      setDesignNote(`Reopened "${result.data.name}". Checking the saved options.`);
     })();
 
     return () => {
@@ -270,7 +270,7 @@ export function ModelViewer({
 
   const unavailableReason =
     webgl === false
-      ? "This browser does not support WebGL, so the 3D view is switched off."
+      ? "This browser cannot show the 3D view, so the product photo is shown instead."
       : phase === "error"
         ? "The 3D view could not load. The product image is shown instead."
         : null;
@@ -324,7 +324,7 @@ export function ModelViewer({
         {phase === "idle" && webgl !== false ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
             <p className="max-w-sm text-sm leading-relaxed text-muted">
-              The 3D viewer loads on demand, so it never weighs down the first paint of this page.
+              The 3D view loads only when you need it, so the page stays quick.
             </p>
             <button
               type="button"
@@ -396,13 +396,13 @@ export function ModelViewer({
                 }
               >
                 {status === "checking"
-                  ? "Checking with the server..."
+                  ? "Checking the price..."
                   : status === "valid"
-                    ? "Checked by the server"
+                    ? "Price updated"
                     : status === "invalid"
                       ? "This combination is not available"
                       : status === "unavailable"
-                        ? "Server check unavailable - previewing locally"
+                        ? "Price check unavailable - showing an estimate"
                         : ""}
               </span>
               {status === "invalid" && lastValid ? (
@@ -510,8 +510,8 @@ export function ModelViewer({
           </div>
 
           <p className="mt-4 text-[11px] leading-relaxed text-muted">
-            Adjustments are the real PKR option prices. The total is calculated by the server from
-            the catalogue price rule, never in the browser - nothing is charged here.
+            Each adjustment is that option's real price. Your total is calculated in PKR from the
+            catalogue - nothing is charged here.
           </p>
 
           <PriceSummary />
@@ -525,9 +525,9 @@ export function ModelViewer({
       </div>
 
       <figcaption className="border-t border-line px-4 py-3 text-xs leading-relaxed text-muted sm:px-5">
-        Drag to orbit, scroll to zoom. Keyboard users can use the zoom and reset buttons, or switch
-        to the 2D product image. The model is the real seeded 3D asset, loaded lazily and rendered
-        on demand to save battery.
+        Drag to rotate, scroll to zoom. Keyboard users can use the zoom and reset buttons, or switch
+        to the product photo. The 3D model loads only when needed and pauses when idle to save
+        battery.
       </figcaption>
     </figure>
   );

@@ -33,11 +33,11 @@ type CollectionsPageProps = {
 const workflow = [
   {
     title: "Choose a piece",
-    body: "Every card shows the server's real starting estimate in PKR - no browser-side arithmetic.",
+    body: "Every card shows the real starting estimate in PKR - no arithmetic in your browser.",
   },
   {
     title: "Make it yours",
-    body: "Open the studio to change finish, hardware, storage, and dimensions on the seeded 3D model.",
+    body: "Open the studio to change finish, hardware, storage, and dimensions on the 3D model.",
   },
   {
     title: "Request a quote",
@@ -60,8 +60,8 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
           The collection is taking a moment.
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          The catalogue could not be read right now. This is the API being unavailable or waking up
-          - not an empty collection.
+          The catalogue could not be read right now. The studio may be unavailable or waking up -
+          this is not an empty collection.
         </p>
         <div role="status" className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6">
           <p className="text-sm text-muted">
@@ -108,8 +108,8 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
             </h2>
           </div>
           <p className="max-w-sm text-xs leading-relaxed text-muted">
-            Every piece below is read from PostgreSQL. Prices are starting estimates in PKR; the
-            configured total comes from the server.
+            Every piece below is part of the FurniGrid catalogue. Prices are starting estimates in
+            PKR; the configured total is calculated for you.
           </p>
         </div>
 
@@ -198,9 +198,8 @@ export default async function CollectionsPage({ searchParams }: CollectionsPageP
               Change the finish. Keep the price honest.
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-              The Executive Desk studio runs the same seeded 3D model you see here. Adjust the
-              options, watch the model and PKR estimate update, and save the configuration when it
-              is right.
+              The Executive Desk studio runs the same 3D model you see here. Adjust the options,
+              watch the model and PKR estimate update, and save the configuration when it is right.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link

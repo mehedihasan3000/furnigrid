@@ -243,8 +243,7 @@ export function AdminQuotes({ onQuoteChanged }: { onQuoteChanged?: () => void })
         <div>
           {detailState.phase === "idle" ? (
             <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-sm text-muted">
-              Select a quote request to review its contact details, frozen estimate, and status
-              history.
+              Select a quote request to review its contact details, estimate, and status history.
             </p>
           ) : null}
 
@@ -379,7 +378,7 @@ function QuoteReview({
 
         <div className="rounded-xl border border-line bg-canvas/60 p-4">
           <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-            Frozen estimate
+            Estimate at submission
           </h4>
           <dl className="mt-2 space-y-1.5 text-sm">
             <div className="flex items-baseline justify-between gap-3">
@@ -405,8 +404,8 @@ function QuoteReview({
             </div>
           </dl>
           <p className="mt-2 text-[11px] leading-relaxed text-muted">
-            Captured with pricing rule v{quote.price.priceRuleVersion} at submission. Later
-            catalogue price changes do not rewrite this quote.
+            This quote keeps the price from when it was submitted. Later catalogue changes do not
+            rewrite it.
           </p>
         </div>
       </div>
@@ -423,7 +422,7 @@ function QuoteReview({
           >
             <div>
               <label htmlFor={`${uid}-note`} className="block text-xs font-medium text-muted">
-                Transition note (optional, shown in the customer&apos;s status history)
+                Status note (optional, shown in the customer&apos;s status history)
               </label>
               <textarea
                 id={`${uid}-note`}

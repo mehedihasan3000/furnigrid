@@ -58,8 +58,8 @@ export function RegisterForm() {
     <div className="motion-card rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
       <h1 className="font-display text-3xl font-medium tracking-tight text-ink">Create account</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Save designs and request quotes under your own studio account. Staff accounts are
-        provisioned separately.
+        Save designs and request quotes under your own studio account. Staff accounts are created
+        separately.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>

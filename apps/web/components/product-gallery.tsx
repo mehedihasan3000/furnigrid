@@ -26,10 +26,10 @@ export function ProductGallery({ product }: { product: ProductDetail }) {
           </div>
         )}
         <figcaption className="border-t border-line px-5 py-3 text-xs text-muted">
-          Seeded product image.{" "}
+          Product image.{" "}
           {product.model
-            ? "The 3D model behind it is in the studio."
-            : "This piece is image-only in the demo."}
+            ? "Scroll down for the interactive 3D preview."
+            : "No 3D preview for this piece yet."}
         </figcaption>
       </figure>
 

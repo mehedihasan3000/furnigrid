@@ -42,11 +42,11 @@ export function PriceSummary() {
   }
 
   const emptyMessage = pending
-    ? "Checking the price with the server..."
+    ? "Checking the price..."
     : status === "invalid"
       ? "This combination has no estimate. Adjust the options to continue."
       : status === "unavailable"
-        ? "The server estimate is unavailable right now."
+        ? "The price estimate is unavailable right now."
         : "Pick the options to see a live estimate.";
 
   return (
@@ -109,7 +109,7 @@ export function PriceSummary() {
         {pending
           ? "Updating the estimate..."
           : estimate
-            ? `Calculated by the server, rule v${estimate.priceRuleVersion}. Final pricing is confirmed through the quote process.`
+            ? "Calculated in PKR. Final pricing is confirmed through the quote process."
             : "Final pricing is confirmed through the quote process."}
       </p>
 

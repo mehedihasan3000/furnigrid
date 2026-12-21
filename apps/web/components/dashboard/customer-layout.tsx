@@ -42,7 +42,7 @@ export function CustomerDashboardLayout({ children }: { children: ReactNode }) {
     return (
       <AuthLoading
         fullScreen
-        label={status === "anonymous" ? "Taking you to sign in..." : "Checking your session..."}
+        label={status === "anonymous" ? "Taking you to sign in..." : "Checking your account..."}
       />
     );
   }

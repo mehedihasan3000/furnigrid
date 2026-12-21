@@ -11,7 +11,7 @@ export default function AdminQuotesPage() {
       <PageHeader
         eyebrow="Management"
         title="Quote requests"
-        description="Read each customer's frozen configuration, then move the request along its allowed status transitions."
+        description="Review each customer's configuration, then move the request through its allowed statuses."
       />
       <AdminQuotes />
     </div>

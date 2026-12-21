@@ -36,7 +36,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
       ok: false,
       status: 0,
       code: "NETWORK_ERROR",
-      message: "The API is not reachable. Check your connection and try again.",
+      message: "We could not reach the studio. Check your connection and try again.",
       body: null,
     };
   }
@@ -62,7 +62,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
     status: response.status,
     // Better Auth returns { message, code }; our own handlers return { error }.
     code: error?.code ?? parsed?.code ?? null,
-    message: error?.message ?? parsed?.message ?? `Request failed with status ${response.status}.`,
+    message: error?.message ?? parsed?.message ?? "Something went wrong. Please try again.",
     body,
   };
 }

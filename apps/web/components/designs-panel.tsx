@@ -56,8 +56,8 @@ export function DesignsPanel() {
         </p>
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight">Saved designs.</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          Each save is an immutable snapshot: the options and the PKR price at that moment. Reopen
-          one to continue in the studio.
+          Each save keeps the options and the PKR price at that moment. Reopen one to continue in
+          the studio.
         </p>
       </div>
 

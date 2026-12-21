@@ -3,13 +3,15 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-20 text-center sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">404</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-dark">
+        Page not found
+      </p>
       <h1 className="mt-4 font-display text-4xl font-medium tracking-tight sm:text-5xl">
         This page is not in the catalogue.
       </h1>
       <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted">
-        The piece may have been unpublished, or the link may be mistyped. The seeded collection is
-        three pieces, and every one of them is reachable from the catalogue.
+        The piece may have been unpublished, or the link may be mistyped. Every published piece is
+        reachable from the collection.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link

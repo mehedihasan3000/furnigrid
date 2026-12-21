@@ -216,9 +216,6 @@ function ProposalCard({
       )}
 
       <p className="mt-2 text-[11px] leading-relaxed text-muted">
-        {preview
-          ? `Server estimate under pricing rule v${preview.estimate.priceRuleVersion}. `
-          : ""}
         Nothing is applied, saved, or quoted until you press Apply configuration.
       </p>
 
@@ -233,8 +230,7 @@ function ProposalCard({
 
       {!isOtherProduct && schemaMismatch ? (
         <p role="status" className="mt-2 text-[11px] leading-relaxed text-muted">
-          This preview was made for a different catalogue version. Reload the page to configure the
-          latest options.
+          This preview is out of date. Reload the page to see the current options.
         </p>
       ) : null}
 
@@ -250,7 +246,7 @@ function ProposalCard({
           </button>
           <p role="status" aria-live="polite" className="text-[11px] leading-relaxed text-muted">
             {applied
-              ? "The options above now match this preview; the server is checking the estimate."
+              ? "The options above now match this preview. Recalculating the price."
               : "Changes the options in this studio only. Nothing is saved."}
           </p>
         </div>
@@ -600,9 +596,7 @@ export function AgentPanel({
     if (targetProductId !== productId || targetSchemaVersion !== schemaVersion) return;
     applyProposal(proposalSelections);
     setAppliedMessageId(messageId);
-    setNotice(
-      "Applied the proposal to the configurator. The server is recalculating the PKR estimate.",
-    );
+    setNotice("Applied. Recalculating the PKR estimate.");
   }
 
   const panelState = unavailable
@@ -645,9 +639,9 @@ export function AgentPanel({
       {open ? (
         <div id="agent-panel-body" className="motion-panel mt-3">
           <p id="agent-panel-help" className="text-[11px] leading-relaxed text-muted">
-            Ask for a configuration in plain language. The agent reads the real catalogue, validates
-            compatibility, and prices through the server. A proposal only previews options - nothing
-            changes in the studio until you press Apply configuration.
+            Ask for a setup in plain language. The agent checks the catalogue, confirms what fits
+            together, and prices it for you. A proposal only previews options - nothing changes
+            until you press Apply configuration.
           </p>
 
           {conversationId || messages.length > 0 ? (
@@ -812,7 +806,7 @@ export function AgentPanel({
                   aria-hidden
                   className="size-3 animate-spin rounded-full border-2 border-line border-t-bronze"
                 />
-                Checking the catalogue and pricing...
+                Checking options and price...
               </span>
               <button
                 type="button"

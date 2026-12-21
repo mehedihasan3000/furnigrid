@@ -139,7 +139,7 @@ function CreateProductForm({ onCreated }: { onCreated: (product: AdminProduct) =
 
     const basePriceMinor = parseRupeesToPaisa(basePrice);
     if (basePriceMinor === null || basePriceMinor < 0) {
-      setError("Enter a non-negative base price in PKR (up to 2 paisa decimals).");
+      setError("Enter a non-negative base price in PKR (up to 2 decimal places).");
       return;
     }
 
@@ -180,8 +180,8 @@ function CreateProductForm({ onCreated }: { onCreated: (product: AdminProduct) =
     >
       <h3 className="text-sm font-semibold text-ink">New product</h3>
       <p className="mt-1 text-xs text-muted">
-        New products start as <span className="font-semibold">DRAFT</span> and get an active
-        base-plus-options price rule at version 1.
+        New products start as <span className="font-semibold">drafts</span> and use the standard
+        base-plus-options pricing.
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -333,7 +333,7 @@ function ProductEditor({
 
     const basePriceMinor = parseRupeesToPaisa(basePrice);
     if (basePriceMinor === null || basePriceMinor < 0) {
-      setError("Enter a non-negative base price in PKR (up to 2 paisa decimals).");
+      setError("Enter a non-negative base price in PKR (up to 2 decimal places).");
       return;
     }
     if (name.trim().length < 2 || category.trim().length < 2 || description.trim().length === 0) {
@@ -360,9 +360,7 @@ function ProductEditor({
       return;
     }
     applyProduct(result.data, true);
-    setNotice(
-      `Saved. Current base price: ${formatPkr(result.data.basePrice.amountMinor)} · schema v${result.data.schemaVersion}.`,
-    );
+    setNotice(`Saved. Current base price: ${formatPkr(result.data.basePrice.amountMinor)}.`);
   }
 
   async function moveStatus(action: "publish" | "unpublish" | "archive") {
@@ -467,9 +465,7 @@ function ProductEditor({
             onChange={(event) => setBasePrice(event.target.value)}
             className={`${inputClass} mt-1 tabular-nums`}
           />
-          <p className="mt-1 text-[11px] text-muted">
-            Stored as integer paisa and priced in PKR only.
-          </p>
+          <p className="mt-1 text-[11px] text-muted">All prices are in PKR.</p>
         </div>
         <div>
           <label htmlFor={`${uid}-image`} className={labelClass}>

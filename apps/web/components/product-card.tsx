@@ -62,7 +62,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductSummary; i
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-          <span className="text-[11px] text-muted">Server-priced in PKR</span>
+          <span className="text-[11px] text-muted">Starting price in PKR</span>
           <span className="text-xs font-semibold text-terracotta-dark">View piece</span>
         </div>
       </div>

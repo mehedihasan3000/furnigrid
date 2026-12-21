@@ -217,7 +217,7 @@ export function CustomerOverview() {
               hint={
                 derived.designs.length === 0
                   ? "Configure a piece and press Save design."
-                  : "Immutable snapshots ready to reopen in the studio."
+                  : "Saved versions ready to reopen in the studio."
               }
               icon={IconLayers}
               accent="terracotta"
@@ -226,7 +226,7 @@ export function CustomerOverview() {
               index={1}
               label="Quote requests"
               value={derived.quotes.length}
-              hint="Each keeps the frozen configuration and PKR estimate."
+              hint="Each request keeps the configuration and PKR estimate you sent."
               icon={IconFileText}
               accent="bronze"
             />
@@ -248,7 +248,7 @@ export function CustomerOverview() {
               value={formatPkr(derived.value)}
               hint={`Across ${derived.designs.length} saved ${
                 derived.designs.length === 1 ? "design" : "designs"
-              } at their captured PKR prices.`}
+              } at their saved PKR prices.`}
               icon={IconTrendUp}
               accent="forest"
             />
@@ -286,7 +286,7 @@ export function CustomerOverview() {
 
             <Panel className="dash-panel">
               <SectionHeading
-                title="Quote pipeline"
+                title="Quote status"
                 description="Where your requests stand right now."
               />
               {derived.segments.length > 0 ? (
@@ -326,7 +326,7 @@ export function CustomerOverview() {
                 <EmptyState
                   icon={IconLayers}
                   title="Nothing saved yet"
-                  body="Your saved configurations will be listed here with the price captured at save time."
+                  body="Your saved configurations will be listed here with the price saved at the time."
                 />
               ) : (
                 <ul className="mt-4 space-y-2">

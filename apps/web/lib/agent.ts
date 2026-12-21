@@ -90,10 +90,10 @@ export function agentFailureView(failure: ApiFailure): AgentFailureView {
 
 const TOOL_LABELS: Record<string, string> = {
   search_products: "Searched the published catalogue",
-  get_product_configuration_schema: "Read the configuration schema",
+  get_product_configuration_schema: "Checked the available options",
   get_option_details: "Checked option details",
-  validate_configuration: "Validated the configuration",
-  calculate_estimate: "Calculated the PKR estimate",
+  validate_configuration: "Checked the options",
+  calculate_estimate: "Calculated the price",
   prepare_configuration_preview: "Prepared the preview",
 };
 

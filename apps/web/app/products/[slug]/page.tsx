@@ -170,24 +170,24 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
           <dl className="mt-8 space-y-3 border-t border-line pt-6 text-sm">
             <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-muted">Configuration</dt>
+              <dt className="text-muted">Options</dt>
               <dd className="text-right text-ink">
-                {configurable ? `${product.optionGroups.length} option groups` : "Image only"}
+                {configurable ? `${product.optionGroups.length} groups` : "No options yet"}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
               <dt className="text-muted">Choices</dt>
               <dd className="text-right text-ink">
-                {configurable ? `${includedOptions} in total` : "No configurator"}
+                {configurable ? `${includedOptions} available` : "No options yet"}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-muted">Pricing</dt>
-              <dd className="text-right text-ink">Server-calculated, integer paisa</dd>
+              <dt className="text-muted">Price</dt>
+              <dd className="text-right text-ink">Calculated in PKR</dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
               <dt className="text-muted">Currency</dt>
-              <dd className="text-right text-ink">PKR, whole rupees</dd>
+              <dd className="text-right text-ink">PKR</dd>
             </div>
           </dl>
 
@@ -219,8 +219,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
               </h2>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-muted">
-              This is the real seeded 3D model, orbitable and zoomable. It loads only when you reach
-              it, and falls back to the product image when WebGL is unavailable.
+              Explore this piece in 3D - drag to rotate, scroll to zoom. It loads only when you
+              reach it, and shows the product photo if your browser cannot display 3D.
             </p>
           </div>
 
@@ -257,8 +257,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
               </h2>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-muted">
-              Adjustments are the real option prices from the catalogue. The configured total is
-              summed by the server, never in the browser.
+              Adjustments are the real option prices. Your total is calculated for you in PKR.
             </p>
           </div>
 
@@ -269,9 +268,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
             <p className="text-sm font-medium text-ink">Live PKR estimate.</p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-              Every option change re-checks the configuration with the server and returns an
-              authoritative PKR breakdown and total in the preview above. You can save the
-              configuration or send a quote request straight from the preview.
+              Every option change updates the price breakdown and total in the preview above. You
+              can save the configuration or send a quote request from there.
             </p>
             <p className="mt-4 text-xs text-muted">
               Base {formatPkr(product.basePrice.amountMinor)} plus option adjustments. Nothing is
@@ -285,12 +283,12 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
             id="image-only-heading"
             className="font-display text-3xl font-medium tracking-tight sm:text-4xl"
           >
-            {product.model ? "A closer look, in 3D." : "An image-only piece."}
+            {product.model ? "A closer look, in 3D." : "More coming soon."}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
             {product.model
-              ? "The free-license 3D model above can be orbited and zoomed, but this piece has no configurable options yet - so there is no total to build up and nothing to pay."
-              : "This piece is a catalogue entry with a starting estimate and no 3D model, so there is nothing to configure yet - and nothing to pay."}
+              ? "You can explore this piece in 3D above. It has no configurable options yet, so there is no total to build up and nothing to pay."
+              : "This piece has a starting estimate but no 3D preview or options yet - nothing to configure and nothing to pay."}
           </p>
           <Link
             href="/collections"

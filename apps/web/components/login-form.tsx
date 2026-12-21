@@ -131,7 +131,7 @@ export function LoginForm({ next = null }: LoginFormProps) {
     return (
       <AuthLoading
         label={
-          status === "loading" ? "Checking your session..." : "Taking you to your dashboard..."
+          status === "loading" ? "Checking your account..." : "Taking you to your dashboard..."
         }
       />
     );

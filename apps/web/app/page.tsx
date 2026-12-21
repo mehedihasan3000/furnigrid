@@ -9,7 +9,7 @@ import { categoryTiles, fetchCatalogue } from "@/lib/catalogue";
 export const metadata: Metadata = {
   title: "Furniture you can see before you commit",
   description:
-    "Browse seeded furniture, read exact PKR starting estimates, and follow a quote-first workflow. Built for Pakistan, priced by the server.",
+    "Browse furniture, see exact PKR starting estimates, and follow a quote-first workflow. Built for Pakistan, with prices calculated for you.",
 };
 
 // The catalogue is read per request so the page never depends on build-time
@@ -18,27 +18,27 @@ export const dynamic = "force-dynamic";
 
 const values = [
   {
-    title: "A real seeded catalogue",
-    body: "Every piece below is read from PostgreSQL through the public API, with a whole-rupee PKR starting price.",
+    title: "A real catalogue",
+    body: "Every piece you see is part of the FurniGrid collection, with a whole-rupee PKR starting price.",
   },
   {
-    title: "Pricing you can audit",
-    body: "Money is stored as integer paisa. Base prices and option adjustments are added by the server, never guessed in the browser.",
+    title: "Pricing you can trust",
+    body: "Prices are in PKR. Base prices and option adjustments are added up for you - never guessed in your browser.",
   },
   {
     title: "Built for a quote",
-    body: "No cart and no checkout. The workflow ends with a configuration sent to the studio for availability and final pricing.",
+    body: "No cart and no checkout. Choose your options and send the exact setup for availability and final pricing.",
   },
 ] as const;
 
 const steps = [
   {
     title: "Choose a piece",
-    body: "Browse the seeded catalogue and pick the piece you want to take further.",
+    body: "Browse the collection and pick the piece you want to take further.",
   },
   {
     title: "Customize the details",
-    body: "Finish, hardware, and drawer count change the same 3D model you see - not only the label.",
+    body: "Change the finish, hardware, and storage and watch the same 3D model update.",
   },
   {
     title: "Request a quote",
@@ -56,8 +56,8 @@ const materials = [
 const assurances = [
   "Free to explore",
   "No payment required",
-  "Estimates in PKR",
-  "Seeded demo content",
+  "Prices in PKR",
+  "Demo catalogue",
 ] as const;
 
 export default async function HomePage() {
@@ -84,8 +84,8 @@ export default async function HomePage() {
               <span className="text-terracotta">Know the price.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
-              Browse the collection, change finishes and storage in 3D, and get a server-checked
-              estimate before you request a quote.
+              Browse the collection, change finishes and storage in 3D, and get an exact estimate in
+              PKR before you request a quote.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -152,7 +152,7 @@ export default async function HomePage() {
               id="categories-heading"
               className="mt-3 font-display text-3xl font-medium tracking-tight sm:text-4xl"
             >
-              The seeded collection
+              The collection
             </h2>
           </div>
           <Link
@@ -218,8 +218,8 @@ export default async function HomePage() {
               Start with one of these
             </h2>
             <p className="mt-2 max-w-xl text-sm text-muted">
-              Prices are starting estimates. Configured totals are calculated by the server in
-              integer paisa and shown in whole rupees.
+              Prices are starting estimates in PKR. Configured totals are calculated for you and
+              shown in whole rupees.
             </p>
           </div>
         </div>
@@ -306,9 +306,9 @@ export default async function HomePage() {
               Materials we can actually show.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              The seeded desk is a real free-license model with named wood and metal materials. We
-              only offer options the asset can represent: two wood materials, one metal material,
-              and drawer visibility.
+              The Executive Desk is shown with a real 3D model. We only offer finishes and details
+              the model can actually show - two wood tones, a metal hardware finish, and the drawer
+              count.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted">
               Prices start from a base and add named adjustments, so every rupee in the estimate can
@@ -358,7 +358,8 @@ export default async function HomePage() {
             Start with the catalogue.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted">
-            Every piece is seeded, not scraped. What you see here is exactly what the API returns.
+            Every piece is part of the FurniGrid collection. Open one to see its options and exact
+            starting price.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link

@@ -171,7 +171,7 @@ export function DashboardShell({ variant, nav, user, children }: DashboardShellP
             className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink`}
           >
             <span aria-hidden className={`size-1.5 rounded-full ${accentBar}`} />
-            {isAdmin ? "Staff workspace" : "Studio account"}
+            {isAdmin ? "Staff area" : "Studio account"}
           </span>
         </div>
 
@@ -220,12 +220,12 @@ export function DashboardShell({ variant, nav, user, children }: DashboardShellP
               <IconSparkles className="size-5 text-terracotta-dark" />
             )}
             <p className="mt-2 text-xs font-semibold text-ink">
-              {isAdmin ? "Role-checked by the API" : "Priced by the server"}
+              {isAdmin ? "Staff access" : "Clear PKR pricing"}
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-muted">
               {isAdmin
-                ? "Admin routes are authorized server-side before any query runs."
-                : "Every estimate is calculated in integer paisa and frozen when you save or request a quote."}
+                ? "Only staff accounts can open the admin area."
+                : "Every estimate is shown in PKR and saved with your design or quote request."}
             </p>
           </div>
         </div>
@@ -279,7 +279,7 @@ export function DashboardShell({ variant, nav, user, children }: DashboardShellP
                 {isAdmin ? "Admin" : "Account"}
               </p>
               <p className="truncate text-sm font-semibold text-ink">
-                {active?.label ?? (isAdmin ? "Workspace" : "Your studio")}
+                {active?.label ?? (isAdmin ? "Admin" : "Your studio")}
               </p>
             </div>
 
@@ -299,8 +299,8 @@ export function DashboardShell({ variant, nav, user, children }: DashboardShellP
                     <span className="block max-w-36 truncate text-xs font-semibold text-ink">
                       {user.name}
                     </span>
-                    <span className="block text-[10px] uppercase tracking-[0.12em] text-muted">
-                      {user.role}
+                    <span className="block text-[10px] tracking-[0.12em] text-muted">
+                      {user.role === "ADMIN" ? "Admin" : "Customer"}
                     </span>
                   </span>
                 </div>

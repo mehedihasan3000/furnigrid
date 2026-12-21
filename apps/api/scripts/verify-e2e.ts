@@ -202,7 +202,7 @@ async function main() {
 
     await registerPage.goto(`${baseUrl}/admin`, { waitUntil: "networkidle" });
     await registerPage
-      .getByText("Customers cannot open the admin workspace")
+      .getByText("Customers cannot open the admin area")
       .waitFor({ timeout: 20_000 });
     pass("a self-registered customer cannot open the admin workspace");
     await registerContext.close();
@@ -413,7 +413,7 @@ async function main() {
     pass("another customer cannot open a private quote");
 
     await page.goto(`${baseUrl}/admin`, { waitUntil: "networkidle" });
-    await page.getByText("Customers cannot open the admin workspace").waitFor({ timeout: 20_000 });
+    await page.getByText("Customers cannot open the admin area").waitFor({ timeout: 20_000 });
     pass("a customer cannot open the admin workspace");
   } finally {
     await browser.close();
@@ -469,3 +469,4 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exitCode = 1;
 }
+

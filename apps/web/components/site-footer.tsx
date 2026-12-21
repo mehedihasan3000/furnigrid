@@ -14,8 +14,8 @@ const account = [
 const facts = [
   "Free to explore",
   "No payment required",
-  "Estimates in PKR, whole rupees",
-  "Seeded demo content",
+  "Prices in PKR",
+  "Demo catalogue",
 ] as const;
 
 export function SiteFooter() {
@@ -25,11 +25,11 @@ export function SiteFooter() {
         <div>
           <p className="font-display text-xl font-semibold text-canvas">FurniGrid</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-stone-400">
-            A Pakistan-first furniture studio demo. Configure a piece, read an exact PKR estimate,
-            and ask for a quote - without a cart or a checkout.
+            Pakistan-first furniture, made to order. Explore each piece in 3D, see an exact price in
+            PKR, and ask for a quote - without a cart or a checkout.
           </p>
           <p className="mt-4 text-xs uppercase tracking-[0.18em] text-stone-400">
-            Evaluation build
+            Made for Pakistan
           </p>
         </div>
 

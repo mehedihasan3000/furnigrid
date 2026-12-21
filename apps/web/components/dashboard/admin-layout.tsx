@@ -118,8 +118,8 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
           redirecting
             ? "Taking you to sign in..."
             : status === "loading"
-              ? "Checking your session..."
-              : "Loading the admin workspace..."
+              ? "Checking your account..."
+              : "Opening the admin area..."
         }
       />
     );
@@ -129,14 +129,13 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
     return (
       <Gate>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-danger">
-          403 Forbidden
+          Staff only
         </p>
         <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-ink">
-          Customers cannot open the admin workspace
+          Customers cannot open the admin area
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          You are signed in with the CUSTOMER role. The API rejected the admin overview in
-          middleware, before any query ran - the role boundary working as designed.
+          You are signed in as a customer. Admin tools are limited to staff accounts.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
